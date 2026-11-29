@@ -45,9 +45,10 @@ export class SalesOrderRepository {
     const take = parseInt(String(limit), 10);
     const skip = (parseInt(String(page), 10) - 1) * take;
 
-    const where: any = {
-      distributorId: BigInt(distributorId),
-    };
+    const where: any = {};
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
 
     if (warehouseId) {
       where.warehouseId = BigInt(warehouseId);

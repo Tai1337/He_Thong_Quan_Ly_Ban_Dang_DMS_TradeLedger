@@ -22,13 +22,15 @@ export class PurchaseReceivingRepository {
    * Tìm danh sách chuyến xe INBOUND có lọc và phân trang
    */
   async findInboundDeliveryTrips(distributorId: string | number | bigint, filters: InboundTripsFilters = {}) {
-    const distId = BigInt(distributorId);
+    const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     const { status, dateFilter, search, warehouseId, page = 1, limit = 20 } = filters;
 
     const where: any = {
-      distributorId: distId,
       tripType: 'INBOUND',
     };
+    if (!isAll) {
+      where.distributorId = BigInt(distributorId);
+    }
 
     if (warehouseId) {
       where.warehouseId = BigInt(warehouseId);
@@ -98,11 +100,11 @@ export class PurchaseReceivingRepository {
    * Lấy chi tiết 1 chuyến xe INBOUND theo ID
    */
   async findInboundTripById(tripId: string | number | bigint, distributorId: string | number | bigint) {
-    const distId = BigInt(distributorId);
+    const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     return this.prisma.deliveryTrip.findFirst({
       where: {
         id: BigInt(tripId),
-        distributorId: distId,
+        ...(isAll ? {} : { distributorId: BigInt(distributorId) }),
         tripType: 'INBOUND',
       },
       include: {

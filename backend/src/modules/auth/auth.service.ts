@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
@@ -364,15 +369,36 @@ export class AuthService {
   }
 
   /**
-   * Lấy danh sách toàn bộ người dùng (Dành cho Admin)
+   * Lấy danh sách người dùng (Hỗ trợ lọc theo NPP và vai trò cho Admin công ty chủ quản)
    */
-  async getAllUsers() {
+  async getAllUsers(filters: { distributorId?: string; roleCode?: string; search?: string } = {}) {
+    const where: any = {};
+    if (filters.distributorId && filters.distributorId !== 'ALL') {
+      if (filters.distributorId === 'HQ') {
+        where.distributorId = null;
+      } else {
+        where.distributorId = BigInt(filters.distributorId);
+      }
+    }
+    if (filters.roleCode && filters.roleCode !== 'ALL') {
+      where.role = { code: filters.roleCode };
+    }
+    if (filters.search && filters.search.trim()) {
+      const q = filters.search.trim();
+      where.OR = [
+        { fullName: { contains: q } },
+        { username: { contains: q } },
+        { email: { contains: q } },
+      ];
+    }
+
     const users = await this.prisma.user.findMany({
+      where,
       include: {
         role: true,
         distributor: true,
       },
-      orderBy: { id: 'asc' },
+      orderBy: [{ distributorId: 'asc' }, { id: 'asc' }],
     });
 
     return users.map((u) => ({
@@ -385,13 +411,15 @@ export class AuthService {
       roleId: u.roleId.toString(),
       roleCode: u.role?.code,
       roleName: u.role?.name,
-      distributorName: u.distributor?.name || 'Hệ thống chung',
+      distributorId: u.distributorId ? u.distributorId.toString() : null,
+      distributorCode: u.distributor?.code || 'HQ',
+      distributorName: u.distributor?.name || 'Công ty chủ quản (Masan)',
       createdAt: u.createdAt,
     }));
   }
 
   /**
-   * Tạo tài khoản người dùng mới (Dành cho Admin)
+   * Tạo tài khoản người dùng mới (Admin cấp cho từng NPP hoặc cấp quản trị chủ quản)
    */
   async createUser(dto: {
     username: string;
@@ -400,19 +428,44 @@ export class AuthService {
     phone?: string;
     password?: string;
     roleId: string;
-    distributorId?: string;
+    distributorId?: string | null;
   }) {
+    const username = (dto.username || '').trim();
+    const fullName = (dto.fullName || '').trim();
+    if (!username || !fullName || !dto.roleId) {
+      throw new BadRequestException('Vui lòng điền đầy đủ Tên đăng nhập, Họ tên và Vai trò');
+    }
+
     const existing = await this.prisma.user.findFirst({
       where: {
         OR: [
-          { username: dto.username },
-          ...(dto.email ? [{ email: dto.email }] : []),
+          { username },
+          ...(dto.email?.trim() ? [{ email: dto.email.trim() }] : []),
         ],
       },
     });
 
     if (existing) {
-      throw new UnauthorizedException('Tên đăng nhập hoặc Email đã tồn tại');
+      throw new BadRequestException('Tên đăng nhập hoặc Email đã tồn tại');
+    }
+
+    const role = await this.prisma.role.findUnique({ where: { id: BigInt(dto.roleId) } });
+    if (!role) {
+      throw new BadRequestException('Vai trò được chọn không tồn tại');
+    }
+
+    let resolvedDistributorId: bigint | null = null;
+    if (role.code !== 'ADMIN') {
+      if (!dto.distributorId) {
+        throw new BadRequestException(`Tài khoản vai trò "${role.name}" bắt buộc phải gán vào một Nhà phân phối trực thuộc`);
+      }
+      const dist = await this.prisma.distributor.findUnique({
+        where: { id: BigInt(dto.distributorId) },
+      });
+      if (!dist) {
+        throw new BadRequestException('Nhà phân phối được chọn không tồn tại');
+      }
+      resolvedDistributorId = dist.id;
     }
 
     const defaultPass = dto.password || '123456';
@@ -420,16 +473,16 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        username: dto.username,
-        fullName: dto.fullName,
-        email: dto.email || dto.username,
-        phone: dto.phone,
+        username,
+        fullName,
+        email: dto.email?.trim() || username,
+        phone: dto.phone?.trim() || null,
         passwordHash,
-        roleId: BigInt(dto.roleId),
-        distributorId: dto.distributorId ? BigInt(dto.distributorId) : 1n,
+        roleId: role.id,
+        distributorId: resolvedDistributorId,
         status: true,
       },
-      include: { role: true },
+      include: { role: true, distributor: true },
     });
 
     return {
@@ -437,7 +490,85 @@ export class AuthService {
       username: user.username,
       fullName: user.fullName,
       roleName: user.role?.name,
+      distributorId: user.distributorId ? user.distributorId.toString() : null,
+      distributorName: user.distributor?.name || 'Công ty chủ quản (Masan)',
       message: 'Tạo tài khoản thành công',
+    };
+  }
+
+  /**
+   * Cập nhật thông tin, vai trò và NPP trực thuộc cho tài khoản (Admin)
+   */
+  async updateUser(
+    userId: string,
+    dto: {
+      fullName?: string;
+      email?: string;
+      phone?: string;
+      roleId?: string;
+      distributorId?: string | null;
+      password?: string;
+    },
+  ) {
+    const existing = await this.prisma.user.findUnique({
+      where: { id: BigInt(userId) },
+      include: { role: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Không tìm thấy người dùng');
+    }
+
+    const targetRoleId = dto.roleId ? BigInt(dto.roleId) : existing.roleId;
+    const role = await this.prisma.role.findUnique({ where: { id: targetRoleId } });
+    if (!role) {
+      throw new BadRequestException('Vai trò không tồn tại');
+    }
+
+    let resolvedDistributorId: bigint | null = existing.distributorId;
+    if (role.code === 'ADMIN') {
+      resolvedDistributorId = null;
+    } else if (dto.distributorId !== undefined) {
+      if (!dto.distributorId) {
+        throw new BadRequestException(`Vai trò "${role.name}" phải trực thuộc một Nhà phân phối`);
+      }
+      const dist = await this.prisma.distributor.findUnique({
+        where: { id: BigInt(dto.distributorId) },
+      });
+      if (!dist) {
+        throw new BadRequestException('Nhà phân phối không tồn tại');
+      }
+      resolvedDistributorId = dist.id;
+    } else if (!resolvedDistributorId) {
+      throw new BadRequestException(`Vui lòng chọn Nhà phân phối cho vai trò "${role.name}"`);
+    }
+
+    const updateData: any = {
+      ...(dto.fullName !== undefined && { fullName: dto.fullName.trim() }),
+      ...(dto.email !== undefined && { email: dto.email?.trim() || existing.username }),
+      ...(dto.phone !== undefined && { phone: dto.phone?.trim() || null }),
+      roleId: role.id,
+      distributorId: resolvedDistributorId,
+    };
+
+    if (dto.password && dto.password.trim()) {
+      updateData.passwordHash = await bcrypt.hash(dto.password.trim(), this.saltRounds);
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: existing.id },
+      data: updateData,
+      include: { role: true, distributor: true },
+    });
+
+    return {
+      id: updated.id.toString(),
+      username: updated.username,
+      fullName: updated.fullName,
+      roleId: updated.roleId.toString(),
+      roleName: updated.role?.name,
+      distributorId: updated.distributorId ? updated.distributorId.toString() : null,
+      distributorName: updated.distributor?.name || 'Công ty chủ quản (Masan)',
+      message: 'Cập nhật tài khoản & phân quyền thành công',
     };
   }
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, CheckCircle2, Truck, AlertCircle, AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { receiveTripGoods } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationProvider';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './ReceiveTripModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
@@ -130,7 +131,7 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
     setSubmitting(true);
     try {
       const payload = {
-        distributorId: 1,
+        distributorId: trip.distributorId || getActiveDistributorId(undefined, { allowAll: false }),
         notes: notes.trim() || null,
         receivedItems: activeRows.map(r => ({
           poItemId: r.poItemId,

@@ -1,7 +1,21 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationService } from '../notification/notification.service';
 
 const PROMOTION_INCLUDE = {
+  distributor: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+    },
+  },
+  issuedBy: {
+    select: {
+      id: true,
+      fullName: true,
+    },
+  },
   percentageDiscount: {
     include: {
       products: {
@@ -68,7 +82,26 @@ const formatVnd = (val: number): string => new Intl.NumberFormat('vi-VN').format
 
 @Injectable()
 export class PromotionService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Optional() private notificationService?: NotificationService,
+  ) {}
+
+  private buildDistributorScopeWhere(distributorId?: any) {
+    if (!distributorId || String(distributorId).toUpperCase() === 'ALL') {
+      return {};
+    }
+    const distId = BigInt(distributorId);
+    return {
+      OR: [{ distributorId: distId }, { scope: 'ALL' }, { distributorId: null }],
+    };
+  }
+
+  private async generateCircularCode(refDate: Date = new Date()): Promise<string> {
+    const ym = `${refDate.getFullYear()}${String(refDate.getMonth() + 1).padStart(2, '0')}`;
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    return `CV-KM-${ym}-${rand}`;
+  }
 
   /**
    * Lấy tổng tồn khả dụng theo danh sách productId của NPP (lô GOOD)
@@ -103,23 +136,27 @@ export class PromotionService {
    * 2. Khuyến mãi BUY_N_GET_M nếu sản phẩm quà tặng (freeProduct) đã hết tồn kho khả dụng (<= 0).
    */
   async checkAndExpirePromotions(distributorId: any = 1) {
-    const distId = BigInt(distributorId);
+    const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     const todayUtc = getDateOnlyUtc(new Date());
 
     // 1. Tắt khuyến mãi đã qua ngày kết thúc
     await this.prisma.promotion.updateMany({
       where: {
-        distributorId: distId,
+        ...this.buildDistributorScopeWhere(distributorId),
         status: true,
         endDate: { lt: todayUtc },
       },
       data: { status: false },
     });
 
-    // 2. Tắt khuyến mãi tặng quà nếu hàng quà tặng hết tồn
+    if (isAll) return;
+    const distId = BigInt(distributorId);
+
+    // 2. Tắt khuyến mãi tặng quà riêng của NPP nếu hàng quà tặng hết tồn
     const buyNGetMPromos = await this.prisma.promotion.findMany({
       where: {
         distributorId: distId,
+        scope: 'DISTRIBUTOR',
         status: true,
         promotionType: 'BUY_N_GET_M',
       },
@@ -154,25 +191,31 @@ export class PromotionService {
     }
   }
 
-  async getPromotions(distributorId: any = 1, filters: any = {}) {
+  async getPromotions(distributorId: any = 'ALL', filters: any = {}) {
     await this.checkAndExpirePromotions(distributorId);
 
-    const where: any = {
-      distributorId: BigInt(distributorId),
-    };
+    const scopeWhere = this.buildDistributorScopeWhere(distributorId);
+    const andConditions: any[] = [];
+    if (Object.keys(scopeWhere).length > 0) {
+      andConditions.push(scopeWhere);
+    }
 
     if (filters.status !== undefined && filters.status !== '') {
-      where.status = filters.status === 'true' || filters.status === true;
+      andConditions.push({ status: filters.status === 'true' || filters.status === true });
     }
 
     if (filters.search && filters.search.trim()) {
       const q = filters.search.trim();
-      where.OR = [{ name: { contains: q } }, { description: { contains: q } }];
+      andConditions.push({
+        OR: [{ name: { contains: q } }, { description: { contains: q } }, { circularCode: { contains: q } }],
+      });
     }
 
     if (filters.promotionType && VALID_PROMOTION_TYPES.includes(filters.promotionType)) {
-      where.promotionType = filters.promotionType;
+      andConditions.push({ promotionType: filters.promotionType });
     }
+
+    const where: any = andConditions.length > 0 ? { AND: andConditions } : {};
 
     const promotions = await this.prisma.promotion.findMany({
       where,
@@ -183,11 +226,12 @@ export class PromotionService {
     return serializeBigInt(promotions);
   }
 
-  async getPromotionById(id: string, distributorId: any = 1) {
+  async getPromotionById(id: string, distributorId: any = 'ALL') {
+    const scopeWhere = this.buildDistributorScopeWhere(distributorId);
     const promo = await this.prisma.promotion.findFirst({
       where: {
         id: BigInt(id),
-        distributorId: BigInt(distributorId),
+        ...scopeWhere,
       },
       include: PROMOTION_INCLUDE,
     });
@@ -270,6 +314,11 @@ export class PromotionService {
       startDate,
       endDate,
       status = true,
+      scope = 'ALL',
+      targetDistributorId,
+      circularCode,
+      issuedById,
+      sendCircular = false,
       discountPercent,
       minQuantity,
       maxQuantityPerOrder,
@@ -286,8 +335,25 @@ export class PromotionService {
     const resolvedType =
       promotionType || (discountPercent !== undefined ? 'PERCENTAGE' : 'PERCENTAGE');
 
+    const resolvedScope =
+      scope === 'DISTRIBUTOR' && (targetDistributorId || (distributorId && String(distributorId) !== 'ALL'))
+        ? 'DISTRIBUTOR'
+        : 'ALL';
+    const resolvedDistId =
+      resolvedScope === 'DISTRIBUTOR'
+        ? BigInt(targetDistributorId || distributorId)
+        : null;
+    const resolvedCircularCode =
+      circularCode && String(circularCode).trim()
+        ? String(circularCode).trim().toUpperCase()
+        : await this.generateCircularCode();
+
     const createData: any = {
-      distributorId: BigInt(distributorId),
+      distributorId: resolvedDistId,
+      scope: resolvedScope,
+      circularCode: resolvedCircularCode,
+      issuedById: issuedById ? BigInt(issuedById) : null,
+      circularSentAt: sendCircular ? new Date() : null,
       name: String(name).trim(),
       description: description ? String(description).trim() : null,
       promotionType: resolvedType,
@@ -385,7 +451,66 @@ export class PromotionService {
       include: PROMOTION_INCLUDE,
     });
 
+    if (sendCircular) {
+      await this.dispatchCircularNotifications(promotion, issuedById);
+    }
+
     return serializeBigInt(promotion);
+  }
+
+  private async dispatchCircularNotifications(promotion: any, senderId?: any) {
+    try {
+      const targetRoles = ['ACCOUNTANT', 'SALES'];
+      const payload = {
+        type: 'PROMOTION_CIRCULAR' as any,
+        title: `Công văn Khuyến mãi mới: ${promotion.circularCode || ''}`,
+        body: `${promotion.name} (${new Date(promotion.startDate).toLocaleDateString('vi-VN')} - ${new Date(promotion.endDate).toLocaleDateString('vi-VN')}). Nhấn để xem và in công văn.`,
+        senderId: senderId ? BigInt(senderId) : null,
+        referenceId: promotion.id,
+        refType: 'PROMOTION',
+        navigateTo: '/promotions',
+      };
+
+      const res = await this.notificationService.notifyRoleUsers(
+        promotion.scope === 'DISTRIBUTOR' && promotion.distributorId
+          ? promotion.distributorId
+          : null,
+        targetRoles,
+        payload,
+      );
+      return res.length;
+    } catch {
+      return 0;
+    }
+  }
+
+  async sendCircular(id: string, senderUserId?: any) {
+    const promo = await this.prisma.promotion.findUnique({
+      where: { id: BigInt(id) },
+      include: PROMOTION_INCLUDE,
+    });
+    if (!promo) {
+      throw new NotFoundException({ error: 'Không tìm thấy chương trình khuyến mãi' });
+    }
+
+    const updated = await this.prisma.promotion.update({
+      where: { id: promo.id },
+      data: {
+        circularSentAt: new Date(),
+        ...(senderUserId && !promo.issuedById ? { issuedById: BigInt(senderUserId) } : {}),
+        ...(promo.circularCode ? {} : { circularCode: await this.generateCircularCode(promo.createdAt) }),
+      },
+      include: PROMOTION_INCLUDE,
+    });
+
+    const notifiedCount = await this.dispatchCircularNotifications(updated, senderUserId);
+
+    return {
+      success: true,
+      notifiedCount,
+      message: `Đã gửi công văn ${updated.circularCode} xuống ${notifiedCount} nhân sự NPP`,
+      promotion: serializeBigInt(updated),
+    };
   }
 
   async autoGeneratePromotion(distributorId: any = 1, dto: any) {
@@ -535,12 +660,12 @@ export class PromotionService {
     }
   }
 
-  async updatePromotion(id: string, distributorId: any = 1, data: any) {
+  async updatePromotion(id: string, distributorId: any = 'ALL', data: any) {
     this.validatePromotionPayload(data, false);
     const existing = await this.prisma.promotion.findFirst({
       where: {
         id: BigInt(id),
-        distributorId: BigInt(distributorId),
+        ...this.buildDistributorScopeWhere(distributorId),
       },
       include: PROMOTION_INCLUDE,
     });
@@ -555,6 +680,8 @@ export class PromotionService {
       startDate,
       endDate,
       status,
+      scope,
+      targetDistributorId,
       discountPercent,
       minQuantity,
       maxQuantityPerOrder,
@@ -569,6 +696,14 @@ export class PromotionService {
     } = data;
 
     return this.prisma.$transaction(async (tx: any) => {
+      const nextScope = scope !== undefined ? (scope === 'DISTRIBUTOR' ? 'DISTRIBUTOR' : 'ALL') : existing.scope;
+      const nextDistId =
+        scope !== undefined || targetDistributorId !== undefined
+          ? nextScope === 'DISTRIBUTOR' && targetDistributorId
+            ? BigInt(targetDistributorId)
+            : null
+          : existing.distributorId;
+
       await tx.promotion.update({
         where: { id: existing.id },
         data: {
@@ -577,6 +712,7 @@ export class PromotionService {
           ...(startDate !== undefined && { startDate: getDateOnlyUtc(startDate) }),
           ...(endDate !== undefined && { endDate: getDateOnlyUtc(endDate) }),
           ...(status !== undefined && { status: Boolean(status) }),
+          ...(scope !== undefined && { scope: nextScope, distributorId: nextDistId }),
         },
       });
 
@@ -660,11 +796,11 @@ export class PromotionService {
     });
   }
 
-  async deletePromotion(id: string, distributorId: any = 1) {
+  async deletePromotion(id: string, distributorId: any = 'ALL') {
     const promo = await this.prisma.promotion.findFirst({
       where: {
         id: BigInt(id),
-        distributorId: BigInt(distributorId),
+        ...this.buildDistributorScopeWhere(distributorId),
       },
     });
 
@@ -684,17 +820,17 @@ export class PromotionService {
    * Dùng chung cho Đơn bán hàng (SO) và Giỏ hàng / Checkout (Shop Portal).
    */
   async evaluateOrderPromotions(distributorId: any = 1, payload: any) {
-    const distId = BigInt(distributorId || 1);
+    const distId = BigInt(distributorId && String(distributorId) !== 'ALL' ? distributorId : 1);
     const { items = [], orderDate = new Date() } = payload;
     const evalDateUtc = getDateOnlyUtc(orderDate);
 
     // 1. Quét tự động tắt CTKM quá hạn hoặc hết hàng quà tặng
     await this.checkAndExpirePromotions(distId);
 
-    // 2. Lấy tất cả CTKM đang hoạt động trong khoảng ngày hợp lệ
+    // 2. Lấy tất cả CTKM đang hoạt động trong khoảng ngày hợp lệ (áp dụng toàn hệ thống hoặc riêng NPP)
     const activePromotions = await this.prisma.promotion.findMany({
       where: {
-        distributorId: distId,
+        ...this.buildDistributorScopeWhere(distId),
         status: true,
         startDate: { lte: evalDateUtc },
         endDate: { gte: evalDateUtc },

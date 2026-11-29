@@ -1,12 +1,23 @@
-import { Controller, Get, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { ReportService } from './report.service';
-import { Public } from '../../common/decorators/public.decorator';
+import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @Public()
 @Controller('reports')
 export class ReportController {
   constructor(private readonly reportService: ReportService) {}
+
+  private async sendExcelBuffer(res: Response, title: string, headers: any[], data: any[], fileName: string) {
+    const buffer = await this.reportService.exportReportToExcel({ title, headers, data });
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    return res.send(buffer);
+  }
 
   @Get('rpt005')
   async getRpt005(@Query() query: any, @Res() res: Response) {
@@ -245,5 +256,128 @@ export class ReportController {
   async getOperationsGantt(@Query() query: any) {
     const distributorId = query.distributorId || 1;
     return this.reportService.getOperationsGanttData(distributorId, query);
+  }
+
+  @Get('ar-aging')
+  async getArAging(@Query() query: any, @Res() res: Response) {
+    const distributorId = query.distributorId || 1;
+    const result = await this.reportService.getArAgingReport(distributorId, query);
+    if (query.export === 'excel') {
+      return this.sendExcelBuffer(
+        res,
+        'RPT084 - BÁO CÁO CÔNG NỢ PHẢI THU & TUỔI NỢ ĐẠI LÝ',
+        [
+          { label: 'STT', key: '__stt', width: 6, align: 'center' },
+          { label: 'Mã hóa đơn', key: 'invoiceCode', width: 18 },
+          { label: 'Mã đơn bán', key: 'orderCode', width: 18 },
+          { label: 'Đại lý / Cửa hàng', key: 'retailerName', width: 28 },
+          { label: 'NPP', key: 'distributorName', width: 22 },
+          { label: 'Ngày hóa đơn', key: 'invoiceDate', width: 13, align: 'center' },
+          { label: 'Hạn thanh toán', key: 'dueDate', width: 13, align: 'center' },
+          { label: 'Tổng hóa đơn (VNĐ)', key: 'totalAmount', width: 18, format: 'currency' },
+          { label: 'Đã thu (VNĐ)', key: 'paidAmount', width: 16, format: 'currency' },
+          { label: 'Còn phải thu (VNĐ)', key: 'remainingDebt', width: 18, format: 'currency' },
+          { label: 'Số ngày quá hạn', key: 'daysOverdue', width: 14, format: 'number' },
+          { label: 'Nhóm tuổi nợ', key: 'agingLabel', width: 24 },
+        ],
+        result.rows,
+        'RPT084_Cong_No_Tuoi_No.xlsx',
+      );
+    }
+    return res.status(200).json(result);
+  }
+
+  @Get('cash-flow')
+  async getCashFlow(@Query() query: any, @Res() res: Response) {
+    const distributorId = query.distributorId || 1;
+    const result = await this.reportService.getCashFlowReport(distributorId, query);
+    if (query.export === 'excel') {
+      return this.sendExcelBuffer(
+        res,
+        `BÁO CÁO DÒNG TIỀN & CHI PHÍ VẬN HÀNH - NĂM ${result.fiscalYear}`,
+        [
+          { label: 'STT', key: '__stt', width: 6, align: 'center' },
+          { label: 'Kỳ tháng', key: 'period', width: 14, align: 'center' },
+          { label: 'Thu từ khách hàng (VNĐ)', key: 'cashIn', width: 22, format: 'currency' },
+          { label: 'Chi nhập hàng PO (VNĐ)', key: 'poOut', width: 22, format: 'currency' },
+          { label: 'Chi phí vận hành (VNĐ)', key: 'expenseOut', width: 22, format: 'currency' },
+          { label: 'Tổng chi (VNĐ)', key: 'totalOut', width: 20, format: 'currency' },
+          { label: 'Dòng tiền thuần (VNĐ)', key: 'netCashFlow', width: 22, format: 'currency' },
+          { label: 'Lũy kế dòng tiền (VNĐ)', key: 'cumulativeCashFlow', width: 22, format: 'currency' },
+        ],
+        result.monthlySeries,
+        `Bao_Cao_Dong_Tien_${result.fiscalYear}.xlsx`,
+      );
+    }
+    return res.status(200).json(result);
+  }
+
+  @Post('expenses')
+  @RequireAuth()
+  async createExpense(@Body() body: any, @Query('distributorId') qDistId: any, @CurrentUser() user: any) {
+    const distributorId = body?.distributorId || qDistId || user?.distributorId;
+    return this.reportService.createOperatingExpense(distributorId, body, user);
+  }
+
+  @Delete('expenses/:id')
+  @RequireAuth()
+  async deleteExpense(@Param('id') id: string, @Query('distributorId') distributorId?: any) {
+    return this.reportService.deleteOperatingExpense(id, distributorId);
+  }
+
+  @Get('purchase-promo')
+  async getPurchasePromo(@Query() query: any, @Res() res: Response) {
+    const distributorId = query.distributorId || 1;
+    const result = await this.reportService.getPurchasePromoReport(distributorId, query);
+    if (query.export === 'excel') {
+      return this.sendExcelBuffer(
+        res,
+        'BÁO CÁO HIỆU QUẢ MUA HÀNG (PO) & BÙ TRỪ KHUYẾN MÃI',
+        [
+          { label: 'STT', key: '__stt', width: 6, align: 'center' },
+          { label: 'Mã PO', key: 'poCode', width: 18 },
+          { label: 'Ngày lập', key: 'createdAt', width: 13, align: 'center' },
+          { label: 'Nhà phân phối', key: 'distributorName', width: 22 },
+          { label: 'Nhà cung cấp', key: 'supplierName', width: 24 },
+          { label: 'Trạng thái', key: 'status', width: 18 },
+          { label: 'Tổng tiền gốc (VNĐ)', key: 'grossAmount', width: 18, format: 'currency' },
+          { label: 'Trừ hàng KM (VNĐ)', key: 'promoGoodsDeducted', width: 18, format: 'currency' },
+          { label: 'Trừ tiền KM (VNĐ)', key: 'promoCashDeducted', width: 18, format: 'currency' },
+          { label: 'Thực trả NCC (VNĐ)', key: 'netPayableAmount', width: 18, format: 'currency' },
+          { label: 'Hồ sơ thu hồi KM', key: 'claimCodes', width: 22 },
+        ],
+        result.rows,
+        'Bao_Cao_PO_Bu_Tru_KM.xlsx',
+      );
+    }
+    return res.status(200).json(result);
+  }
+
+  @Get('distributor-performance')
+  async getDistributorPerformance(@Query() query: any, @Res() res: Response) {
+    const result = await this.reportService.getDistributorPerformanceReport(query);
+    if (query.export === 'excel') {
+      return this.sendExcelBuffer(
+        res,
+        `BÁO CÁO HIỆU SUẤT HỆ THỐNG ĐA NPP - NĂM ${result.fiscalYear}`,
+        [
+          { label: 'STT', key: '__stt', width: 6, align: 'center' },
+          { label: 'Mã NPP', key: 'code', width: 14 },
+          { label: 'Tên Nhà Phân Phối', key: 'name', width: 28 },
+          { label: 'Khu vực', key: 'region', width: 16 },
+          { label: 'Đơn SO (Đóng/Tổng)', key: 'closedOrders', width: 16, format: 'number' },
+          { label: 'Doanh thu thuần (VNĐ)', key: 'netRevenue', width: 20, format: 'currency' },
+          { label: 'Giá vốn COGS (VNĐ)', key: 'cogs', width: 18, format: 'currency' },
+          { label: 'Chi phí vận hành (VNĐ)', key: 'operatingExpense', width: 18, format: 'currency' },
+          { label: 'Lợi nhuận thuần (VNĐ)', key: 'netProfit', width: 20, format: 'currency' },
+          { label: 'Biên LN (%)', key: 'profitMargin', width: 12, format: 'number' },
+          { label: 'Công nợ phải thu (VNĐ)', key: 'receivableDebt', width: 18, format: 'currency' },
+          { label: 'Giá trị đặt PO (VNĐ)', key: 'poSpend', width: 18, format: 'currency' },
+        ],
+        result.rows,
+        `Bao_Cao_Hieu_Suat_NPP_${result.fiscalYear}.xlsx`,
+      );
+    }
+    return res.status(200).json(result);
   }
 }

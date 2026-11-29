@@ -78,7 +78,7 @@ export class NotificationService {
       role: { code: { in: roleCodes } },
     };
 
-    if (distributorId) {
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
       where.distributorId = BigInt(distributorId);
     }
 

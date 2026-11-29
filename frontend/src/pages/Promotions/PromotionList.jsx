@@ -15,10 +15,16 @@ import {
   Package,
   Sparkles,
   Edit,
+  FileText,
+  Send,
+  Receipt,
 } from 'lucide-react';
-import { getPromotions, updatePromotion, deletePromotion } from '../../services/api';
-import CreatePromotionModal from './CreatePromotionModal';
+import { useNavigate } from 'react-router-dom';
+import { getPromotions, updatePromotion, deletePromotion, sendPromotionCircular } from '../../services/api';
+import { getCurrentUser, isAdminUser } from '../../utils/activeDistributor';
 import AutoGeneratePromotionModal from './AutoGeneratePromotionModal';
+import PromotionCircularPrintModal from './PromotionCircularPrintModal';
+import CreatePromotionModal from './CreatePromotionModal';
 import DmsSectionPanel from '../../components/DmsUi/DmsSectionPanel';
 import { useNotification } from '../../components/Common/NotificationProvider';
 import './PromotionList.css';
@@ -47,7 +53,30 @@ export default function PromotionList() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromo, setEditingPromo] = useState(null);
+  const navigate = useNavigate();
+  const currentUser = getCurrentUser();
+  const isAdmin = isAdminUser(currentUser);
   const [isAutoModalOpen, setIsAutoModalOpen] = useState(false);
+  const [circularPromo, setCircularPromo] = useState(null);
+  const [sendingCircularId, setSendingCircularId] = useState(null);
+
+  const handleSendCircular = async (promo) => {
+    try {
+      setSendingCircularId(promo.id);
+      const res = await sendPromotionCircular(promo.id, currentUser?.id);
+      if (res?.promotion) {
+        setPromotions((prev) => prev.map((it) => (it.id === promo.id ? res.promotion : it)));
+        if (circularPromo?.id === promo.id) {
+          setCircularPromo(res.promotion);
+        }
+      }
+      notify.success(res?.message || `Đã gửi Công văn ${promo.circularCode || ''} tới NPP!`);
+    } catch (err) {
+      notify.error('Không thể gửi Công văn: ' + err.message);
+    } finally {
+      setSendingCircularId(null);
+    }
+  };
 
   const fetchPromotions = useCallback(async () => {
     try {
@@ -130,22 +159,34 @@ export default function PromotionList() {
           <button
             type="button"
             className="dms-btn dms-btn-outline"
-            onClick={() => setIsAutoModalOpen(true)}
+            onClick={() => navigate('/promotions/claims')}
           >
-            <Sparkles size={15} />
-            Tự động sinh nhanh
+            <Receipt size={15} />
+            Thu hồi KM (Ngày 1-10)
           </button>
-          <button
-            type="button"
-            className="dms-btn dms-btn-steel"
-            onClick={() => {
-              setEditingPromo(null);
-              setIsModalOpen(true);
-            }}
-          >
-            <Plus size={15} />
-            Tạo khuyến mãi tùy chỉnh
-          </button>
+          {isAdmin && (
+            <>
+              <button
+                type="button"
+                className="dms-btn dms-btn-outline"
+                onClick={() => setIsAutoModalOpen(true)}
+              >
+                <Sparkles size={15} />
+                Tự động sinh nhanh
+              </button>
+              <button
+                type="button"
+                className="dms-btn dms-btn-steel"
+                onClick={() => {
+                  setEditingPromo(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Plus size={15} />
+                Tạo khuyến mãi tùy chỉnh
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -300,6 +341,7 @@ export default function PromotionList() {
                 <tr>
                   <th style={{ width: '48px' }} className="text-center">STT</th>
                   <th>Tên chương trình</th>
+                  <th>Công văn & Phạm vi</th>
                   <th>Cơ chế</th>
                   <th>Thể lệ áp dụng</th>
                   <th>Thời gian hiệu lực</th>
@@ -321,6 +363,27 @@ export default function PromotionList() {
                             {p.description}
                           </div>
                         )}
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600, color: '#0066da', fontSize: 12.5 }}>
+                          {p.circularCode || `CV-KM-${p.id}`}
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#475569', marginTop: 2 }}>
+                          {p.scope === 'ALL' || !p.distributor
+                            ? 'Toàn hệ thống NPP'
+                            : `${p.distributor.code} — ${p.distributor.name}`}
+                        </div>
+                        <div style={{ marginTop: 3 }}>
+                          {p.circularSentAt ? (
+                            <span style={{ fontSize: 11, color: '#047857', fontWeight: 600 }}>
+                              Đã gửi: {new Date(p.circularSentAt).toLocaleDateString('vi-VN')}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: 11, color: '#d97706', fontWeight: 500 }}>
+                              Chưa phát hành công văn
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td>
@@ -432,31 +495,52 @@ export default function PromotionList() {
                           <button
                             type="button"
                             className="promo-action-btn"
-                            title="Chỉnh sửa CTKM"
-                            onClick={() => {
-                              setEditingPromo(p);
-                              setIsModalOpen(true);
-                            }}
+                            title="Xem & In Công văn Khuyến mãi"
+                            onClick={() => setCircularPromo(p)}
                           >
-                            <Edit size={14} />
+                            <FileText size={14} color="#0066da" />
                           </button>
-                          <button
-                            type="button"
-                            className="promo-action-btn"
-                            title={p.status ? 'Tạm dừng CTKM' : 'Kích hoạt lại'}
-                            disabled={state === 'EXPIRED'}
-                            onClick={() => handleToggleStatus(p)}
-                          >
-                            <Power size={14} color={p.status && state !== 'EXPIRED' ? '#16a34a' : '#94a3b8'} />
-                          </button>
-                          <button
-                            type="button"
-                            className="promo-action-btn delete-btn"
-                            title="Xóa CTKM"
-                            onClick={() => handleDelete(p)}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          {isAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                className="promo-action-btn"
+                                title={p.circularSentAt ? 'Gửi lại Công văn tới NPP' : 'Gửi Công văn KM tới NPP'}
+                                disabled={sendingCircularId === p.id}
+                                onClick={() => handleSendCircular(p)}
+                              >
+                                <Send size={14} color="#059669" />
+                              </button>
+                              <button
+                                type="button"
+                                className="promo-action-btn"
+                                title="Chỉnh sửa CTKM"
+                                onClick={() => {
+                                  setEditingPromo(p);
+                                  setIsModalOpen(true);
+                                }}
+                              >
+                                <Edit size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                className="promo-action-btn"
+                                title={p.status ? 'Tạm dừng CTKM' : 'Kích hoạt lại'}
+                                disabled={state === 'EXPIRED'}
+                                onClick={() => handleToggleStatus(p)}
+                              >
+                                <Power size={14} color={p.status && state !== 'EXPIRED' ? '#16a34a' : '#94a3b8'} />
+                              </button>
+                              <button
+                                type="button"
+                                className="promo-action-btn delete-btn"
+                                title="Xóa CTKM"
+                                onClick={() => handleDelete(p)}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -483,6 +567,15 @@ export default function PromotionList() {
         isOpen={isAutoModalOpen}
         onClose={() => setIsAutoModalOpen(false)}
         onSuccess={fetchPromotions}
+      />
+
+      <PromotionCircularPrintModal
+        isOpen={Boolean(circularPromo)}
+        promotion={circularPromo}
+        isAdmin={isAdmin}
+        sending={circularPromo && sendingCircularId === circularPromo.id}
+        onSendCircular={handleSendCircular}
+        onClose={() => setCircularPromo(null)}
       />
     </div>
   );

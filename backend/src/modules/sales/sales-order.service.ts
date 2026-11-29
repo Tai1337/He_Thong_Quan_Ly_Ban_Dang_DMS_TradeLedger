@@ -145,11 +145,15 @@ export class SalesOrderService {
       }),
     );
 
+    const unclosedWhere: any = {
+      status: { in: ['DELIVERED', 'INVOICED'] },
+    };
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      unclosedWhere.distributorId = BigInt(distributorId);
+    }
+
     const unclosedOrdersList = await this.prisma.salesOrder.findMany({
-      where: {
-        distributorId: BigInt(distributorId),
-        status: { in: ['DELIVERED', 'INVOICED'] },
-      },
+      where: unclosedWhere,
       include: { items: true, invoice: true },
     });
 

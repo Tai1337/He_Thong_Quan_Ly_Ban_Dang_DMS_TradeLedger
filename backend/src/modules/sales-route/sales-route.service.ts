@@ -18,7 +18,9 @@ export class SalesRouteService {
 
   async getRoutes(distributorId?: string, salesRepId?: string, includeInactive?: string) {
     const where: any = {};
-    if (distributorId) where.distributorId = BigInt(distributorId);
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
     if (salesRepId) where.salesRepId = BigInt(salesRepId);
     if (includeInactive !== 'true') where.status = true;
 
@@ -32,7 +34,9 @@ export class SalesRouteService {
   // Gom lịch theo tuần cho calendar: { [weekday]: [{ route, salesRep, stops }] }
   async getWeekly(distributorId?: string, salesRepId?: string) {
     const where: any = { status: true };
-    if (distributorId) where.distributorId = BigInt(distributorId);
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
     if (salesRepId) where.salesRepId = BigInt(salesRepId);
 
     const routes = await this.prisma.salesRoute.findMany({

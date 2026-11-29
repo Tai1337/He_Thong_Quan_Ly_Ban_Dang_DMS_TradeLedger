@@ -17,6 +17,7 @@ import {
   updatePurchaseOrder,
   sendPurchaseOrderToSupplier 
 } from '../../../services/api';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './CreatePurchaseOrderModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
@@ -43,8 +44,9 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
     setError('');
     const loadData = async () => {
       try {
+        const activeDistId = getActiveDistributorId();
         const [whRes, supRes, prdRes] = await Promise.all([
-          getWarehouses(1),
+          getWarehouses(activeDistId),
           getSuppliers(),
           getProducts()
         ]);
@@ -175,8 +177,12 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
 
     setLoading(true);
     try {
+      const writeDistId = getActiveDistributorId(undefined, { allowAll: false });
+      if (!writeDistId) {
+        throw new Error('Vui lòng chọn 1 Nhà Phân Phối cụ thể trước khi tạo PO.');
+      }
       const payload = {
-        distributorId: 1,
+        distributorId: Number(writeDistId),
         warehouseId,
         supplierId: supplierId || null,
         expectedDate: expectedDate || null,
@@ -198,7 +204,7 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
       // Nếu chọn "Lưu & Gửi NCC"
       if (actionType === 'SEND') {
         await sendPurchaseOrderToSupplier(savedOrder.id, {
-          distributorId: 1,
+          distributorId: Number(writeDistId),
           notes: 'Gửi đơn hàng trực tiếp từ màn hình lập PO'
         });
       }
@@ -419,7 +425,7 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
             disabled={loading}
           >
             <Send size={16} />
-            <span>{loading ? 'Đang xử lý...' : 'Lưu & Gửi NCC'}</span>
+            <span>{loading ? 'Đang xử lý...' : 'Lưu & Gửi Admin duyệt'}</span>
           </button>
         </div>
       </div>

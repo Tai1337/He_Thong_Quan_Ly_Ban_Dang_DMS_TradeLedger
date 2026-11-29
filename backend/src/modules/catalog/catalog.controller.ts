@@ -9,7 +9,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
-import { Public } from '../../common/decorators/public.decorator';
+import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 
@@ -142,6 +143,8 @@ export class CatalogController {
   }
 
   @Patch('admin/products/:id/approve-commercial')
+  @RequireAuth()
+  @Roles('ADMIN')
   async approveCommercial(@Param('id') id: string) {
     try {
       const result = await this.catalogService.approveSampleToCommercial(id);
@@ -155,6 +158,8 @@ export class CatalogController {
   }
 
   @Patch('admin/products/:id/reject-sample')
+  @RequireAuth()
+  @Roles('ADMIN')
   async rejectSample(
     @Param('id') id: string,
     @Body() body: { reason?: string },

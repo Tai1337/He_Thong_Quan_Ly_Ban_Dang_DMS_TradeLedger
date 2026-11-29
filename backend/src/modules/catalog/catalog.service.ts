@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CATALOG_REPOSITORY, ICatalogRepository } from './catalog.repository.interface';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -474,6 +474,9 @@ export class CatalogService {
    * Từ chối / Dừng thử nghiệm hàng mẫu [S]
    */
   async rejectSample(productId: string, rejectionReason: string) {
+    if (!rejectionReason || !rejectionReason.trim()) {
+      throw new BadRequestException('Vui lòng nhập lý do từ chối / dừng thử nghiệm sản phẩm mẫu');
+    }
     const product = await this.prisma.product.findUnique({
       where: { id: BigInt(productId) },
     });
@@ -486,7 +489,7 @@ export class CatalogService {
       where: { id: BigInt(productId) },
       data: {
         productType: 'REJECTED',
-        rejectionReason: rejectionReason?.trim() || 'Không đạt kỳ vọng thị trường',
+        rejectionReason: rejectionReason.trim(),
       },
     });
 

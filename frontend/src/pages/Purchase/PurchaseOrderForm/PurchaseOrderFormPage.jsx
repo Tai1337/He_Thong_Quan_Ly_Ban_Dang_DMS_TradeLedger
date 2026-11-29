@@ -42,6 +42,7 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
   const {
     isEditMode,
     editingOrder,
+    promoRecovery,
     loadingMaster,
     loadingStock,
     submitting,
@@ -82,7 +83,8 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
   const [selectedSuggestIds, setSelectedSuggestIds] = useState(new Set());
   const [suggestQuantities, setSuggestQuantities] = useState({});
 
-  const isLockedNonDraft = isEditMode && editingOrder && editingOrder.status !== 'DRAFT';
+  const isLockedNonDraft =
+    isEditMode && editingOrder && editingOrder.status !== 'DRAFT' && editingOrder.status !== 'REJECTED';
 
   // F2 shortcut focuses SKU search bar
   useEffect(() => {
@@ -212,21 +214,18 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
     }
 
     const ok = await confirm({
-      title: 'Xác nhận gửi Đơn đặt hàng cho NCC',
-      message: `Hệ thống sẽ phát hành đơn đến "${selectedSupplier?.name || 'Nhà cung cấp'}" với tổng giá trị ${formatCurrency(totals.totalAmount)} đ và tự động tạo Chuyến xe Nhập kho dự kiến ngày ${expectedDate || 'D+3'}.`,
-      confirmText: 'Gửi đơn & Lập chuyến nhập',
+      title: 'Xác nhận gửi Đơn đặt hàng lên Admin duyệt',
+      message: `Hệ thống sẽ chuyển đơn đặt mua (nhà cung cấp "${selectedSupplier?.name || 'NCC'}", tổng giá trị ${formatCurrency(totals.totalAmount)} đ) lên Công ty chủ quản (Admin) phê duyệt. Sau khi Admin duyệt, đơn mới chính thức đặt hàng và lập chuyến nhập kho.`,
+      confirmText: 'Gửi Admin duyệt đặt',
     });
     if (!ok) return;
 
     try {
       const result = await submitOrder({ submitImmediately: true });
-      const tripInfo = result.deliveryTrip?.tripCode
-        ? ` — Chuyến nhập kho: ${result.deliveryTrip.tripCode}`
-        : '';
-      notify.success(`Đã phát hành đơn ${result.poCode} cho NCC${tripInfo}`);
+      notify.success(`Đã gửi đơn ${result.poCode} lên Công ty chủ quản chờ phê duyệt!`);
       navigate(`/purchase/purchase-orders/${result.id}`);
     } catch (err) {
-      notify.error(err.message || 'Không thể gửi đơn đặt hàng');
+      notify.error(err.message || 'Không thể gửi duyệt đơn đặt hàng');
     }
   };
 
@@ -312,7 +311,7 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
                 disabled={submitting || items.length === 0}
               >
                 <Send size={16} />
-                <span>{submitting ? 'Đang xử lý...' : 'Lưu & Gửi NCC'}</span>
+                <span>{submitting ? 'Đang xử lý...' : 'Lưu & Gửi Admin duyệt'}</span>
               </button>
             </>
           )}
@@ -862,6 +861,52 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
                 <span>Tổng giá trị đơn PO</span>
                 <strong>{formatCurrency(totals.totalAmount)} đ</strong>
               </div>
+              {(promoRecovery?.totalRemainingCash > 0 || (promoRecovery?.freeItemsBalance || []).length > 0) && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: '10px 12px',
+                    background: '#ecfdf5',
+                    border: '1px solid #a7f3d0',
+                    borderRadius: 6,
+                    fontSize: 12.5,
+                    color: '#065f46',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, marginBottom: 6 }}>
+                    Tự động bù trừ Thu hồi Khuyến mãi khi gửi PO
+                  </div>
+                  <div className="sum-row" style={{ padding: '2px 0' }}>
+                    <span>Số dư KM chờ trừ của NPP:</span>
+                    <strong>{formatCurrency(promoRecovery?.totalRemainingCash || 0)} đ</strong>
+                  </div>
+                  {totals.estGoodsDeduction > 0 && (
+                    <div className="sum-row" style={{ padding: '2px 0' }}>
+                      <span>Bù trừ hàng KM 0đ trên đơn này:</span>
+                      <strong>-{formatCurrency(totals.estGoodsDeduction)} đ</strong>
+                    </div>
+                  )}
+                  {totals.estCashDeduction > 0 && (
+                    <div className="sum-row" style={{ padding: '2px 0' }}>
+                      <span>Trừ tiền chiết khấu KM:</span>
+                      <strong>-{formatCurrency(totals.estCashDeduction)} đ</strong>
+                    </div>
+                  )}
+                  <div
+                    className="sum-row"
+                    style={{
+                      padding: '6px 0 0 0',
+                      marginTop: 4,
+                      borderTop: '1px dashed #6ee7b7',
+                      fontSize: 13.5,
+                      color: '#0066da',
+                    }}
+                  >
+                    <span>Thực thanh toán NCC dự kiến:</span>
+                    <strong>{formatCurrency(totals.estPayableAmount)} đ</strong>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="po-field-group" style={{ marginTop: 14 }}>

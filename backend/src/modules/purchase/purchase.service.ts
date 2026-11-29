@@ -34,6 +34,14 @@ export class PurchaseService {
     return this.purchaseOrderService.sendPurchaseOrderToSupplier(id, payload);
   }
 
+  async approvePurchaseOrder(id: string, payload: any) {
+    return this.purchaseOrderService.approvePurchaseOrder(id, payload);
+  }
+
+  async rejectPurchaseOrder(id: string, payload: any) {
+    return this.purchaseOrderService.rejectPurchaseOrder(id, payload);
+  }
+
   async cancelPurchaseOrder(id: string, payload: any) {
     return this.purchaseOrderService.cancelPurchaseOrder(id, payload);
   }

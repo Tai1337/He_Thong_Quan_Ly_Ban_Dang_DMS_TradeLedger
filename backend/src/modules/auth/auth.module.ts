@@ -4,6 +4,8 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { DistributorService } from './distributor.service';
+import { DistributorController } from './distributor.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { EventsModule } from '../../events/events.module';
 
@@ -19,8 +21,8 @@ import { EventsModule } from '../../events/events.module';
     }),
     EventsModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService, JwtModule, PassportModule],
+  controllers: [AuthController, DistributorController],
+  providers: [AuthService, DistributorService, JwtStrategy],
+  exports: [AuthService, DistributorService, JwtModule, PassportModule],
 })
 export class AuthModule {}

@@ -29,9 +29,10 @@ export class DeliveryTripRepository {
     page = 1,
     limit = 15,
   }: FindDeliveryTripsParams) {
-    const where: any = {
-      distributorId: BigInt(distributorId),
-    };
+    const where: any = {};
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
 
     if (status && status !== 'ALL') {
       where.status = status;

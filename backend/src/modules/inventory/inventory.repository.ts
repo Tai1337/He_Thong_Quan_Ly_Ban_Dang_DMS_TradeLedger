@@ -22,11 +22,12 @@ export class InventoryRepository {
     } = filters;
     const skip = (Number(page) - 1) * Number(limit);
 
-    const where: any = {
-      warehouse: {
+    const where: any = {};
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.warehouse = {
         distributorId: BigInt(distributorId),
-      },
-    };
+      };
+    }
 
     if (warehouseId) where.warehouseId = BigInt(warehouseId);
     if (status) where.status = status;
@@ -117,11 +118,12 @@ export class InventoryRepository {
 
     const skip = (Number(page) - 1) * Number(limit);
 
-    const where: any = {
-      warehouse: {
+    const where: any = {};
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.warehouse = {
         distributorId: BigInt(distributorId),
-      },
-    };
+      };
+    }
 
     if (warehouseId) {
       where.warehouseId = BigInt(warehouseId);

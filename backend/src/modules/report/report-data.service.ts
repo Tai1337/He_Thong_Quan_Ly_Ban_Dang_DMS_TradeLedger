@@ -28,7 +28,7 @@ export class ReportDataService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  private resolveDeliveredQuantity(item: any): number {
+  resolveDeliveredQuantity(item: any): number {
     if (item.deliveredQuantity !== null && item.deliveredQuantity !== undefined) {
       return Math.max(0, Number(item.deliveredQuantity) || 0);
     }
@@ -37,14 +37,21 @@ export class ReportDataService {
     return Math.max(0, ordered - failed);
   }
 
-  private async buildInboundCostMaps(distributorId: string | number | bigint) {
-    const distId = BigInt(distributorId);
+  parseDistId(distributorId?: string | number | bigint): bigint | undefined {
+    if (!distributorId || String(distributorId).toUpperCase() === 'ALL') {
+      return undefined;
+    }
+    return BigInt(distributorId);
+  }
+
+  async buildInboundCostMaps(distributorId?: string | number | bigint) {
+    const distId = this.parseDistId(distributorId);
     const [inboundTxns, poItems] = await Promise.all([
       this.prisma.inventoryTransaction.findMany({
         where: {
           direction: 'IN',
           referenceType: 'PURCHASE_ORDER',
-          warehouse: { distributorId: distId },
+          ...(distId ? { warehouse: { distributorId: distId } } : {}),
         },
         select: {
           lotId: true,
@@ -56,7 +63,7 @@ export class ReportDataService {
       this.prisma.purchaseOrderItem.findMany({
         where: {
           purchaseOrder: {
-            distributorId: distId,
+            ...(distId ? { distributorId: distId } : {}),
             status: { not: 'CANCELLED' },
           },
         },
@@ -117,7 +124,7 @@ export class ReportDataService {
     return { lotCostMap, productCostMap };
   }
 
-  private resolveItemUnitCost(
+  resolveItemUnitCost(
     item: any,
     lotCostMap: Map<string, number>,
     productCostMap: Map<string, number>,
@@ -602,10 +609,11 @@ export class ReportDataService {
         ? ['PENDING', 'SUBMITTED', 'ALLOCATED', 'SHIPPED', 'DELIVERED', 'INVOICED', 'PAID']
         : ['SHIPPED', 'DELIVERED', 'INVOICED', 'PAID'];
 
+    const distId = this.parseDistId(distributorId);
     const [salesOrders, { lotCostMap, productCostMap }] = await Promise.all([
       this.prisma.salesOrder.findMany({
         where: {
-          distributorId: BigInt(distributorId),
+          ...(distId ? { distributorId: distId } : {}),
           createdAt: {
             gte: startDate,
             lte: endDate,
@@ -623,7 +631,7 @@ export class ReportDataService {
           retailer: true,
         },
       }),
-      this.buildInboundCostMaps(BigInt(distributorId)),
+      this.buildInboundCostMaps(distributorId),
     ]);
 
     const monthlyData: {
@@ -877,7 +885,7 @@ export class ReportDataService {
    * - Lịch kiểm kê kho thực tế + tự động thêm lịch kiểm kê định kỳ đầu tháng (01-02)
    */
   async getOperationsGanttData(distributorId: string | number | bigint, filters: any = {}) {
-    const distId = BigInt(distributorId);
+    const distId = this.parseDistId(distributorId);
     const now = new Date();
 
     const toDateKey = (d: Date): string => {
@@ -905,11 +913,13 @@ export class ReportDataService {
     const monthEndKey = toDateKey(monthEnd);
     const todayKey = toDateKey(now);
 
+    const distWhere = distId ? { distributorId: distId } : {};
+
     const [purchaseOrders, deliveryTrips, unassignedSalesOrders, inventoryCounts, warehouses] =
       await Promise.all([
         this.prisma.purchaseOrder.findMany({
           where: {
-            distributorId: distId,
+            ...distWhere,
             status: { not: 'CANCELLED' },
           },
           include: {
@@ -923,7 +933,7 @@ export class ReportDataService {
         }),
         this.prisma.deliveryTrip.findMany({
           where: {
-            distributorId: distId,
+            ...distWhere,
             tripType: 'OUTBOUND',
             status: { not: 'CANCELLED' },
           },
@@ -939,7 +949,7 @@ export class ReportDataService {
         }),
         this.prisma.salesOrder.findMany({
           where: {
-            distributorId: distId,
+            ...distWhere,
             deliveryTripId: null,
             status: { in: ['PENDING', 'SUBMITTED', 'ALLOCATED'] },
           },
@@ -953,7 +963,7 @@ export class ReportDataService {
         }),
         this.prisma.inventoryCount.findMany({
           where: {
-            distributorId: distId,
+            ...distWhere,
             status: { not: 'CANCELLED' },
           },
           include: {
@@ -964,7 +974,7 @@ export class ReportDataService {
           take: 150,
         }),
         this.prisma.warehouse.findMany({
-          where: { distributorId: distId, status: true },
+          where: { ...distWhere, status: true },
           orderBy: { id: 'asc' },
         }),
       ]);
@@ -989,15 +999,19 @@ export class ReportDataService {
 
       const progressMap: Record<string, number> = {
         DRAFT: 15,
+        PENDING_APPROVAL: 30,
         WAITING_RECEIVE: 45,
         PARTIALLY_RECEIVED: Math.max(55, receivedPct),
         COMPLETED: 100,
+        REJECTED: 20,
       };
       const statusLabelMap: Record<string, string> = {
         DRAFT: 'Nháp PO',
+        PENDING_APPROVAL: 'Chờ Admin duyệt',
         WAITING_RECEIVE: 'Chờ hàng về',
         PARTIALLY_RECEIVED: 'Đang nhập kho',
         COMPLETED: 'Đã nhận đủ',
+        REJECTED: 'Bị từ chối',
       };
 
       tasks.push({

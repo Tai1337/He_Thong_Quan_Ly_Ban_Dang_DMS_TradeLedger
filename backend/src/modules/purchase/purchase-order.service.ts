@@ -1,6 +1,7 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+import { NotificationService } from '../notification/notification.service';
 import ExcelJS from 'exceljs';
 import {
   PurchaseOrderRepository,
@@ -53,10 +54,22 @@ export const sanitizePurchaseOrder = (order: any) => {
   const receivedPercentage =
     totalOrderedQty > 0 ? Math.min(100, Math.round((totalReceivedQty / totalOrderedQty) * 100)) : 0;
 
+  const promoCashDeducted = formatNumber(order.promoCashDeducted);
+  const promoGoodsDeducted = formatNumber(order.promoGoodsDeducted);
+  const totalPromoDeducted = promoCashDeducted + promoGoodsDeducted;
+  const finalPayableAmount = Math.max(0, totalAmount - totalPromoDeducted);
+
   return {
     id: order.id.toString(),
     poCode: order.poCode,
     distributorId: order.distributorId.toString(),
+    distributor: order.distributor
+      ? {
+          id: order.distributor.id.toString(),
+          code: order.distributor.code,
+          name: order.distributor.name,
+        }
+      : null,
     warehouseId: order.warehouseId.toString(),
     supplierId: order.supplierId ? order.supplierId.toString() : null,
     deliveryTripId: order.deliveryTripId ? order.deliveryTripId.toString() : null,
@@ -65,6 +78,30 @@ export const sanitizePurchaseOrder = (order: any) => {
     notes: order.notes,
     cancelReason: order.cancelReason,
     closeReason: order.closeReason,
+    rejectionReason: order.rejectionReason || null,
+    approvedById: order.approvedById ? order.approvedById.toString() : null,
+    approvedAt: order.approvedAt || null,
+    approvedBy: order.approvedBy
+      ? {
+          id: order.approvedBy.id.toString(),
+          fullName: order.approvedBy.fullName,
+          username: order.approvedBy.username,
+        }
+      : null,
+    promoCashDeducted,
+    promoGoodsDeducted,
+    totalPromoDeducted,
+    finalPayableAmount,
+    promoDeductions: (order.promoDeductions || []).map((pd: any) => ({
+      id: pd.id.toString(),
+      claimId: pd.claimId.toString(),
+      claimCode: pd.claim?.claimCode || '',
+      claimMonth: pd.claim?.claimMonth || '',
+      cashDeducted: formatNumber(pd.cashDeducted),
+      freeGoodsValueDeducted: formatNumber(pd.freeGoodsValueDeducted),
+      freeItems: pd.freeItemsJson ? JSON.parse(pd.freeItemsJson) : [],
+      createdAt: pd.createdAt,
+    })),
     createdById: order.createdById ? order.createdById.toString() : null,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
@@ -113,7 +150,10 @@ export const sanitizePurchaseOrder = (order: any) => {
       const qty = formatNumber(item.quantity);
       const received = formatNumber(item.quantityReceived);
       const price = formatNumber(item.unitPrice);
+      const promoCompensatedQty = formatNumber(item.promoCompensatedQty);
+      const chargeableQty = Math.max(0, qty - promoCompensatedQty);
       const lineTotal = qty * price;
+      const netLineTotal = chargeableQty * price;
       const percent = qty > 0 ? Math.min(100, Math.round((received / qty) * 100)) : 0;
 
       return {
@@ -123,8 +163,11 @@ export const sanitizePurchaseOrder = (order: any) => {
         quantity: qty,
         quantityReceived: received,
         quantityRemaining: Math.max(0, qty - received),
+        promoCompensatedQty,
+        chargeableQty,
         unitPrice: price,
         lineTotal,
+        netLineTotal,
         receivedPercentage: percent,
         product: item.product
           ? {
@@ -196,6 +239,10 @@ export const sanitizePurchaseOrder = (order: any) => {
       totalReceivedQty,
       totalRemainingQty: Math.max(0, totalOrderedQty - totalReceivedQty),
       totalAmount,
+      promoCashDeducted,
+      promoGoodsDeducted,
+      totalPromoDeducted,
+      finalPayableAmount,
       totalReceivedAmount,
       totalWeightKg: Math.round(totalWeightKg * 100) / 100,
       receivedPercentage,
@@ -208,6 +255,7 @@ export class PurchaseOrderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly purchaseOrderRepo: PurchaseOrderRepository,
+    @Optional() private readonly notificationService?: NotificationService,
   ) {}
 
   /**
@@ -218,7 +266,10 @@ export class PurchaseOrderService {
 
     const sanitizedOrders = orders.map(sanitizePurchaseOrder);
 
-    const whereDist: any = distributorId ? { distributorId: BigInt(distributorId) } : {};
+    const whereDist: any =
+      distributorId && String(distributorId).toUpperCase() !== 'ALL'
+        ? { distributorId: BigInt(distributorId) }
+        : {};
     const allOrdersSummary = await this.prisma.purchaseOrder.groupBy({
       by: ['status'],
       where: whereDist,
@@ -227,9 +278,11 @@ export class PurchaseOrderService {
 
     const countByStatus: Record<string, number> = {
       DRAFT: 0,
+      PENDING_APPROVAL: 0,
       WAITING_RECEIVE: 0,
       PARTIALLY_RECEIVED: 0,
       COMPLETED: 0,
+      REJECTED: 0,
       CANCELLED: 0,
     };
 
@@ -354,6 +407,239 @@ export class PurchaseOrderService {
   }
 
   /**
+   * Tự động cấn trừ tiền & hàng thu hồi khuyến mãi (đã duyệt) vào đơn PO của NPP
+   */
+  private async applyPromotionRecoveryToPoTx(tx: any, order: any) {
+    if (
+      Number(order.promoCashDeducted || 0) > 0 ||
+      Number(order.promoGoodsDeducted || 0) > 0
+    ) {
+      return { promoCashDeducted: 0, promoGoodsDeducted: 0, summaryNote: '' };
+    }
+
+    const activeClaims = await tx.promotionClaim.findMany({
+      where: {
+        distributorId: order.distributorId,
+        status: { in: ['APPROVED', 'PARTIALLY_APPLIED'] },
+      },
+      include: {
+        items: {
+          include: {
+            product: { select: { id: true, sku: true, name: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    if (!activeClaims || activeClaims.length === 0) {
+      return { promoCashDeducted: 0, promoGoodsDeducted: 0, summaryNote: '' };
+    }
+
+    const claimStateMap = new Map<
+      string,
+      {
+        claim: any;
+        remainingCash: number;
+        cashDeducted: number;
+        goodsDeducted: number;
+        freeItemsUsed: any[];
+        itemRemMap: Map<string, { itemRecord: any; remainingQty: number; usedDelta: number }>;
+      }
+    >();
+
+    for (const c of activeClaims) {
+      const itemRemMap = new Map<string, { itemRecord: any; remainingQty: number; usedDelta: number }>();
+      for (const it of c.items || []) {
+        const rem = Math.max(0, Number(it.freeQuantity || 0) - Number(it.usedQuantity || 0));
+        if (rem > 0) {
+          itemRemMap.set(it.productId.toString(), {
+            itemRecord: it,
+            remainingQty: rem,
+            usedDelta: 0,
+          });
+        }
+      }
+      claimStateMap.set(c.id.toString(), {
+        claim: c,
+        remainingCash: Math.max(0, Number(c.totalCashAmount || 0) - Number(c.usedCashAmount || 0)),
+        cashDeducted: 0,
+        goodsDeducted: 0,
+        freeItemsUsed: [],
+        itemRemMap,
+      });
+    }
+
+    let totalGoodsDeducted = 0;
+    let totalCashDeducted = 0;
+    let grossPoTotal = 0;
+
+    // Bước 1: Bù hàng khuyến mãi theo SKU vào các dòng PO
+    for (const poItem of order.items || []) {
+      const qty = formatNumber(poItem.quantity);
+      const unitPrice = formatNumber(poItem.unitPrice);
+      grossPoTotal += qty * unitPrice;
+
+      let remainingLineQty = Math.max(0, qty - formatNumber(poItem.promoCompensatedQty));
+      if (remainingLineQty <= 0) continue;
+
+      const prodKey = poItem.productId.toString();
+      let lineCompensatedDelta = 0;
+
+      for (const state of claimStateMap.values()) {
+        if (remainingLineQty <= 0) break;
+        const entry = state.itemRemMap.get(prodKey);
+        if (!entry || entry.remainingQty <= 0) continue;
+
+        const take = Math.min(remainingLineQty, entry.remainingQty);
+        entry.remainingQty -= take;
+        entry.usedDelta += take;
+        remainingLineQty -= take;
+        lineCompensatedDelta += take;
+
+        const goodsVal = take * unitPrice;
+        state.goodsDeducted += goodsVal;
+        totalGoodsDeducted += goodsVal;
+        state.freeItemsUsed.push({
+          productId: prodKey,
+          sku: entry.itemRecord.product?.sku || poItem.product?.sku || '',
+          productName: entry.itemRecord.product?.name || poItem.product?.name || '',
+          qty: take,
+          unitPrice,
+          value: Math.round(goodsVal),
+        });
+      }
+
+      if (lineCompensatedDelta > 0) {
+        await tx.purchaseOrderItem.update({
+          where: { id: poItem.id },
+          data: {
+            promoCompensatedQty: { increment: lineCompensatedDelta },
+          },
+        });
+      }
+    }
+
+    // Bước 2: Khấu trừ tiền khuyến mãi vào phần tiền PO còn lại
+    let remainingPayable = Math.max(0, grossPoTotal - totalGoodsDeducted);
+    for (const state of claimStateMap.values()) {
+      if (remainingPayable <= 0) break;
+      if (state.remainingCash <= 0) continue;
+
+      const takeCash = Math.min(remainingPayable, state.remainingCash);
+      state.remainingCash -= takeCash;
+      state.cashDeducted += takeCash;
+      remainingPayable -= takeCash;
+      totalCashDeducted += takeCash;
+    }
+
+    if (totalCashDeducted <= 0 && totalGoodsDeducted <= 0) {
+      return { promoCashDeducted: 0, promoGoodsDeducted: 0, summaryNote: '' };
+    }
+
+    // Bước 3: Lưu vết vào các phiếu PromotionClaim và PurchaseOrder
+    const appliedClaimCodes: string[] = [];
+    for (const state of claimStateMap.values()) {
+      if (state.cashDeducted <= 0 && state.goodsDeducted <= 0) continue;
+      appliedClaimCodes.push(state.claim.claimCode);
+
+      for (const entry of state.itemRemMap.values()) {
+        if (entry.usedDelta > 0) {
+          await tx.promotionClaimItem.update({
+            where: { id: entry.itemRecord.id },
+            data: { usedQuantity: { increment: entry.usedDelta } },
+          });
+        }
+      }
+
+      const anyRemainingItems = Array.from(state.itemRemMap.values()).some((e) => e.remainingQty > 0.001);
+      const nextStatus =
+        state.remainingCash <= 0.01 && !anyRemainingItems ? 'SETTLED' : 'PARTIALLY_APPLIED';
+
+      await tx.promotionClaim.update({
+        where: { id: state.claim.id },
+        data: {
+          ...(state.cashDeducted > 0 ? { usedCashAmount: { increment: state.cashDeducted } } : {}),
+          status: nextStatus,
+        },
+      });
+
+      await tx.promotionClaimPoDeduction.create({
+        data: {
+          claimId: state.claim.id,
+          purchaseOrderId: order.id,
+          cashDeducted: Math.round(state.cashDeducted),
+          freeGoodsValueDeducted: Math.round(state.goodsDeducted),
+          freeItemsJson:
+            state.freeItemsUsed.length > 0 ? JSON.stringify(state.freeItemsUsed) : null,
+        },
+      });
+    }
+
+    await tx.purchaseOrder.update({
+      where: { id: order.id },
+      data: {
+        promoCashDeducted: Math.round(totalCashDeducted),
+        promoGoodsDeducted: Math.round(totalGoodsDeducted),
+      },
+    });
+
+    const summaryNote = `Tự động trừ thu hồi KM (${appliedClaimCodes.join(', ')}): Tiền -${Math.round(totalCashDeducted).toLocaleString('vi-VN')} đ, Hàng bù KM -${Math.round(totalGoodsDeducted).toLocaleString('vi-VN')} đ`;
+
+    return {
+      promoCashDeducted: Math.round(totalCashDeducted),
+      promoGoodsDeducted: Math.round(totalGoodsDeducted),
+      summaryNote,
+    };
+  }
+
+  /**
+   * Hoàn trả số dư thu hồi KM khi hủy PO
+   */
+  private async revertPromotionRecoveryFromPoTx(tx: any, orderId: bigint) {
+    const deductions = await tx.promotionClaimPoDeduction.findMany({
+      where: { purchaseOrderId: orderId },
+    });
+    if (!deductions || deductions.length === 0) return;
+
+    for (const d of deductions) {
+      if (d.freeItemsJson) {
+        const freeItems = JSON.parse(d.freeItemsJson);
+        for (const fi of freeItems) {
+          await tx.promotionClaimItem.updateMany({
+            where: { claimId: d.claimId, productId: BigInt(fi.productId) },
+            data: { usedQuantity: { decrement: Number(fi.qty || 0) } },
+          });
+        }
+      }
+
+      const claim = await tx.promotionClaim.findUnique({
+        where: { id: d.claimId },
+        include: { items: true },
+      });
+      if (claim) {
+        const nextUsedCash = Math.max(0, Number(claim.usedCashAmount) - Number(d.cashDeducted || 0));
+        const hasAnyUsedItem = (claim.items || []).some((it: any) => Number(it.usedQuantity) > 0.001);
+        const nextStatus = nextUsedCash <= 0.01 && !hasAnyUsedItem ? 'APPROVED' : 'PARTIALLY_APPLIED';
+        await tx.promotionClaim.update({
+          where: { id: claim.id },
+          data: { usedCashAmount: nextUsedCash, status: nextStatus },
+        });
+      }
+    }
+
+    await tx.promotionClaimPoDeduction.deleteMany({ where: { purchaseOrderId: orderId } });
+    await tx.purchaseOrderItem.updateMany({
+      where: { purchaseOrderId: orderId },
+      data: { promoCompensatedQty: 0 },
+    });
+    await tx.purchaseOrder.update({
+      where: { id: orderId },
+      data: { promoCashDeducted: 0, promoGoodsDeducted: 0 },
+    });
+  }
+
+  /**
    * Service tạo đơn mua PO mới (hỗ trợ Lưu nháp DRAFT hoặc Gửi NCC ngay trong 1 transaction)
    */
   async createPurchaseOrder({
@@ -387,10 +673,10 @@ export class PurchaseOrderService {
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const poCode = `PO-${dateStr}-${randomSuffix}`;
     const resolvedExpectedDate = expectedDate ? new Date(expectedDate) : getDefaultDPlus3Date();
-    const initialStatus = submitImmediately ? 'WAITING_RECEIVE' : 'DRAFT';
+    const initialStatus = submitImmediately ? 'PENDING_APPROVAL' : 'DRAFT';
 
-    return this.prisma.$transaction(async (tx: any) => {
-      let order = await tx.purchaseOrder.create({
+    const createdSanitized = await this.prisma.$transaction(async (tx: any) => {
+      const order = await tx.purchaseOrder.create({
         data: {
           poCode,
           distributorId: BigInt(distributorId),
@@ -410,49 +696,45 @@ export class PurchaseOrderService {
           },
         },
         include: {
+          distributor: { select: { id: true, code: true, name: true } },
           supplier: true,
           warehouse: true,
-          items: { include: { product: true } },
+          items: { include: { product: true }, orderBy: { id: 'asc' } },
         },
       });
 
-      if (submitImmediately) {
-        const trip = await this.ensureInboundDeliveryTripTx(tx, order);
-        order = await tx.purchaseOrder.findUnique({
-          where: { id: order.id },
-          include: {
-            supplier: true,
-            warehouse: true,
-            deliveryTrip: {
-              include: { driver: { select: { id: true, fullName: true } } },
-            },
-            items: { include: { product: true }, orderBy: { id: 'asc' } },
-          },
-        });
+      await tx.purchaseOrderStatusHistory.create({
+        data: {
+          purchaseOrderId: order.id,
+          fromStatus: null,
+          toStatus: initialStatus,
+          changedById: createdById ? BigInt(createdById) : null,
+          notes: submitImmediately
+            ? 'Khởi tạo và gửi đơn đặt hàng mua lên Admin (Công ty chủ quản) phê duyệt'
+            : 'Khởi tạo đơn đặt hàng mua (Nháp)',
+        },
+      });
 
-        await tx.purchaseOrderStatusHistory.create({
-          data: {
-            purchaseOrderId: order.id,
-            fromStatus: null,
-            toStatus: 'WAITING_RECEIVE',
-            changedById: createdById ? BigInt(createdById) : null,
-            notes: `Tạo và gửi đơn đặt hàng cho NCC (Chuyến nhập kho ${trip.tripCode})`,
-          },
-        });
-      } else {
-        await tx.purchaseOrderStatusHistory.create({
-          data: {
-            purchaseOrderId: order.id,
-            fromStatus: null,
-            toStatus: 'DRAFT',
-            changedById: createdById ? BigInt(createdById) : null,
-            notes: 'Khởi tạo đơn đặt hàng mua (Nháp)',
-          },
-        });
-      }
-
-      return sanitizePurchaseOrder(order);
+      return { raw: order, sanitized: sanitizePurchaseOrder(order) };
     });
+
+    if (submitImmediately && this.notificationService) {
+      try {
+        await this.notificationService.notifyRoleUsers(null, ['ADMIN'], {
+          type: 'PO_SUBMITTED' as any,
+          title: `Đơn PO chờ duyệt: ${createdSanitized.raw.poCode}`,
+          body: `${createdSanitized.raw.distributor?.name || 'NPP'} vừa gửi đơn đặt mua ${createdSanitized.raw.poCode} chờ Công ty chủ quản phê duyệt.`,
+          senderId: createdById ? BigInt(createdById) : null,
+          referenceId: createdSanitized.raw.id,
+          refType: 'PURCHASE_ORDER',
+          navigateTo: `/purchase/purchase-orders/${createdSanitized.raw.id}`,
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+
+    return createdSanitized.sanitized;
   }
 
   /**
@@ -481,20 +763,22 @@ export class PurchaseOrderService {
       throw new ForbiddenException({ error: 'Bạn không có quyền chỉnh sửa đơn hàng này' });
     }
 
-    if (order.status !== 'DRAFT') {
+    if (order.status !== 'DRAFT' && order.status !== 'REJECTED') {
       throw new BadRequestException({
-        error: `Không thể chỉnh sửa đơn hàng ở trạng thái "${order.status}". Chỉ cho phép sửa khi đơn ở trạng thái Nháp (DRAFT).`,
+        error: `Không thể chỉnh sửa đơn hàng ở trạng thái "${order.status}". Chỉ cho phép sửa khi đơn đang ở Nháp (DRAFT) hoặc Bị từ chối (REJECTED).`,
       });
     }
 
     const effectiveSupplierId = supplierId !== undefined ? supplierId : order.supplierId;
     if (submitImmediately && !effectiveSupplierId) {
-      throw new BadRequestException({ error: 'Vui lòng chọn Nhà cung cấp trước khi gửi đơn đặt hàng' });
+      throw new BadRequestException({ error: 'Vui lòng chọn Nhà cung cấp trước khi gửi duyệt đơn đặt hàng' });
     }
 
     const mergedItems = items ? this.mergeAndValidateItems(items) : null;
+    const prevStatus = order.status;
+    const nextStatus = submitImmediately ? 'PENDING_APPROVAL' : 'DRAFT';
 
-    return this.prisma.$transaction(async (tx: any) => {
+    const updatedResult = await this.prisma.$transaction(async (tx: any) => {
       if (mergedItems) {
         await tx.purchaseOrderItem.deleteMany({
           where: { purchaseOrderId: order.id },
@@ -511,17 +795,22 @@ export class PurchaseOrderService {
         });
       }
 
-      const updateData: any = {};
+      const updateData: any = {
+        status: nextStatus,
+        rejectionReason: null,
+        approvedById: null,
+        approvedAt: null,
+      };
       if (warehouseId) updateData.warehouseId = BigInt(warehouseId);
       if (supplierId !== undefined) updateData.supplierId = supplierId ? BigInt(supplierId) : null;
       if (expectedDate !== undefined) updateData.expectedDate = expectedDate ? new Date(expectedDate) : null;
       if (notes !== undefined) updateData.notes = notes;
-      if (submitImmediately) updateData.status = 'WAITING_RECEIVE';
 
-      let updated = await tx.purchaseOrder.update({
+      const updated = await tx.purchaseOrder.update({
         where: { id: order.id },
         data: updateData,
         include: {
+          distributor: { select: { id: true, code: true, name: true } },
           supplier: true,
           warehouse: true,
           items: { include: { product: true }, orderBy: { id: 'asc' } },
@@ -529,48 +818,42 @@ export class PurchaseOrderService {
         },
       });
 
-      if (submitImmediately) {
-        const trip = await this.ensureInboundDeliveryTripTx(tx, updated);
-        updated = await tx.purchaseOrder.findUnique({
-          where: { id: order.id },
-          include: {
-            supplier: true,
-            warehouse: true,
-            deliveryTrip: {
-              include: { driver: { select: { id: true, fullName: true } } },
-            },
-            items: { include: { product: true }, orderBy: { id: 'asc' } },
-            statusHistory: true,
-          },
-        });
+      await tx.purchaseOrderStatusHistory.create({
+        data: {
+          purchaseOrderId: order.id,
+          fromStatus: prevStatus,
+          toStatus: nextStatus,
+          changedById: userId ? BigInt(userId) : null,
+          notes: submitImmediately
+            ? 'Cập nhật và gửi đơn đặt hàng mua lên Admin (Công ty chủ quản) phê duyệt'
+            : 'Chỉnh sửa nội dung đơn đặt hàng mua (Nháp)',
+        },
+      });
 
-        await tx.purchaseOrderStatusHistory.create({
-          data: {
-            purchaseOrderId: order.id,
-            fromStatus: 'DRAFT',
-            toStatus: 'WAITING_RECEIVE',
-            changedById: userId ? BigInt(userId) : null,
-            notes: `Cập nhật và gửi đơn cho NCC (Chuyến nhập kho ${trip.tripCode})`,
-          },
-        });
-      } else {
-        await tx.purchaseOrderStatusHistory.create({
-          data: {
-            purchaseOrderId: order.id,
-            fromStatus: 'DRAFT',
-            toStatus: 'DRAFT',
-            changedById: userId ? BigInt(userId) : null,
-            notes: 'Chỉnh sửa nội dung đơn đặt hàng mua (Nháp)',
-          },
-        });
-      }
-
-      return sanitizePurchaseOrder(updated);
+      return { raw: updated, sanitized: sanitizePurchaseOrder(updated) };
     });
+
+    if (submitImmediately && this.notificationService) {
+      try {
+        await this.notificationService.notifyRoleUsers(null, ['ADMIN'], {
+          type: 'PO_SUBMITTED' as any,
+          title: `Đơn PO chờ duyệt: ${updatedResult.raw.poCode}`,
+          body: `${updatedResult.raw.distributor?.name || 'NPP'} vừa gửi lại đơn đặt mua ${updatedResult.raw.poCode} chờ Admin duyệt.`,
+          senderId: userId ? BigInt(userId) : null,
+          referenceId: updatedResult.raw.id,
+          refType: 'PURCHASE_ORDER',
+          navigateTo: `/purchase/purchase-orders/${updatedResult.raw.id}`,
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+
+    return updatedResult.sanitized;
   }
 
   /**
-   * Service gửi PO cho NCC (DRAFT -> WAITING_RECEIVE) và tự động tạo Chuyến xe INBOUND (D+3)
+   * NPP gửi đơn PO lên Công ty chủ quản (Admin) phê duyệt: DRAFT / REJECTED -> PENDING_APPROVAL
    */
   async sendPurchaseOrderToSupplier(
     id: string | number | bigint,
@@ -582,7 +865,10 @@ export class PurchaseOrderService {
   ) {
     const order = await this.prisma.purchaseOrder.findUnique({
       where: { id: BigInt(id) },
-      include: { items: { include: { product: true } } },
+      include: {
+        distributor: { select: { id: true, code: true, name: true } },
+        items: { include: { product: true } },
+      },
     });
 
     if (!order) throw new NotFoundException({ error: 'Không tìm thấy đơn đặt hàng mua' });
@@ -590,35 +876,39 @@ export class PurchaseOrderService {
       throw new ForbiddenException({ error: 'Bạn không có quyền thao tác trên đơn hàng này' });
     }
 
-    if (order.status !== 'DRAFT') {
+    if (order.status !== 'DRAFT' && order.status !== 'REJECTED') {
       throw new BadRequestException({
-        error: `Đơn hàng đang ở trạng thái "${order.status}", không thể gửi cho Nhà cung cấp.`,
+        error: `Đơn hàng đang ở trạng thái "${order.status}", không thể gửi duyệt.`,
       });
     }
 
     if (!order.supplierId) {
-      throw new BadRequestException({ error: 'Đơn hàng chưa chọn Nhà cung cấp, không thể gửi NCC' });
+      throw new BadRequestException({ error: 'Đơn hàng chưa chọn Nhà cung cấp, không thể gửi duyệt' });
     }
 
     if (!order.items || order.items.length === 0) {
-      throw new BadRequestException({ error: 'Đơn hàng chưa có sản phẩm nào, không thể gửi NCC' });
+      throw new BadRequestException({ error: 'Đơn hàng chưa có sản phẩm nào, không thể gửi duyệt' });
     }
 
-    return this.prisma.$transaction(async (tx: any) => {
-      await tx.purchaseOrder.update({
+    const prevStatus = order.status;
+    const submitted = await this.prisma.$transaction(async (tx: any) => {
+      const updated = await tx.purchaseOrder.update({
         where: { id: order.id },
-        data: { status: 'WAITING_RECEIVE' },
-      });
-
-      const trip = await this.ensureInboundDeliveryTripTx(tx, order);
-
-      const updated = await tx.purchaseOrder.findUnique({
-        where: { id: order.id },
+        data: {
+          status: 'PENDING_APPROVAL',
+          rejectionReason: null,
+          approvedById: null,
+          approvedAt: null,
+        },
         include: {
+          distributor: { select: { id: true, code: true, name: true } },
           supplier: true,
           warehouse: true,
           deliveryTrip: {
             include: { driver: { select: { id: true, fullName: true } } },
+          },
+          promoDeductions: {
+            include: { claim: { select: { id: true, claimCode: true, claimMonth: true } } },
           },
           items: { include: { product: true }, orderBy: { id: 'asc' } },
         },
@@ -627,21 +917,212 @@ export class PurchaseOrderService {
       await tx.purchaseOrderStatusHistory.create({
         data: {
           purchaseOrderId: order.id,
-          fromStatus: 'DRAFT',
-          toStatus: 'WAITING_RECEIVE',
+          fromStatus: prevStatus,
+          toStatus: 'PENDING_APPROVAL',
           changedById: userId ? BigInt(userId) : null,
-          notes:
-            notes ||
-            `Đã gửi đơn đặt hàng cho Nhà cung cấp, tự động lập chuyến nhập kho ${trip.tripCode}`,
+          notes: notes || 'NPP gửi đơn đặt hàng mua lên Admin (Công ty chủ quản) chờ phê duyệt',
         },
       });
 
       return sanitizePurchaseOrder(updated);
     });
+
+    if (this.notificationService) {
+      try {
+        await this.notificationService.notifyRoleUsers(null, ['ADMIN'], {
+          type: 'PO_SUBMITTED' as any,
+          title: `Đơn PO chờ duyệt: ${order.poCode}`,
+          body: `${order.distributor?.name || 'NPP'} vừa gửi đơn đặt mua ${order.poCode} chờ Công ty chủ quản phê duyệt.`,
+          senderId: userId ? BigInt(userId) : null,
+          referenceId: order.id,
+          refType: 'PURCHASE_ORDER',
+          navigateTo: `/purchase/purchase-orders/${order.id}`,
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+
+    return submitted;
   }
 
   /**
-   * Service huỷ PO (DRAFT hoặc WAITING_RECEIVE) và đồng bộ hủy chuyến xe INBOUND nếu rỗng
+   * Admin (Công ty chủ quản) phê duyệt đơn PO: PENDING_APPROVAL -> WAITING_RECEIVE
+   * Khi duyệt mới tự động khấu trừ thu hồi KM và tạo chuyến xe nhập kho INBOUND (D+3).
+   */
+  async approvePurchaseOrder(
+    id: string | number | bigint,
+    {
+      userId,
+      notes,
+    }: { distributorId?: string | number | bigint; userId?: string | number | bigint; notes?: string },
+  ) {
+    const order = await this.prisma.purchaseOrder.findUnique({
+      where: { id: BigInt(id) },
+      include: {
+        distributor: { select: { id: true, code: true, name: true } },
+        items: { include: { product: true } },
+      },
+    });
+
+    if (!order) throw new NotFoundException({ error: 'Không tìm thấy đơn đặt hàng mua' });
+    if (order.status !== 'PENDING_APPROVAL') {
+      throw new BadRequestException({
+        error: `Chỉ có thể duyệt đơn PO đang ở trạng thái Chờ Admin duyệt (hiện tại: "${order.status}").`,
+      });
+    }
+
+    if (!order.supplierId) {
+      throw new BadRequestException({ error: 'Đơn hàng chưa chọn Nhà cung cấp, không thể phê duyệt' });
+    }
+
+    const approved = await this.prisma.$transaction(async (tx: any) => {
+      await tx.purchaseOrder.update({
+        where: { id: order.id },
+        data: {
+          status: 'WAITING_RECEIVE',
+          rejectionReason: null,
+          approvedById: userId ? BigInt(userId) : null,
+          approvedAt: new Date(),
+        },
+      });
+
+      const promoDeduct = await this.applyPromotionRecoveryToPoTx(tx, order);
+      const trip = await this.ensureInboundDeliveryTripTx(tx, order);
+
+      const updated = await tx.purchaseOrder.findUnique({
+        where: { id: order.id },
+        include: {
+          distributor: { select: { id: true, code: true, name: true } },
+          supplier: true,
+          warehouse: true,
+          approvedBy: { select: { id: true, fullName: true, username: true } },
+          deliveryTrip: {
+            include: { driver: { select: { id: true, fullName: true } } },
+          },
+          promoDeductions: {
+            include: { claim: { select: { id: true, claimCode: true, claimMonth: true } } },
+          },
+          items: { include: { product: true }, orderBy: { id: 'asc' } },
+        },
+      });
+
+      await tx.purchaseOrderStatusHistory.create({
+        data: {
+          purchaseOrderId: order.id,
+          fromStatus: 'PENDING_APPROVAL',
+          toStatus: 'WAITING_RECEIVE',
+          changedById: userId ? BigInt(userId) : null,
+          notes:
+            (notes ||
+              `Admin phê duyệt đặt hàng NCC, tự động lập chuyến nhập kho ${trip.tripCode}`) +
+            (promoDeduct.summaryNote ? ` · ${promoDeduct.summaryNote}` : ''),
+        },
+      });
+
+      return sanitizePurchaseOrder(updated);
+    });
+
+    if (this.notificationService) {
+      try {
+        await this.notificationService.notifyRoleUsers(order.distributorId, ['ACCOUNTANT', 'WAREHOUSE_KEEPER'], {
+          type: 'PO_APPROVED' as any,
+          title: `Đơn PO đã được Admin duyệt: ${order.poCode}`,
+          body: `Đơn đặt hàng ${order.poCode} đã được Công ty chủ quản phê duyệt và phát hành chuyến nhập kho.`,
+          senderId: userId ? BigInt(userId) : null,
+          referenceId: order.id,
+          refType: 'PURCHASE_ORDER',
+          navigateTo: `/purchase/purchase-orders/${order.id}`,
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+
+    return approved;
+  }
+
+  /**
+   * Admin (Công ty chủ quản) từ chối duyệt đơn PO: bắt buộc ghi rõ lý do
+   */
+  async rejectPurchaseOrder(
+    id: string | number | bigint,
+    {
+      userId,
+      reason,
+    }: { distributorId?: string | number | bigint; userId?: string | number | bigint; reason: string },
+  ) {
+    if (!reason || !reason.trim()) {
+      throw new BadRequestException({ error: 'Vui lòng nhập lý do từ chối duyệt đơn PO' });
+    }
+    const cleanReason = reason.trim();
+
+    const order = await this.prisma.purchaseOrder.findUnique({
+      where: { id: BigInt(id) },
+      include: {
+        distributor: { select: { id: true, code: true, name: true } },
+      },
+    });
+
+    if (!order) throw new NotFoundException({ error: 'Không tìm thấy đơn đặt hàng mua' });
+    if (order.status !== 'PENDING_APPROVAL') {
+      throw new BadRequestException({
+        error: `Chỉ có thể từ chối đơn PO đang ở trạng thái Chờ Admin duyệt (hiện tại: "${order.status}").`,
+      });
+    }
+
+    const rejected = await this.prisma.$transaction(async (tx: any) => {
+      const updated = await tx.purchaseOrder.update({
+        where: { id: order.id },
+        data: {
+          status: 'REJECTED',
+          rejectionReason: cleanReason,
+          approvedById: userId ? BigInt(userId) : null,
+          approvedAt: new Date(),
+        },
+        include: {
+          distributor: { select: { id: true, code: true, name: true } },
+          supplier: true,
+          warehouse: true,
+          approvedBy: { select: { id: true, fullName: true, username: true } },
+          items: { include: { product: true }, orderBy: { id: 'asc' } },
+        },
+      });
+
+      await tx.purchaseOrderStatusHistory.create({
+        data: {
+          purchaseOrderId: order.id,
+          fromStatus: 'PENDING_APPROVAL',
+          toStatus: 'REJECTED',
+          changedById: userId ? BigInt(userId) : null,
+          notes: `Admin không duyệt đơn PO. Lý do: ${cleanReason}`,
+        },
+      });
+
+      return sanitizePurchaseOrder(updated);
+    });
+
+    if (this.notificationService) {
+      try {
+        await this.notificationService.notifyRoleUsers(order.distributorId, ['ACCOUNTANT'], {
+          type: 'PO_REJECTED' as any,
+          title: `Đơn PO không được duyệt: ${order.poCode}`,
+          body: `Đơn đặt hàng ${order.poCode} bị từ chối duyệt. Lý do: ${cleanReason}`,
+          senderId: userId ? BigInt(userId) : null,
+          referenceId: order.id,
+          refType: 'PURCHASE_ORDER',
+          navigateTo: `/purchase/purchase-orders/${order.id}`,
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+
+    return rejected;
+  }
+
+  /**
+   * Service huỷ PO (DRAFT, PENDING_APPROVAL, REJECTED hoặc WAITING_RECEIVE) và đồng bộ hủy chuyến xe INBOUND nếu rỗng
    */
   async cancelPurchaseOrder(
     id: string | number | bigint,
@@ -665,7 +1146,7 @@ export class PurchaseOrderService {
       throw new ForbiddenException({ error: 'Bạn không có quyền thao tác trên đơn hàng này' });
     }
 
-    if (order.status !== 'DRAFT' && order.status !== 'WAITING_RECEIVE') {
+    if (!['DRAFT', 'PENDING_APPROVAL', 'REJECTED', 'WAITING_RECEIVE'].includes(order.status)) {
       throw new BadRequestException({
         error: `Không thể huỷ đơn hàng ở trạng thái "${order.status}". Đơn đã nhận hàng không được phép huỷ.`,
       });
@@ -679,6 +1160,7 @@ export class PurchaseOrderService {
     }
 
     return this.prisma.$transaction(async (tx: any) => {
+      await this.revertPromotionRecoveryFromPoTx(tx, order.id);
       const updated = await tx.purchaseOrder.update({
         where: { id: order.id },
         data: {

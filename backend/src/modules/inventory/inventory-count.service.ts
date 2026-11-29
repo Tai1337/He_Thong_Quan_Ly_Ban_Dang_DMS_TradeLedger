@@ -191,13 +191,17 @@ export class InventoryCountService {
    * Từ chối duyệt
    */
   async rejectCount(id: string | number, distributorId: string | number, reason: string, userId?: string | number) {
-    const updated = await this.countRepo.updateStatus(id, distributorId, DocStatus.REJECTED, reason);
+    if (!reason || !reason.trim()) {
+      throw new BadRequestException('Vui lòng nhập lý do từ chối duyệt phiếu kiểm kê');
+    }
+    const cleanReason = reason.trim();
+    const updated = await this.countRepo.updateStatus(id, distributorId, DocStatus.REJECTED, cleanReason);
 
     if (this.notificationService) {
       await this.notificationService.notifyRoleUsers(distributorId, ['WAREHOUSE_KEEPER'], {
         type: NotificationType.STOCKTAKE_REJECTED,
         title: 'Phiếu kiểm kê bị từ chối',
-        body: `Phiếu kiểm kê ${updated.countCode} bị từ chối. Lý do: ${reason || 'Vui lòng kiểm tra lại số liệu.'}`,
+        body: `Phiếu kiểm kê ${updated.countCode} bị từ chối. Lý do: ${cleanReason}`,
         senderId: userId || null,
         referenceId: updated.id,
         refType: 'inventory_count',

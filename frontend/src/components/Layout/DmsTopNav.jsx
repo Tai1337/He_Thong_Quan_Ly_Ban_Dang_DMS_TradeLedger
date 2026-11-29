@@ -31,15 +31,23 @@ import {
   FileSpreadsheet,
   Calendar,
   Settings,
+  Building2,
+  Receipt,
 } from 'lucide-react';
 import {
   changePassword,
+  getDistributors,
   getNotifications,
   getUnreadNotificationCount,
   markNotificationRead,
   markAllNotificationsRead,
 } from '../../services/api';
 import { hasPermission } from '../../utils/authPermission';
+import {
+  getAdminSelectedDistributorId,
+  isAdminUser,
+  setAdminSelectedDistributorId,
+} from '../../utils/activeDistributor';
 import './DmsTopNav.css';
 
 const TOP_NAV_GROUPS = [
@@ -65,8 +73,9 @@ const TOP_NAV_GROUPS = [
     label: 'Hệ thống',
     requiredPermission: 'users_roles:manage',
     items: [
-      { label: 'Ma trận Phân quyền (Roles)', path: '/admin/roles-permissions', icon: Shield, requiredPermission: 'users_roles:manage' },
+      { label: 'Quản lý NPP trực thuộc', path: '/admin/distributors', icon: Building2, requiredPermission: 'users_roles:manage' },
       { label: 'Quản lý Người dùng', path: '/admin/users', icon: Settings, requiredPermission: 'users_roles:manage' },
+      { label: 'Ma trận Phân quyền (Roles)', path: '/admin/roles-permissions', icon: Shield, requiredPermission: 'users_roles:manage' },
     ],
   },
   {
@@ -111,10 +120,11 @@ const TOP_NAV_GROUPS = [
   {
     id: 'promotions',
     label: 'Khuyến mãi',
-    requiredPermission: 'sales_orders:view',
+    requiredPermission: ['sales_orders:view', 'promotions:claim', 'promotions:manage'],
     path: '/promotions',
     items: [
-      { label: 'Chương trình khuyến mãi', path: '/promotions', icon: Gift, requiredPermission: 'sales_orders:view' },
+      { label: 'Chương trình & Công văn KM', path: '/promotions', icon: Gift, requiredPermission: ['sales_orders:view', 'promotions:manage'] },
+      { label: 'Thu hồi Khuyến mãi', path: '/promotions/claims', icon: Receipt, requiredPermission: ['promotions:claim', 'promotions:approve_claim', 'promotions:manage'] },
     ],
   },
   {
@@ -132,6 +142,10 @@ const TOP_NAV_GROUPS = [
     requiredPermission: ['reports_finance:view', 'inventory:view'],
     items: [
       { label: 'Báo cáo KQKD (Profit & Loss)', path: '/reports/profit-and-loss', icon: PieChart, requiredPermission: 'reports_finance:view' },
+      { label: 'Dòng tiền & Chi phí (Cash Flow)', path: '/reports/cash-flow', icon: TrendingUp, requiredPermission: 'reports_finance:view' },
+      { label: 'RPT084 - Công nợ & Tuổi nợ ĐL', path: '/reports/ar-aging', icon: Receipt, requiredPermission: 'reports_finance:view' },
+      { label: 'Mua hàng (PO) & Bù trừ KM', path: '/reports/purchase-promo', icon: ShoppingCart, requiredPermission: 'reports_finance:view' },
+      { label: 'Hiệu suất Hệ thống Đa NPP', path: '/reports/distributor-performance', icon: Building2, requiredPermission: 'distributors:manage' },
       { label: 'RPT057 - Doanh số & Sản lượng', path: '/reports/rpt057', icon: BarChart3, requiredPermission: 'reports_finance:view' },
       { label: 'RPT061 - Chi tiết dòng hàng bán', path: '/reports/rpt061', icon: FileSpreadsheet, requiredPermission: 'reports_finance:view' },
       { label: 'RPT083 - Báo cáo tồn kho NPP', path: '/inventory/rpt083', icon: BarChart3, requiredPermission: 'inventory:view' },
@@ -144,7 +158,8 @@ const QUICK_LINKS = [
   { label: 'Danh sách Đơn bán hàng (SO)', sub: 'Bán hàng • Đơn chốt giao', path: '/sales/sales-orders', type: 'Bán hàng' },
   { label: 'Đơn đặt hàng mua (PO)', sub: 'Mua hàng • Đặt hàng NCC', path: '/purchase/purchase-orders', type: 'Đặt hàng' },
   { label: 'Chuyến xe & Điều phối giao', sub: 'Giao nhận • Đối soát COD', path: '/logistics/delivery-trips', type: 'Giao nhận' },
-  { label: 'Chương trình Khuyến mãi', sub: 'Khuyến mãi • Chiết khấu & Tặng hàng', path: '/promotions', type: 'Khuyến mãi' },
+  { label: 'Chương trình & Công văn KM', sub: 'Khuyến mãi • Chiết khấu & Công văn in', path: '/promotions', type: 'Khuyến mãi' },
+  { label: 'Thu hồi Khuyến mãi', sub: 'Khuyến mãi • Bù trừ đơn PO ngày 1-10', path: '/promotions/claims', type: 'Khuyến mãi' },
   { label: 'Nhật ký giao dịch kho', sub: 'Kho bãi • Sổ giao dịch xuất nhập', path: '/inventory/transactions', type: 'Kho' },
   { label: 'Kiểm kê kho hàng', sub: 'Kho bãi • Đếm tồn thực tế', path: '/inventory/counts', type: 'Kho' },
   { label: 'Quản lý sản phẩm & SKU', sub: 'Danh mục • Giá bán lẻ/thùng', path: '/catalog/products', type: 'Danh mục' },
@@ -152,8 +167,13 @@ const QUICK_LINKS = [
   { label: 'RPT057 - Doanh số & Sản lượng', sub: 'Báo cáo • Theo SKU / Đại lý / VNBH', path: '/reports/rpt057', type: 'Báo cáo' },
   { label: 'RPT061 - Chi tiết dòng hàng bán', sub: 'Báo cáo • Bảng kê Line Item', path: '/reports/rpt061', type: 'Báo cáo' },
   { label: 'Báo cáo KQKD (Profit & Loss)', sub: 'Tài chính • Doanh thu & Giá vốn', path: '/reports/profit-and-loss', type: 'Tài chính' },
+  { label: 'Báo cáo Dòng tiền & Chi phí', sub: 'Tài chính • Thu chi & OPEX', path: '/reports/cash-flow', type: 'Tài chính' },
+  { label: 'RPT084 - Công nợ & Tuổi nợ ĐL', sub: 'Tài chính • Hóa đơn quá hạn AR', path: '/reports/ar-aging', type: 'Tài chính' },
+  { label: 'Mua hàng PO & Bù trừ Khuyến mãi', sub: 'Tài chính • Đối soát PO & Thu hồi KM', path: '/reports/purchase-promo', type: 'Tài chính' },
+  { label: 'Hiệu suất Hệ thống Đa NPP', sub: 'Quản trị • So sánh doanh thu các NPP', path: '/reports/distributor-performance', type: 'Tài chính' },
+  { label: 'Quản lý NPP trực thuộc', sub: 'Quản trị • Hệ thống đại lý NPP', path: '/admin/distributors', type: 'Hệ thống' },
   { label: 'Ma trận Phân quyền (Roles)', sub: 'Quản trị • Phân quyền vai trò', path: '/admin/roles-permissions', type: 'Hệ thống' },
-  { label: 'Quản lý người dùng', sub: 'Quản trị • Danh sách tài khoản', path: '/admin/users', type: 'Hệ thống' },
+  { label: 'Quản lý người dùng', sub: 'Quản trị • Cấp tài khoản theo NPP', path: '/admin/users', type: 'Hệ thống' },
 ];
 
 const isSubItemActive = (subPath, currentPathname, currentSearch) => {
@@ -201,6 +221,36 @@ export default function DmsTopNav({ user, onLogout }) {
 
   const [dbNotifications, setDbNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  const isAdmin = isAdminUser(currentUser);
+  const [distributors, setDistributors] = useState([]);
+  const [activeDistributorId, setActiveDistributorId] = useState(() => getAdminSelectedDistributorId());
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let mounted = true;
+    const loadDistributors = async () => {
+      try {
+        const res = await getDistributors();
+        if (mounted) {
+          setDistributors(Array.isArray(res?.data) ? res.data : []);
+        }
+      } catch {
+        // ignore switcher load error
+      }
+    };
+    loadDistributors();
+    const syncSwitcher = (e) => {
+      setActiveDistributorId(String(e?.detail?.distributorId || getAdminSelectedDistributorId()));
+    };
+    window.addEventListener('dms:distributors-updated', loadDistributors);
+    window.addEventListener('dms:distributor-changed', syncSwitcher);
+    return () => {
+      mounted = false;
+      window.removeEventListener('dms:distributors-updated', loadDistributors);
+      window.removeEventListener('dms:distributor-changed', syncSwitcher);
+    };
+  }, [isAdmin]);
 
   const visibleGroups = useMemo(() => {
     const isWarehouseStaff = currentUser?.roleCode === 'WAREHOUSE_KEEPER';
@@ -387,6 +437,31 @@ export default function DmsTopNav({ user, onLogout }) {
           <span className="dms-role-chip">
             {currentUser?.roleName || currentUser?.roleCode || 'DMS-NPP'}
           </span>
+          {isAdmin ? (
+            <label className="dms-dist-switcher" title="Chuyển ngữ cảnh NPP làm việc">
+              <Building2 size={13} />
+              <select
+                value={activeDistributorId}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setActiveDistributorId(nextVal);
+                  setAdminSelectedDistributorId(nextVal);
+                }}
+              >
+                <option value="ALL">Toàn hệ thống (Tất cả NPP)</option>
+                {distributors.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.code} — {d.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : currentUser?.distributorName ? (
+            <span className="dms-dist-badge" title="Nhà Phân Phối trực thuộc">
+              <Building2 size={12} />
+              <span>{currentUser.distributorName}</span>
+            </span>
+          ) : null}
         </div>
 
         <div className="dms-utility-right">

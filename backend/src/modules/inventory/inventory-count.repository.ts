@@ -60,9 +60,10 @@ export class InventoryCountRepository {
     const skip = (Number(page) - 1) * Number(limit);
     const take = Number(limit);
 
-    const where: any = {
-      distributorId: BigInt(distributorId),
-    };
+    const where: any = {};
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
 
     if (warehouseId) {
       where.warehouseId = BigInt(warehouseId);

@@ -35,6 +35,7 @@ import SampleAllocationModal from './SampleAllocationModal';
 import SampleFeedbackModal from './SampleFeedbackModal';
 import SampleApprovalModal from './SampleApprovalModal';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
+import { isAdminUser } from '../../../utils/activeDistributor';
 import './ProductManagement.css';
 
 export default function ProductManagement() {
@@ -586,14 +587,16 @@ export default function ProductManagement() {
                                 Đánh Giá
                               </button>
 
-                              <button
-                                className="btn-icon-action btn-action-primary"
-                                title="Giai đoạn 3: Quyết định duyệt mở bán sỉ"
-                                onClick={() => setApprovalProduct(p)}
-                              >
-                                <CheckCircle2 size={14} />
-                                Duyệt Bán
-                              </button>
+                              {isAdminUser() && (
+                                <button
+                                  className="btn-icon-action btn-action-primary"
+                                  title="Giai đoạn 3: Quyết định duyệt mở bán sỉ"
+                                  onClick={() => setApprovalProduct(p)}
+                                >
+                                  <CheckCircle2 size={14} />
+                                  Duyệt Bán
+                                </button>
+                              )}
                             </>
                           )}
 

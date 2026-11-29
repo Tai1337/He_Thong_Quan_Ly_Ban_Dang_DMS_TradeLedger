@@ -6,7 +6,9 @@ import {
   getPurchaseOrderById,
   createPurchaseOrder,
   updatePurchaseOrder,
+  getAvailablePromotionRecovery,
 } from '../services/api';
+import { getActiveDistributorId } from '../utils/activeDistributor';
 
 const getDefaultExpectedDate = (offsetDays = 3) => {
   const d = new Date();
@@ -27,6 +29,7 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
   const [catalogProducts, setCatalogProducts] = useState([]);
 
   const [editingOrder, setEditingOrder] = useState(null);
+  const [promoRecovery, setPromoRecovery] = useState({ totalRemainingCash: 0, freeItemsBalance: [] });
   const [warehouseId, setWarehouseId] = useState('');
   const [supplierId, setSupplierId] = useState('');
   const [expectedDate, setExpectedDate] = useState(() => getDefaultExpectedDate(3));
@@ -42,12 +45,21 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
       setLoadingMaster(true);
       setError('');
       try {
-        const [whRes, supRes] = await Promise.all([
-          getWarehouses(1),
+        const readDistId = getActiveDistributorId();
+        const recoveryDistId = getActiveDistributorId(undefined, { allowAll: false });
+        const [whRes, supRes, promoRecRes] = await Promise.all([
+          getWarehouses(readDistId),
           getSuppliers(),
+          recoveryDistId
+            ? getAvailablePromotionRecovery(recoveryDistId).catch(() => ({
+                totalRemainingCash: 0,
+                freeItemsBalance: [],
+              }))
+            : Promise.resolve({ totalRemainingCash: 0, freeItemsBalance: [] }),
         ]);
 
         if (!isMounted) return;
+        setPromoRecovery(promoRecRes || { totalRemainingCash: 0, freeItemsBalance: [] });
         const activeWarehouses = whRes || [];
         const activeSuppliers = supRes || [];
         setWarehouses(activeWarehouses);
@@ -55,13 +67,13 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
 
         const sourcePoId = orderId || duplicateFromId;
         if (sourcePoId) {
-          const po = await getPurchaseOrderById(sourcePoId, 1);
+          const po = await getPurchaseOrderById(sourcePoId, readDistId);
           if (!isMounted) return;
 
           if (orderId) {
             setEditingOrder(po);
-            if (po.status !== 'DRAFT') {
-              setError(`Đơn hàng ${po.poCode} đang ở trạng thái "${po.status}", chỉ cho phép chỉnh sửa khi còn Nháp (DRAFT).`);
+            if (po.status !== 'DRAFT' && po.status !== 'REJECTED') {
+              setError(`Đơn hàng ${po.poCode} đang ở trạng thái "${po.status}", chỉ cho phép chỉnh sửa khi còn Nháp (DRAFT) hoặc Bị từ chối (REJECTED).`);
             }
           }
 
@@ -120,7 +132,8 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
     const loadStock = async () => {
       setLoadingStock(true);
       try {
-        const res = await getReplenishmentSuggestions(warehouseId, 1);
+        const activeDistId = getActiveDistributorId();
+        const res = await getReplenishmentSuggestions(warehouseId, activeDistId);
         if (!isMounted) return;
         setCatalogProducts(res?.products || []);
       } catch (err) {
@@ -283,22 +296,53 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
       0,
     );
 
+    const freeAvailMap = new Map();
+    (promoRecovery?.freeItemsBalance || []).forEach((fb) => {
+      freeAvailMap.set(String(fb.productId), Number(fb.remainingQuantity || 0));
+    });
+
+    const compensatedByProductId = {};
+    let estGoodsDeduction = 0;
+    enrichedItems.forEach((row) => {
+      const pid = String(row.productId);
+      const avail = freeAvailMap.get(pid) || 0;
+      const qty = Math.max(0, Number(row.quantity) || 0);
+      const compQty = Math.min(qty, avail);
+      if (compQty > 0) {
+        compensatedByProductId[pid] = compQty;
+        estGoodsDeduction += compQty * Math.max(0, Number(row.unitPrice) || 0);
+      }
+    });
+
+    const remainingTotalAfterGoods = Math.max(0, totalAmount - estGoodsDeduction);
+    const estCashDeduction = Math.min(
+      Number(promoRecovery?.totalRemainingCash || 0),
+      remainingTotalAfterGoods,
+    );
+    const totalEstDeduction = Math.round(estGoodsDeduction + estCashDeduction);
+    const estPayableAmount = Math.max(0, Math.round(totalAmount - totalEstDeduction));
+
     return {
       totalSku,
       totalQty,
       totalRetailQty,
       totalWeightKg: Math.round(totalWeightKg * 10) / 10,
       totalAmount,
+      estGoodsDeduction: Math.round(estGoodsDeduction),
+      estCashDeduction: Math.round(estCashDeduction),
+      totalEstDeduction,
+      estPayableAmount,
+      compensatedByProductId,
     };
-  }, [enrichedItems]);
+  }, [enrichedItems, promoRecovery]);
 
   // Goi API luu hoac luu & gui NCC (atomic)
   const submitOrder = useCallback(
     async ({ submitImmediately = false }) => {
       setError('');
 
-      if (isEditMode && editingOrder && editingOrder.status !== 'DRAFT') {
-        const msg = 'Đơn hàng không còn ở trạng thái Nháp nên không thể chỉnh sửa.';
+      if (isEditMode && editingOrder && editingOrder.status !== 'DRAFT' && editingOrder.status !== 'REJECTED') {
+        const msg = 'Đơn hàng không còn ở trạng thái Nháp / Bị từ chối nên không thể chỉnh sửa.';
         setError(msg);
         throw new Error(msg);
       }
@@ -336,8 +380,14 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
 
       setSubmitting(true);
       try {
+        const writeDistId =
+          selectedWarehouse?.distributorId ||
+          getActiveDistributorId(undefined, { allowAll: false });
+        if (!writeDistId) {
+          throw new Error('Vui lòng chọn một Nhà Phân Phối cụ thể trước khi lập đơn đặt mua (PO).');
+        }
         const payload = {
-          distributorId: 1,
+          distributorId: Number(writeDistId),
           warehouseId: Number(warehouseId),
           supplierId: supplierId ? Number(supplierId) : null,
           expectedDate: expectedDate || null,
@@ -368,6 +418,7 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
   return {
     isEditMode,
     editingOrder,
+    promoRecovery,
     loadingMaster,
     loadingStock,
     submitting,

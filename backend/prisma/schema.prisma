@@ -45,9 +45,11 @@ enum SalesOrderStatus {
 
 enum POStatus {
   DRAFT
+  PENDING_APPROVAL
   WAITING_RECEIVE
   PARTIALLY_RECEIVED
   COMPLETED
+  REJECTED
   CANCELLED
 }
 
@@ -199,6 +201,7 @@ model Distributor {
   inventoryCounts         InventoryCount[]
   invoices                Invoice[]
   promotions              Promotion[]
+  promotionClaims         PromotionClaim[]
   expenses                Expense[]
   salesRoutes             SalesRoute[]
 
@@ -228,12 +231,16 @@ model User {
   adjustmentsCreated      InventoryAdjustment[]
   inventoryCountsCreated  InventoryCount[]
   statusHistories         OrderStatusHistory[]
-  purchaseOrdersCreated   PurchaseOrder[]
+  purchaseOrdersCreated   PurchaseOrder[]        @relation("PoCreatedByUser")
+  purchaseOrdersApproved  PurchaseOrder[]        @relation("PoApprovedByUser")
   poStatusHistories       PurchaseOrderStatusHistory[]
   expensesCreated         Expense[]              @relation("ExpensesCreated")
   salesRoutes             SalesRoute[]
   notificationsReceived   Notification[] @relation("NotificationReceiver")
   notificationsSent       Notification[] @relation("NotificationSender")
+  promotionsIssued        Promotion[]    @relation("PromotionIssuer")
+  promotionClaimsCreated  PromotionClaim[] @relation("ClaimCreator")
+  promotionClaimsApproved PromotionClaim[] @relation("ClaimApprover")
 
   @@map("users")
 }
@@ -283,6 +290,7 @@ model Product {
   comboItems                PromotionComboItem[]         @relation("PromotionComboItem")
   buyPromotionItems         PromotionBuyNGetMItem[]       @relation("PromotionBuyProduct")
   freePromotionItems        PromotionBuyNGetMItem[]       @relation("PromotionFreeProduct")
+  promotionClaimItems       PromotionClaimItem[]
   sampleAllocations         ProductSampleAllocation[]
 
   @@map("products")
@@ -467,6 +475,7 @@ model SalesOrder {
   statusHistory   OrderStatusHistory[]
   invoice         Invoice?           // 1 SO chỉ có tối đa 1 hoá đơn
   purchaseOrder   PurchaseOrder?     @relation("PoSoRelation")
+  promotionClaimOrder PromotionClaimOrder?
 
   @@index([distributorId, status])
   @@index([createdAt])
@@ -533,23 +542,30 @@ model PurchaseOrder {
   status        POStatus  @default(DRAFT)
   expectedDate  DateTime? @db.Date @map("expected_date")
   notes         String?   @db.Text
-  cancelReason  String?   @db.VarChar(255) @map("cancel_reason")
-  closeReason   String?   @db.VarChar(255) @map("close_reason")
-  deliveryTripId BigInt?  @map("delivery_trip_id")
-  salesOrderId   BigInt?  @unique @map("sales_order_id")
-  createdById   BigInt?   @map("created_by")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  cancelReason    String?   @db.VarChar(255) @map("cancel_reason")
+  closeReason     String?   @db.VarChar(255) @map("close_reason")
+  rejectionReason String?   @db.Text @map("rejection_reason")
+  deliveryTripId  BigInt?   @map("delivery_trip_id")
+  salesOrderId    BigInt?   @unique @map("sales_order_id")
+  promoCashDeducted  Decimal @default(0) @db.Decimal(14, 2) @map("promo_cash_deducted")
+  promoGoodsDeducted Decimal @default(0) @db.Decimal(14, 2) @map("promo_goods_deducted")
+  createdById     BigInt?   @map("created_by")
+  approvedById    BigInt?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   distributor   Distributor @relation(fields: [distributorId], references: [id])
   warehouse     Warehouse   @relation(fields: [warehouseId], references: [id])
   supplier      Supplier?   @relation(fields: [supplierId], references: [id])
   deliveryTrip  DeliveryTrip? @relation(fields: [deliveryTripId], references: [id])
   salesOrder    SalesOrder?   @relation("PoSoRelation", fields: [salesOrderId], references: [id])
-  createdBy     User?       @relation(fields: [createdById], references: [id])
+  createdBy     User?       @relation("PoCreatedByUser", fields: [createdById], references: [id])
+  approvedBy    User?       @relation("PoApprovedByUser", fields: [approvedById], references: [id])
   
-  items         PurchaseOrderItem[]
-  statusHistory PurchaseOrderStatusHistory[]
+  items           PurchaseOrderItem[]
+  statusHistory   PurchaseOrderStatusHistory[]
+  promoDeductions PromotionClaimPoDeduction[]
 
   @@index([distributorId, status])
   @@map("purchase_orders")
@@ -562,6 +578,7 @@ model PurchaseOrderItem {
   quantity          Decimal       @db.Decimal(14, 2)
   quantityReceived  Decimal       @default(0) @db.Decimal(14, 2) @map("quantity_received")
   unitPrice         Decimal       @db.Decimal(14, 2) @map("unit_price")
+  promoCompensatedQty Decimal     @default(0) @db.Decimal(14, 2) @map("promo_compensated_qty")
 
   purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   product           Product       @relation(fields: [productId], references: [id])
@@ -843,18 +860,23 @@ enum PromotionType {
 
 /// Bảng gốc — mọi khuyến mãi đều có 1 dòng ở đây, bất kể loại nào
 model Promotion {
-  id            BigInt        @id @default(autoincrement())
-  distributorId BigInt        @map("distributor_id")
-  promotionType PromotionType @map("promotion_type")
-  name          String        @db.VarChar(200)
-  description   String?       @db.Text
-  startDate     DateTime      @map("start_date") @db.Date
-  endDate       DateTime      @map("end_date") @db.Date
-  status        Boolean       @default(true)
-  createdAt     DateTime      @default(now()) @map("created_at") @db.DateTime(3)
-  updatedAt     DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+  id             BigInt        @id @default(autoincrement())
+  distributorId  BigInt?       @map("distributor_id")
+  scope          String        @default("ALL") @db.VarChar(20)
+  circularCode   String?       @unique @db.VarChar(40) @map("circular_code")
+  circularSentAt DateTime?     @map("circular_sent_at")
+  issuedById     BigInt?       @map("issued_by")
+  promotionType  PromotionType @map("promotion_type")
+  name           String        @db.VarChar(200)
+  description    String?       @db.Text
+  startDate      DateTime      @map("start_date") @db.Date
+  endDate        DateTime      @map("end_date") @db.Date
+  status         Boolean       @default(true)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
 
-  distributor Distributor @relation(fields: [distributorId], references: [id])
+  distributor Distributor? @relation(fields: [distributorId], references: [id])
+  issuedBy    User?        @relation("PromotionIssuer", fields: [issuedById], references: [id])
 
   // Quan hệ 1-1 tới đúng 1 trong 4 bảng con, tùy promotionType
   percentageDiscount PromotionPercentageDiscount?
@@ -1021,6 +1043,93 @@ enum NotificationType {
   STOCKTAKE_REJECTED
   STOCK_EXPORT_REQUESTED
   STOCK_EXPORT_COMPLETED
+  PROMOTION_CIRCULAR
+  PROMOTION_CLAIM_SUBMITTED
+  PROMOTION_CLAIM_APPROVED
+  PROMOTION_CLAIM_REJECTED
+  PO_SUBMITTED
+  PO_APPROVED
+  PO_REJECTED
+}
+
+enum PromotionClaimStatus {
+  PENDING_APPROVAL
+  APPROVED
+  PARTIALLY_APPLIED
+  SETTLED
+  REJECTED
+}
+
+/// Phiếu thu hồi tiền & hàng khuyến mãi NPP ứng trước cho điểm bán (thu hồi ngày 01-10 tháng sau trên các đơn PAID)
+model PromotionClaim {
+  id               BigInt               @id @default(autoincrement())
+  claimCode        String               @unique @db.VarChar(30) @map("claim_code")
+  distributorId    BigInt               @map("distributor_id")
+  claimMonth       String               @db.VarChar(7) @map("claim_month")
+  totalOrdersCount Int                  @default(0) @map("total_orders_count")
+  totalCashAmount  Decimal              @default(0) @db.Decimal(14, 2) @map("total_cash_amount")
+  usedCashAmount   Decimal              @default(0) @db.Decimal(14, 2) @map("used_cash_amount")
+  status           PromotionClaimStatus @default(PENDING_APPROVAL)
+  isWindowOverride Boolean              @default(false) @map("is_window_override")
+  notes            String?              @db.Text
+  rejectionReason  String?              @db.Text @map("rejection_reason")
+  createdById      BigInt?              @map("created_by")
+  approvedById     BigInt?              @map("approved_by")
+  approvedAt       DateTime?            @map("approved_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  distributor Distributor                 @relation(fields: [distributorId], references: [id])
+  createdBy   User?                       @relation("ClaimCreator", fields: [createdById], references: [id])
+  approvedBy  User?                       @relation("ClaimApprover", fields: [approvedById], references: [id])
+  items       PromotionClaimItem[]
+  orders      PromotionClaimOrder[]
+  deductions  PromotionClaimPoDeduction[]
+
+  @@index([distributorId, claimMonth])
+  @@index([status])
+  @@map("promotion_claims")
+}
+
+model PromotionClaimItem {
+  id           BigInt  @id @default(autoincrement())
+  claimId      BigInt  @map("claim_id")
+  productId    BigInt  @map("product_id")
+  freeQuantity Decimal @db.Decimal(14, 2) @map("free_quantity")
+  usedQuantity Decimal @default(0) @db.Decimal(14, 2) @map("used_quantity")
+
+  claim   PromotionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id])
+
+  @@unique([claimId, productId])
+  @@map("promotion_claim_items")
+}
+
+model PromotionClaimOrder {
+  id           BigInt  @id @default(autoincrement())
+  claimId      BigInt  @map("claim_id")
+  salesOrderId BigInt  @unique @map("sales_order_id")
+  cashAmount   Decimal @default(0) @db.Decimal(14, 2) @map("cash_amount")
+
+  claim      PromotionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  salesOrder SalesOrder     @relation(fields: [salesOrderId], references: [id])
+
+  @@map("promotion_claim_orders")
+}
+
+model PromotionClaimPoDeduction {
+  id                     BigInt   @id @default(autoincrement())
+  claimId                BigInt   @map("claim_id")
+  purchaseOrderId        BigInt   @map("purchase_order_id")
+  cashDeducted           Decimal  @default(0) @db.Decimal(14, 2) @map("cash_deducted")
+  freeGoodsValueDeducted Decimal  @default(0) @db.Decimal(14, 2) @map("free_goods_value_deducted")
+  freeItemsJson          String?  @db.Text @map("free_items_json")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  claim         PromotionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  purchaseOrder PurchaseOrder  @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@map("promotion_claim_po_deductions")
 }
 
 /// Thông báo hệ thống dùng chung cho Admin và Thủ kho

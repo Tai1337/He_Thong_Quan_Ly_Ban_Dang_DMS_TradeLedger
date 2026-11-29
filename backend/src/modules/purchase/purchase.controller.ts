@@ -10,7 +10,9 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { PurchaseService } from './purchase.service';
-import { Public } from '../../common/decorators/public.decorator';
+import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @Public()
 @Controller()
@@ -23,7 +25,7 @@ export class PurchaseController {
 
   @Get(['purchase-orders', 'purchase/orders'])
   async getPurchaseOrders(@Query() query: any) {
-    const { distributorId = 1, ...filters } = query;
+    const { distributorId = 'ALL', ...filters } = query;
     return this.purchaseService.getPurchaseOrders(distributorId, filters);
   }
 
@@ -74,9 +76,29 @@ export class PurchaseController {
     return this.purchaseService.updatePurchaseOrder(id, body);
   }
 
-  @Patch(['purchase-orders/:id/send', 'purchase/orders/:id/send'])
+  @Patch(['purchase-orders/:id/send', 'purchase/orders/:id/send', 'purchase-orders/:id/submit', 'purchase/orders/:id/submit'])
   async sendPurchaseOrder(@Param('id') id: string, @Body() body: any) {
     return this.purchaseService.sendPurchaseOrder(id, body);
+  }
+
+  @Patch(['purchase-orders/:id/approve', 'purchase/orders/:id/approve'])
+  @RequireAuth()
+  @Roles('ADMIN')
+  async approvePurchaseOrder(@Param('id') id: string, @Body() body: any, @CurrentUser() user: any) {
+    return this.purchaseService.approvePurchaseOrder(id, {
+      ...body,
+      userId: user?.id || body?.userId,
+    });
+  }
+
+  @Patch(['purchase-orders/:id/reject', 'purchase/orders/:id/reject'])
+  @RequireAuth()
+  @Roles('ADMIN')
+  async rejectPurchaseOrder(@Param('id') id: string, @Body() body: any, @CurrentUser() user: any) {
+    return this.purchaseService.rejectPurchaseOrder(id, {
+      ...body,
+      userId: user?.id || body?.userId,
+    });
   }
 
   @Patch(['purchase-orders/:id/cancel', 'purchase/orders/:id/cancel'])

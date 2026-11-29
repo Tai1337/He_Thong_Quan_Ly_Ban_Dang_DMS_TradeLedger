@@ -64,6 +64,16 @@ const RESOURCE_META = {
     title: 'Quản trị Người dùng & Phân quyền',
     icon: Settings,
     color: '#dc2626'
+  },
+  distributors: {
+    title: 'Quản trị Đại lý Nhà Phân Phối (NPP)',
+    icon: ShieldCheck,
+    color: '#0066da'
+  },
+  promotions: {
+    title: 'Khuyến mãi, Công văn & Thu hồi KM',
+    icon: PieChart,
+    color: '#059669'
   }
 };
 

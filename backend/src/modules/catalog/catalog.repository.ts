@@ -8,10 +8,14 @@ import { UpdateProductDto } from './dto/update-product.dto';
 export class CatalogRepository implements ICatalogRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  private isAllDistributors(distributorId?: string) {
+    return !distributorId || String(distributorId).toUpperCase() === 'ALL';
+  }
+
   async findWarehouses(distributorId?: string) {
     const where: any = { status: true };
-    if (distributorId) {
-      where.distributorId = BigInt(distributorId);
+    if (!this.isAllDistributors(distributorId)) {
+      where.distributorId = BigInt(distributorId!);
     }
 
     return this.prisma.warehouse.findMany({
@@ -29,8 +33,8 @@ export class CatalogRepository implements ICatalogRepository {
 
   async findRetailers(distributorId?: string, search?: string) {
     const where: any = { status: true };
-    if (distributorId) {
-      where.distributorId = BigInt(distributorId);
+    if (!this.isAllDistributors(distributorId)) {
+      where.distributorId = BigInt(distributorId!);
     }
     if (search && search.trim()) {
       where.OR = [
@@ -47,8 +51,8 @@ export class CatalogRepository implements ICatalogRepository {
 
   async findDeliveryTrips(distributorId?: string) {
     const where: any = {};
-    if (distributorId) {
-      where.distributorId = BigInt(distributorId);
+    if (!this.isAllDistributors(distributorId)) {
+      where.distributorId = BigInt(distributorId!);
     }
 
     return this.prisma.deliveryTrip.findMany({
@@ -63,8 +67,8 @@ export class CatalogRepository implements ICatalogRepository {
     if (!salesRole) return [];
 
     const where: any = { roleId: salesRole.id, status: true };
-    if (distributorId) {
-      where.distributorId = BigInt(distributorId);
+    if (!this.isAllDistributors(distributorId)) {
+      where.distributorId = BigInt(distributorId!);
     }
 
     return this.prisma.user.findMany({

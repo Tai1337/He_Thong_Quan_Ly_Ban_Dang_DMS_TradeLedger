@@ -36,6 +36,7 @@ import {
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationProvider';
 import { printInventoryCount } from '../../../utils/printInventoryCount';
+import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import './InventoryCountDetail.css';
 
 const PRESET_REASONS = [
@@ -351,13 +352,13 @@ const InventoryCountDetail = () => {
 
   // Từ chối duyệt (Reject)
   const handleRejectSubmit = async () => {
-    if (!rejectReason) {
-      notify.warning('Vui lòng nhập lý do từ chối');
+    if (!rejectReason.trim()) {
+      notify.warning('Vui lòng nhập lý do từ chối duyệt phiếu kiểm kê');
       return;
     }
     setSaving(true);
     try {
-      await rejectInventoryCount(id, rejectReason, 1);
+      await rejectInventoryCount(id, rejectReason.trim(), getActiveDistributorId());
       setShowRejectModal(false);
       notify.info('Đã từ chối duyệt phiếu kiểm kê');
       fetchDetail();
@@ -563,8 +564,31 @@ const InventoryCountDetail = () => {
         </div>
       </div>
 
-      {/* APPROVAL BAR CHO QUẢN LÝ (KHI WAITING_APPROVAL) */}
-      {isWaitingApproval && (
+      {count.status === 'REJECTED' && (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: '12px 16px',
+            borderRadius: 6,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 10,
+            fontSize: 13.5,
+          }}
+        >
+          <XCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div>
+            <strong>Phiếu kiểm kê đã bị Admin từ chối duyệt.</strong>{' '}
+            <span>{count.notes || 'Vui lòng kiểm tra và kiểm đếm lại.'}</span>
+          </div>
+        </div>
+      )}
+
+      {/* APPROVAL BAR CHO ADMIN (KHI WAITING_APPROVAL) */}
+      {isWaitingApproval && isAdminUser() && (
         <div className="approval-action-bar">
           <div className="approval-info">
             <Clock size={24} color="#d97706" />

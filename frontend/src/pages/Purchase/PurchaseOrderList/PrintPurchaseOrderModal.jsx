@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Printer, X, Download, FileText, CheckCircle2, Clock, Truck, Ban, AlertCircle } from 'lucide-react';
 import { getPurchaseOrderById } from '../../../services/api';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './PrintPurchaseOrderModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
 
 const STATUS_LABELS = {
-  DRAFT: 'Đơn nháp (Chưa gửi NCC)',
-  WAITING_RECEIVE: 'Đã gửi NCC (Chờ nhận hàng)',
+  DRAFT: 'Đơn nháp (Chưa gửi duyệt)',
+  PENDING_APPROVAL: 'Chờ Công ty chủ quản (Admin) duyệt',
+  WAITING_RECEIVE: 'Admin đã duyệt — Đang đặt NCC',
   PARTIALLY_RECEIVED: 'Đang nhận hàng (Nhận 1 phần)',
   COMPLETED: 'Hoàn tất nhập kho',
+  REJECTED: 'Admin không duyệt',
   CANCELLED: 'Đã huỷ đơn'
 };
 
@@ -28,7 +31,7 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
     } else if (targetId) {
       setLoading(true);
       setError('');
-      getPurchaseOrderById(targetId, 1)
+      getPurchaseOrderById(targetId, getActiveDistributorId())
         .then((data) => {
           setPoData(data);
         })
@@ -190,6 +193,26 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
                       {formatCurrency(totalAmount)} đ
                     </td>
                   </tr>
+                  {Number(poData.totalPromoDeducted || 0) > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'right', fontWeight: 600 }}>
+                          Trừ thu hồi khuyến mãi (Tiền & Hàng KM):
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                          -{formatCurrency(poData.totalPromoDeducted)} đ
+                        </td>
+                      </tr>
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'right', fontWeight: 700 }}>
+                          Thực thanh toán NCC:
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 700, fontSize: '14px', color: '#000' }}>
+                          {formatCurrency(poData.finalPayableAmount ?? totalAmount)} đ
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tfoot>
               </table>
 

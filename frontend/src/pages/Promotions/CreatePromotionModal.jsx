@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Gift, Percent, Package, Tag, Plus, Trash2, Search, AlertCircle } from 'lucide-react';
-import { getProducts, createPromotion, updatePromotion } from '../../services/api';
+import { getProducts, getDistributors, createPromotion, updatePromotion } from '../../services/api';
 import { useNotification } from '../../components/Common/NotificationProvider';
+import { getCurrentUser } from '../../utils/activeDistributor';
 import './CreatePromotionModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(Math.round(Number(val) || 0));
@@ -42,6 +43,11 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
   const [discountAmountInvoice, setDiscountAmountInvoice] = useState(100000);
 
   const [products, setProducts] = useState([]);
+  const [distributors, setDistributors] = useState([]);
+  const [scope, setScope] = useState('ALL');
+  const [targetDistributorId, setTargetDistributorId] = useState('');
+  const [circularCode, setCircularCode] = useState('');
+  const [sendCircular, setSendCircular] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,8 +57,13 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
     let isMounted = true;
     const load = async () => {
       try {
-        const res = await getProducts({ limit: 250 });
+        const [res, distRes] = await Promise.all([
+          getProducts({ limit: 250 }),
+          getDistributors().catch(() => ({ data: [] })),
+        ]);
         if (!isMounted) return;
+        const distList = distRes?.data || [];
+        setDistributors(distList);
         const list = res.data || res || [];
         setProducts(list);
 
@@ -92,6 +103,10 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
       setDescription(initialPromo.description || '');
       setStartDate(String(initialPromo.startDate || '').slice(0, 10));
       setEndDate(String(initialPromo.endDate || '').slice(0, 10));
+      setScope(initialPromo.scope || (initialPromo.distributorId ? 'DISTRIBUTOR' : 'ALL'));
+      setTargetDistributorId(initialPromo.distributorId ? String(initialPromo.distributorId) : '');
+      setCircularCode(initialPromo.circularCode || '');
+      setSendCircular(false);
 
       if (initialPromo.promotionType === 'PERCENTAGE' && initialPromo.percentageDiscount) {
         const cfg = initialPromo.percentageDiscount;
@@ -142,6 +157,10 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
       setDiscountType('PERCENT');
       setDiscountPercentInvoice(2);
       setDiscountAmountInvoice(100000);
+      setScope('ALL');
+      setTargetDistributorId('');
+      setCircularCode('');
+      setSendCircular(true);
     }
   }, [isOpen, initialPromo]);
 
@@ -202,6 +221,12 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
       return;
     }
 
+    if (scope === 'DISTRIBUTOR' && !targetDistributorId) {
+      setError('Vui lòng chọn Nhà Phân Phối áp dụng khi không chọn Toàn hệ thống');
+      return;
+    }
+
+    const currentUser = getCurrentUser();
     const payload = {
       name: name.trim(),
       description: description.trim(),
@@ -209,6 +234,11 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
       startDate,
       endDate,
       status: initialPromo ? initialPromo.status : true,
+      scope,
+      targetDistributorId: scope === 'DISTRIBUTOR' ? Number(targetDistributorId) : null,
+      circularCode: circularCode.trim() || undefined,
+      issuedById: currentUser?.id ? Number(currentUser.id) : undefined,
+      sendCircular: !isEditMode && sendCircular,
     };
 
     if (promotionType === 'PERCENTAGE') {
@@ -393,6 +423,68 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Phạm vi áp dụng NPP</label>
+                <select
+                  className="form-select"
+                  value={scope}
+                  onChange={(e) => {
+                    const nextScope = e.target.value;
+                    setScope(nextScope);
+                    if (nextScope === 'DISTRIBUTOR' && !targetDistributorId && distributors.length > 0) {
+                      setTargetDistributorId(String(distributors[0].id));
+                    }
+                  }}
+                >
+                  <option value="ALL">Toàn bộ Hệ thống NPP</option>
+                  <option value="DISTRIBUTOR">Chỉ định 1 NPP cụ thể</option>
+                </select>
+              </div>
+              {scope === 'DISTRIBUTOR' ? (
+                <div className="form-group">
+                  <label>Chọn Đại lý NPP <span className="req">*</span></label>
+                  <select
+                    className="form-select"
+                    value={targetDistributorId}
+                    onChange={(e) => setTargetDistributorId(e.target.value)}
+                    required
+                  >
+                    <option value="">-- Chọn NPP --</option>
+                    {distributors.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.code} — {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div className="form-group">
+                  <label>Số Công văn KM (Để trống sẽ tự sinh)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="VD: CV-KM-202611-0001"
+                    value={circularCode}
+                    onChange={(e) => setCircularCode(e.target.value.toUpperCase())}
+                  />
+                </div>
+              )}
+            </div>
+
+            {!isEditMode && (
+              <div className="form-group" style={{ marginTop: 4 }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 500 }}>
+                  <input
+                    type="checkbox"
+                    checked={sendCircular}
+                    onChange={(e) => setSendCircular(e.target.checked)}
+                  />
+                  <span>Gửi Công văn khuyến mãi (thông báo chính thức) tới các NPP ngay khi tạo</span>
+                </label>
+              </div>
+            )}
 
             {/* Panel cấu hình riêng cho từng loại */}
             {promotionType === 'PERCENTAGE' && (

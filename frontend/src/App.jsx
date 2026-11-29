@@ -5,6 +5,10 @@ import Login from './pages/Login/Login';
 import Home from './pages/Home/Home';
 import RPT057 from './pages/Reports/RPT057/RPT057';
 import RPT061 from './pages/Reports/RPT061/RPT061';
+import ArAgingReport from './pages/Reports/ArAgingReport/ArAgingReport';
+import CashFlowReport from './pages/Reports/CashFlowReport/CashFlowReport';
+import PurchasePromoReport from './pages/Reports/PurchasePromoReport/PurchasePromoReport';
+import DistributorPerformanceReport from './pages/Reports/DistributorPerformanceReport/DistributorPerformanceReport';
 import RPT083 from './pages/Inventory/RPT083/RPT083';
 import InventoryCountList from './pages/Inventory/InventoryCount/InventoryCountList';
 import InventoryCountDetail from './pages/Inventory/InventoryCount/InventoryCountDetail';
@@ -26,7 +30,9 @@ import ShopProductDetail from './pages/Shop/ShopProductDetail';
 import ProductManagement from './pages/Catalog/ProductManagement/ProductManagement';
 import RolesPermissions from './pages/Admin/RolesPermissions/RolesPermissions';
 import UserManagement from './pages/Admin/UserManagement/UserManagement';
+import DistributorManagement from './pages/Admin/DistributorManagement/DistributorManagement';
 import PromotionList from './pages/Promotions/PromotionList';
+import PromotionClaimList from './pages/Promotions/PromotionClaimList';
 import Layout from './components/Layout/Layout';
 import ErrorBoundary from './components/Common/ErrorBoundary';
 import ProtectedRoute from './components/Common/ProtectedRoute';
@@ -175,6 +181,16 @@ function App() {
               <Navigate to="/login" />
             )
           } 
+        />
+        <Route
+          path="/promotions/claims"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <PromotionClaimList />
+              </Layout>
+            </ProtectedRoute>
+          }
         />
         <Route 
           path="/logistics/delivery-trips" 
@@ -364,6 +380,46 @@ function App() {
             )
           } 
         />
+        <Route
+          path="/reports/ar-aging"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <ArAgingReport />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/cash-flow"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <CashFlowReport />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/purchase-promo"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <PurchasePromoReport />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/distributor-performance"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <DistributorPerformanceReport />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
         <Route 
           path="/operations/calendar" 
           element={
@@ -400,28 +456,34 @@ function App() {
             )
           } 
         />
+        <Route
+          path="/admin/distributors"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <DistributorManagement />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
         <Route 
           path="/admin/roles-permissions" 
           element={
-            user ? (
+            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
               <Layout user={user} onLogout={handleLogout}>
                 <RolesPermissions />
               </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
+            </ProtectedRoute>
           } 
         />
         <Route 
           path="/admin/users" 
           element={
-            user ? (
+            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
               <Layout user={user} onLogout={handleLogout}>
                 <UserManagement />
               </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
+            </ProtectedRoute>
           } 
         />
         {/* Warehouse Staff Routes */}

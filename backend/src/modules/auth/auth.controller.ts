@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Body,
+  Query,
   Req,
   Res,
   HttpCode,
@@ -152,11 +153,15 @@ export class AuthController {
   }
 
   /**
-   * Quản lý người dùng: Lấy danh sách users
+   * Quản lý người dùng: Lấy danh sách users (lọc theo NPP & vai trò)
    */
   @Get('users')
-  async getUsers() {
-    return this.authService.getAllUsers();
+  async getUsers(
+    @Query('distributorId') distributorId?: string,
+    @Query('roleCode') roleCode?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.authService.getAllUsers({ distributorId, roleCode, search });
   }
 
   /**
@@ -165,6 +170,14 @@ export class AuthController {
   @Post('users')
   async createUser(@Body() body: any) {
     return this.authService.createUser(body);
+  }
+
+  /**
+   * Quản lý người dùng: Cập nhật thông tin, vai trò & NPP trực thuộc
+   */
+  @Put('users/:id')
+  async updateUser(@Param('id') userId: string, @Body() body: any) {
+    return this.authService.updateUser(userId, body);
   }
 
   /**

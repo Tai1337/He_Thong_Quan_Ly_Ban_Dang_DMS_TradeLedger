@@ -14,17 +14,21 @@ import {
   ChevronRight,
   Copy,
   Share2,
-  Boxes
+  Boxes,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { 
   getPurchaseOrderById, 
-  sendPurchaseOrderToSupplier 
+  sendPurchaseOrderToSupplier,
+  approvePurchaseOrder,
 } from '../../../services/api';
 import ReceiveGoodsModal from '../PurchaseOrderList/ReceiveGoodsModal';
 import CancelCloseModal from '../PurchaseOrderList/CancelCloseModal';
 import PrintPurchaseOrderModal from '../PurchaseOrderList/PrintPurchaseOrderModal';
 import { useNotification } from '../../../components/Common/NotificationProvider';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
+import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import './PurchaseOrderDetail.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
@@ -64,7 +68,7 @@ const PurchaseOrderDetail = () => {
     setLoading(true);
     setError('');
     try {
-      const data = await getPurchaseOrderById(id, 1);
+      const data = await getPurchaseOrderById(id, getActiveDistributorId());
       setOrder(data);
     } catch (err) {
       setError(err.message || 'Lỗi khi tải chi tiết đơn hàng mua');
@@ -84,22 +88,42 @@ const PurchaseOrderDetail = () => {
     }));
   };
 
+  const isAdmin = isAdminUser();
+
   const handleSendPO = async () => {
     const ok = await confirm({
-      title: 'Gửi đơn đặt hàng cho NCC',
-      message: 'Xác nhận gửi đơn đặt hàng này cho Nhà cung cấp?',
-      confirmText: 'Gửi đơn'
+      title: 'Gửi đơn PO lên Admin duyệt',
+      message: 'Xác nhận gửi đơn đặt hàng này lên Công ty chủ quản (Admin) phê duyệt trước khi đặt?',
+      confirmText: 'Gửi duyệt'
     });
     if (!ok) return;
     try {
       await sendPurchaseOrderToSupplier(order.id, {
-        distributorId: 1,
-        notes: 'Gửi đơn hàng mua từ màn hình chi tiết PO'
+        distributorId: order.distributorId || getActiveDistributorId(),
+        notes: 'NPP gửi đơn hàng mua lên Admin phê duyệt'
       });
-      notify.success('Đã gửi đơn đặt hàng cho Nhà cung cấp!');
+      notify.success('Đã gửi đơn PO lên Công ty chủ quản chờ phê duyệt!');
       fetchOrderDetail();
     } catch (err) {
-      notify.error(err.message || 'Lỗi khi gửi đơn hàng');
+      notify.error(err.message || 'Lỗi khi gửi duyệt đơn hàng');
+    }
+  };
+
+  const handleApprovePO = async () => {
+    const ok = await confirm({
+      title: 'Phê duyệt đơn đặt hàng (PO)',
+      message: `Xác nhận phê duyệt đơn ${order.poCode}? Hệ thống sẽ tự động khấu trừ số dư thu hồi KM (nếu có) và phát hành chuyến nhập kho.`,
+      confirmText: 'Phê duyệt & Đặt hàng'
+    });
+    if (!ok) return;
+    try {
+      await approvePurchaseOrder(order.id, {
+        distributorId: order.distributorId || getActiveDistributorId(),
+      });
+      notify.success(`Đã phê duyệt đơn PO ${order.poCode}!`);
+      fetchOrderDetail();
+    } catch (err) {
+      notify.error(err.message || 'Lỗi khi phê duyệt đơn PO');
     }
   };
 
@@ -166,9 +190,14 @@ const PurchaseOrderDetail = () => {
                 <span className="erp-badge-dot"></span> Nháp
               </span>
             )}
+            {order.status === 'PENDING_APPROVAL' && (
+              <span className="erp-status-badge" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' }}>
+                <span className="erp-badge-dot" style={{ background: '#d97706' }}></span> Chờ Admin duyệt
+              </span>
+            )}
             {order.status === 'WAITING_RECEIVE' && (
               <span className="erp-status-badge badge-waiting">
-                <span className="erp-badge-dot"></span> Đã gửi NCC
+                <span className="erp-badge-dot"></span> Admin đã duyệt — Chờ hàng
               </span>
             )}
             {order.status === 'PARTIALLY_RECEIVED' && (
@@ -179,6 +208,11 @@ const PurchaseOrderDetail = () => {
             {order.status === 'COMPLETED' && (
               <span className="erp-status-badge badge-completed">
                 <span className="erp-badge-dot"></span> Hoàn tất
+              </span>
+            )}
+            {order.status === 'REJECTED' && (
+              <span className="erp-status-badge badge-cancelled">
+                <span className="erp-badge-dot"></span> Không duyệt
               </span>
             )}
             {order.status === 'CANCELLED' && (
@@ -219,7 +253,7 @@ const PurchaseOrderDetail = () => {
             </button>
 
             {/* Quick Action Buttons */}
-            {order.status === 'DRAFT' && (
+            {(order.status === 'DRAFT' || order.status === 'REJECTED') && (
               <>
                 <button 
                   type="button" 
@@ -234,10 +268,48 @@ const PurchaseOrderDetail = () => {
                   onClick={handleSendPO}
                 >
                   <Send size={15} />
-                  <span>Gửi cho NCC</span>
+                  <span>{order.status === 'REJECTED' ? 'Gửi Admin duyệt lại' : 'Gửi Admin duyệt đặt'}</span>
                 </button>
                 <button 
                   type="button" 
+                  className="erp-btn-danger-outline"
+                  onClick={() => {
+                    setReasonActionType('CANCEL');
+                    setIsReasonModalOpen(true);
+                  }}
+                >
+                  Hủy đơn
+                </button>
+              </>
+            )}
+
+            {order.status === 'PENDING_APPROVAL' && (
+              <>
+                {isAdmin && (
+                  <>
+                    <button
+                      type="button"
+                      className="erp-btn-primary success"
+                      onClick={handleApprovePO}
+                    >
+                      <CheckCircle2 size={15} />
+                      <span>Phê duyệt & Đặt hàng</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="erp-btn-danger-outline"
+                      onClick={() => {
+                        setReasonActionType('REJECT');
+                        setIsReasonModalOpen(true);
+                      }}
+                    >
+                      <XCircle size={15} />
+                      <span>Không duyệt (Ghi lý do)</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
                   className="erp-btn-danger-outline"
                   onClick={() => {
                     setReasonActionType('CANCEL');
@@ -326,6 +398,33 @@ const PurchaseOrderDetail = () => {
           </button>
         </div>
       </div>
+
+      {order.status === 'REJECTED' && order.rejectionReason && (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: '12px 16px',
+            borderRadius: 6,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 10,
+            fontSize: 13.5,
+          }}
+        >
+          <XCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div>
+            <strong>Đơn PO không được Admin duyệt</strong>
+            {order.approvedBy?.fullName ? ` (${order.approvedBy.fullName})` : ''}:{' '}
+            <span>{order.rejectionReason}</span>
+            <div style={{ fontSize: 12, color: '#b91c1c', marginTop: 3 }}>
+              Kế toán NPP có thể bấm Chỉnh sửa để điều chỉnh đơn và gửi duyệt lại.
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 2. BODY CONTENT: 2 COLUMNS (Main Form Left + Document Sidebar Right) */}
       <div className="erp-doc-layout-body">
@@ -486,7 +585,14 @@ const PurchaseOrderDetail = () => {
                               <tr key={item.id}>
                                 <td className="text-center" style={{ color: '#64748b' }}>{idx + 1}</td>
                                 <td className="erp-sku-cell">{item.product?.sku}</td>
-                                <td className="erp-name-cell">{item.product?.name}</td>
+                                <td className="erp-name-cell">
+                                  <div>{item.product?.name}</div>
+                                  {Number(item.promoCompensatedQty || 0) > 0 && (
+                                    <div style={{ fontSize: 11.5, color: '#059669', fontWeight: 600, marginTop: 2 }}>
+                                      Bù trừ hàng KM: -{item.promoCompensatedQty} {item.product?.unit} (Tính tiền: {item.chargeableQty})
+                                    </div>
+                                  )}
+                                </td>
                                 <td className="text-center" style={{ color: '#64748b' }}>{item.product?.unit}</td>
                                 <td className="text-right">{formatCurrency(item.unitPrice)}</td>
                                 <td className="text-right" style={{ fontWeight: 600 }}>{item.quantity}</td>
@@ -504,16 +610,44 @@ const PurchaseOrderDetail = () => {
                           </tbody>
                           <tfoot>
                             <tr>
-                              <td colSpan={5} className="text-right" style={{ fontWeight: 700, color: '#0f172a' }}>Tổng cộng:</td>
+                              <td colSpan={5} className="text-right" style={{ fontWeight: 700, color: '#0f172a' }}>Tổng giá trị đơn hàng (PO):</td>
                               <td className="text-right" style={{ fontWeight: 700, color: '#0f172a' }}>{order.metrics?.totalOrderedQty || 0}</td>
                               <td className="text-right" style={{ fontWeight: 700, color: '#059669' }}>{order.metrics?.totalReceivedQty || 0}</td>
-                              <td colSpan={2} className="text-right" style={{ fontWeight: 700, fontSize: '14px', color: '#b91c1c' }}>
+                              <td colSpan={2} className="text-right" style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
                                 {formatCurrency(order.metrics?.totalAmount)} đ
+                              </td>
+                            </tr>
+                            {Number(order.promoGoodsDeducted || 0) > 0 && (
+                              <tr>
+                                <td colSpan={7} className="text-right" style={{ fontWeight: 600, color: '#059669' }}>
+                                  Trừ hàng khuyến mãi thu hồi bù trực tiếp:
+                                </td>
+                                <td colSpan={2} className="text-right" style={{ fontWeight: 700, color: '#059669' }}>
+                                  -{formatCurrency(order.promoGoodsDeducted)} đ
+                                </td>
+                              </tr>
+                            )}
+                            {Number(order.promoCashDeducted || 0) > 0 && (
+                              <tr>
+                                <td colSpan={7} className="text-right" style={{ fontWeight: 600, color: '#059669' }}>
+                                  Trừ tiền khuyến mãi thu hồi đã duyệt:
+                                </td>
+                                <td colSpan={2} className="text-right" style={{ fontWeight: 700, color: '#059669' }}>
+                                  -{formatCurrency(order.promoCashDeducted)} đ
+                                </td>
+                              </tr>
+                            )}
+                            <tr>
+                              <td colSpan={7} className="text-right" style={{ fontWeight: 700, color: '#0066da' }}>
+                                Thực thanh toán Nhà cung cấp:
+                              </td>
+                              <td colSpan={2} className="text-right" style={{ fontWeight: 700, fontSize: '15px', color: '#0066da' }}>
+                                {formatCurrency(order.finalPayableAmount ?? order.metrics?.totalAmount)} đ
                               </td>
                             </tr>
                             <tr>
                               <td colSpan={9} style={{ backgroundColor: '#ffffff', color: '#334155', fontWeight: 500 }}>
-                                <strong>Bằng chữ:</strong> <em>{numberToVietnameseWords(order.metrics?.totalAmount)}</em>
+                                <strong>Bằng chữ:</strong> <em>{numberToVietnameseWords(order.finalPayableAmount ?? order.metrics?.totalAmount)}</em>
                               </td>
                             </tr>
                           </tfoot>

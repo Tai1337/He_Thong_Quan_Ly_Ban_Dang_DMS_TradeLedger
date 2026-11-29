@@ -39,7 +39,8 @@ async function main() {
     // Phân hệ Mua hàng (PO)
     { resource: 'purchase_orders', action: 'view', name: 'Xem đơn mua hàng (PO)', description: 'Xem danh sách và chi tiết đơn đặt mua từ NCC' },
     { resource: 'purchase_orders', action: 'create', name: 'Lập đơn mua hàng (PO)', description: 'Tạo đơn đặt hàng mua gửi nhà cung cấp' },
-    { resource: 'purchase_orders', action: 'send', name: 'Gửi PO cho NCC', description: 'Chốt và gửi đơn đặt hàng tới NCC' },
+    { resource: 'purchase_orders', action: 'send', name: 'Gửi duyệt / Gửi PO', description: 'Chốt và gửi đơn đặt hàng mua lên Admin phê duyệt' },
+    { resource: 'purchase_orders', action: 'approve', name: 'Duyệt đơn mua hàng PO (Admin)', description: 'Công ty chủ quản phê duyệt hoặc từ chối đơn đặt hàng PO của NPP' },
     { resource: 'purchase_orders', action: 'receive', name: 'Nhập kho mua hàng', description: 'Nhận hàng từ chuyến xe NCC về kho' },
     { resource: 'purchase_orders', action: 'discrepancy', name: 'Xử lý lệch thừa/thiếu', description: 'Lập và duyệt biên bản chênh lệch nhập hàng' },
     { resource: 'purchase_orders', action: 'cancel', name: 'Hủy đơn mua hàng', description: 'Hủy đơn mua hàng' },
@@ -75,6 +76,12 @@ async function main() {
 
     // Phân hệ Quản trị hệ thống & Phân quyền
     { resource: 'users_roles', action: 'manage', name: 'Quản lý Người dùng & Phân quyền', description: 'Tạo tài khoản, gán vai trò và thiết lập ma trận quyền' },
+    { resource: 'distributors', action: 'manage', name: 'Quản lý Nhà phân phối (Admin)', description: 'Thêm/sửa/khóa đại lý NPP trực thuộc công ty chủ quản' },
+
+    // Phân hệ Khuyến mãi & Thu hồi khuyến mãi
+    { resource: 'promotions', action: 'manage', name: 'Quản trị & Ban hành công văn KM (Admin)', description: 'Tạo khuyến mãi và gửi công văn khuyến mãi xuống các NPP' },
+    { resource: 'promotions', action: 'claim', name: 'Thu hồi khuyến mãi (NPP)', description: 'Lập phiếu thu hồi tiền và hàng khuyến mãi đã ứng trước (ngày 01-10 tháng sau)' },
+    { resource: 'promotions', action: 'approve_claim', name: 'Duyệt thu hồi khuyến mãi (Admin)', description: 'Phê duyệt phiếu thu hồi khuyến mãi của NPP để khấu trừ vào PO' },
   ];
 
   const permMap = new Map();
@@ -106,6 +113,10 @@ async function main() {
     ADMIN: [
       // Admin có toàn quyền hệ thống, đặc biệt nắm các quyền duyệt quan trọng
       'users_roles:manage',
+      'distributors:manage',
+      'promotions:manage',
+      'promotions:approve_claim',
+      'promotions:claim',
       'inventory_counts:approve',
       'inventory_counts:view',
       'inventory_counts:export',
@@ -116,6 +127,7 @@ async function main() {
       'sales_orders:cancel',
       'sales_orders:export',
       'purchase_orders:view',
+      'purchase_orders:approve',
       'purchase_orders:cancel',
       'purchase_orders:export',
       'inventory:view',
@@ -151,6 +163,7 @@ async function main() {
       'delivery_trips:close',
       'master_data:view',
       'master_data:manage',
+      'promotions:claim',
       'reports_finance:view',
       'reports_finance:export',
     ],

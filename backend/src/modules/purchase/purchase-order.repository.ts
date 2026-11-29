@@ -19,7 +19,7 @@ export interface PurchaseOrderFilters {
 export const buildPOWhereClause = (distributorId?: string | number | bigint, filters: PurchaseOrderFilters = {}) => {
   const where: any = {};
 
-  if (distributorId) {
+  if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
     where.distributorId = BigInt(distributorId);
   }
 
@@ -98,6 +98,9 @@ export class PurchaseOrderRepository {
           createdBy: {
             select: { id: true, fullName: true, username: true },
           },
+          approvedBy: {
+            select: { id: true, fullName: true, username: true },
+          },
           items: {
             include: {
               product: true,
@@ -140,13 +143,14 @@ export class PurchaseOrderRepository {
    */
   async findPurchaseOrderById(id: string | number | bigint, distributorId?: string | number | bigint) {
     const where: any = { id: BigInt(id) };
-    if (distributorId) {
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
       where.distributorId = BigInt(distributorId);
     }
 
     const order = await this.prisma.purchaseOrder.findFirst({
       where,
       include: {
+        distributor: { select: { id: true, code: true, name: true } },
         supplier: true,
         warehouse: true,
         deliveryTrip: {
@@ -157,11 +161,19 @@ export class PurchaseOrderRepository {
         createdBy: {
           select: { id: true, fullName: true, username: true, email: true },
         },
+        approvedBy: {
+          select: { id: true, fullName: true, username: true },
+        },
         items: {
           include: {
             product: true,
           },
           orderBy: { id: 'asc' },
+        },
+        promoDeductions: {
+          include: {
+            claim: { select: { id: true, claimCode: true, claimMonth: true } },
+          },
         },
         statusHistory: {
           include: {

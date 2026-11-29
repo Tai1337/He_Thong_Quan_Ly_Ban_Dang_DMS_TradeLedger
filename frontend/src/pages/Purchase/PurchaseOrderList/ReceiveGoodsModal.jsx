@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { receiveGoodsPurchaseOrder } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationProvider';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './ReceiveGoodsModal.css';
 
 const ReceiveGoodsModal = ({ isOpen, onClose, onSuccess, order }) => {
@@ -126,7 +127,7 @@ const ReceiveGoodsModal = ({ isOpen, onClose, onSuccess, order }) => {
     setLoading(true);
     try {
       const payload = {
-        distributorId: 1,
+        distributorId: order.distributorId || getActiveDistributorId(undefined, { allowAll: false }),
         notes: notes.trim(),
         items: validItems.map(i => ({
           itemId: i.itemId,

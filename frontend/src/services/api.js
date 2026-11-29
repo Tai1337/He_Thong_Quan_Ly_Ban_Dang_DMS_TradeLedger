@@ -1,3 +1,5 @@
+import { buildDistributorParams, getActiveDistributorId } from '../utils/activeDistributor';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const getAuthHeaders = (extra = {}) => {
@@ -24,12 +26,7 @@ export const login = async (email, password) => {
 // --- SALES ORDERS ---
 
 export const getSalesOrders = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
 
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/sales-orders?${queryParams}`);
@@ -40,7 +37,7 @@ export const getSalesOrders = async (filters = {}) => {
   return data;
 };
 
-export const getSalesOrderById = async (id, distributorId = 1) => {
+export const getSalesOrderById = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/sales-orders/${id}?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -50,10 +47,11 @@ export const getSalesOrderById = async (id, distributorId = 1) => {
 };
 
 export const createSalesOrder = async (payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/sales-orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -183,7 +181,8 @@ export const removeSalesOrderItem = async (orderId, itemId, payload = {}) => {
 // --- MASTER DATA ---
 
 export const getWarehouses = async (distributorId) => {
-  const query = distributorId ? `?distributorId=${distributorId}` : '';
+  const resolved = getActiveDistributorId(distributorId);
+  const query = resolved ? `?distributorId=${resolved}` : '';
   const response = await fetch(`${API_URL}/master/warehouses${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -193,7 +192,7 @@ export const getWarehouses = async (distributorId) => {
 };
 
 export const getRetailers = async (params = {}) => {
-  const query = new URLSearchParams(params).toString();
+  const query = new URLSearchParams(buildDistributorParams(params)).toString();
   const response = await fetch(`${API_URL}/master/retailers?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -203,7 +202,7 @@ export const getRetailers = async (params = {}) => {
 };
 
 export const getDeliveryTrips = async (params = {}) => {
-  const query = new URLSearchParams(params).toString();
+  const query = new URLSearchParams(buildDistributorParams(params)).toString();
   const response = await fetch(`${API_URL}/master/delivery-trips?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -213,7 +212,7 @@ export const getDeliveryTrips = async (params = {}) => {
 };
 
 export const getSalesReps = async (params = {}) => {
-  const query = new URLSearchParams(params).toString();
+  const query = new URLSearchParams(buildDistributorParams(params)).toString();
   const response = await fetch(`${API_URL}/master/sales-reps?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -245,12 +244,7 @@ export const getSuppliers = async (params = {}) => {
 // --- PURCHASE ORDERS ---
 
 export const getPurchaseOrders = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
 
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/purchase-orders?${queryParams}`);
@@ -261,7 +255,7 @@ export const getPurchaseOrders = async (filters = {}) => {
   return data;
 };
 
-export const getPurchaseOrderById = async (id, distributorId = 1) => {
+export const getPurchaseOrderById = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/purchase-orders/${id}?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -270,7 +264,7 @@ export const getPurchaseOrderById = async (id, distributorId = 1) => {
   return data;
 };
 
-export const getReplenishmentSuggestions = async (warehouseId, distributorId = 1) => {
+export const getReplenishmentSuggestions = async (warehouseId, distributorId = getActiveDistributorId()) => {
   const params = new URLSearchParams({ distributorId });
   if (warehouseId) params.set('warehouseId', warehouseId);
   const response = await fetch(`${API_URL}/purchase-orders/replenishment-suggestions?${params.toString()}`);
@@ -282,10 +276,11 @@ export const getReplenishmentSuggestions = async (warehouseId, distributorId = 1
 };
 
 export const createPurchaseOrder = async (payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/purchase-orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -310,12 +305,38 @@ export const updatePurchaseOrder = async (id, payload) => {
 export const sendPurchaseOrderToSupplier = async (id, payload = {}) => {
   const response = await fetch(`${API_URL}/purchase-orders/${id}/send`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload)
   });
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi gửi đơn đặt hàng cho NCC');
+    throw new Error(data.error || data.message || 'Lỗi khi gửi đơn đặt hàng chờ Admin duyệt');
+  }
+  return data;
+};
+
+export const approvePurchaseOrder = async (id, payload = {}) => {
+  const response = await fetch(`${API_URL}/purchase-orders/${id}/approve`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi phê duyệt đơn đặt hàng mua');
+  }
+  return data;
+};
+
+export const rejectPurchaseOrder = async (id, payload) => {
+  const response = await fetch(`${API_URL}/purchase-orders/${id}/reject`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi từ chối đơn đặt hàng mua');
   }
   return data;
 };
@@ -360,12 +381,7 @@ export const closePartialPurchaseOrder = async (id, payload) => {
 };
 
 export const getPurchaseOrderDiscrepancies = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
 
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/purchase-orders/discrepancies?${queryParams}`);
@@ -377,12 +393,7 @@ export const getPurchaseOrderDiscrepancies = async (filters = {}) => {
 };
 
 export const exportPurchaseOrdersExcel = (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
   window.open(`${API_URL}/purchase-orders/export?${queryParams}`, '_blank');
 };
@@ -391,7 +402,7 @@ export const exportPurchaseOrdersExcel = (filters = {}) => {
 // --- REPORTS & EXPORT ---
 
 export const getReportRpt005 = async (filters = {}) => {
-  const query = new URLSearchParams(filters).toString();
+  const query = new URLSearchParams(buildDistributorParams(filters)).toString();
   const response = await fetch(`${API_URL}/reports/rpt005?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -401,12 +412,7 @@ export const getReportRpt005 = async (filters = {}) => {
 };
 
 export const getReportRpt057 = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const query = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/reports/rpt057?${query}`);
   const data = await response.json();
@@ -417,18 +423,13 @@ export const getReportRpt057 = async (filters = {}) => {
 };
 
 export const exportReportRpt057 = (filters = {}) => {
-  const cleanFilters = { ...filters, export: 'excel' };
+  const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
   const query = new URLSearchParams(cleanFilters).toString();
   window.open(`${API_URL}/reports/rpt057?${query}`, '_blank');
 };
 
 export const getReportRpt061 = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const query = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/reports/rpt061?${query}`);
   const data = await response.json();
@@ -439,26 +440,27 @@ export const getReportRpt061 = async (filters = {}) => {
 };
 
 export const exportReportRpt061 = (filters = {}) => {
-  const cleanFilters = { ...filters, export: 'excel' };
+  const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
   const query = new URLSearchParams(cleanFilters).toString();
   window.open(`${API_URL}/reports/rpt061?${query}`, '_blank');
 };
 
 export const exportReportExcel = (reportType, filters = {}) => {
-  const cleanFilters = { ...filters, export: 'excel' };
+  const resolvedFilters = buildDistributorParams(filters);
+  const cleanFilters = { ...resolvedFilters, export: 'excel' };
   const query = new URLSearchParams(cleanFilters).toString();
   
   let endpoint = `${API_URL}/reports/${reportType}?${query}`;
   if (reportType === 'sales-orders') {
-    endpoint = `${API_URL}/sales-orders/export?${new URLSearchParams(filters).toString()}`;
+    endpoint = `${API_URL}/sales-orders/export?${new URLSearchParams(resolvedFilters).toString()}`;
   } else if (reportType === 'purchase-orders') {
-    endpoint = `${API_URL}/purchase-orders/export?${new URLSearchParams(filters).toString()}`;
+    endpoint = `${API_URL}/purchase-orders/export?${new URLSearchParams(resolvedFilters).toString()}`;
   }
   window.open(endpoint, '_blank');
 };
 
 export const getProfitLossStatement = async (filters = {}, signal) => {
-  const queryParams = new URLSearchParams(filters).toString();
+  const queryParams = new URLSearchParams(buildDistributorParams(filters)).toString();
   const response = await fetch(`${API_URL}/reports/profit-and-loss?${queryParams}`, { signal });
   const data = await response.json();
   if (!response.ok) {
@@ -468,17 +470,12 @@ export const getProfitLossStatement = async (filters = {}, signal) => {
 };
 
 export const exportProfitLossExcel = (filters = {}) => {
-  const queryParams = new URLSearchParams(filters).toString();
+  const queryParams = new URLSearchParams(buildDistributorParams(filters)).toString();
   window.open(`${API_URL}/reports/profit-and-loss/export?${queryParams}`, '_blank');
 };
 
 export const getOperationsGantt = async (filters = {}, signal) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/reports/operations-gantt?${queryParams}`, { signal });
   const data = await response.json();
@@ -488,10 +485,66 @@ export const getOperationsGantt = async (filters = {}, signal) => {
   return data;
 };
 
+const fetchFinanceReport = async (endpoint, filters = {}, signal) => {
+  const cleanFilters = buildDistributorParams(filters);
+  const queryParams = new URLSearchParams(cleanFilters).toString();
+  const response = await fetch(`${API_URL}/reports/${endpoint}?${queryParams}`, { signal });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || data.error || `Lỗi khi tải báo cáo ${endpoint}`);
+  }
+  return data;
+};
+
+export const exportFinanceReportExcel = (endpoint, filters = {}) => {
+  const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
+  const queryParams = new URLSearchParams(cleanFilters).toString();
+  window.open(`${API_URL}/reports/${endpoint}?${queryParams}`, '_blank');
+};
+
+export const getArAgingReport = (filters = {}, signal) =>
+  fetchFinanceReport('ar-aging', filters, signal);
+
+export const getCashFlowReport = (filters = {}, signal) =>
+  fetchFinanceReport('cash-flow', filters, signal);
+
+export const createOperatingExpense = async (payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/reports/expenses`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || data.error || 'Lỗi khi ghi nhận chi phí vận hành');
+  }
+  return data;
+};
+
+export const deleteOperatingExpense = async (id) => {
+  const distId = getActiveDistributorId();
+  const response = await fetch(`${API_URL}/reports/expenses/${id}?distributorId=${distId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || data.error || 'Lỗi khi xóa khoản chi phí');
+  }
+  return data;
+};
+
+export const getPurchasePromoReport = (filters = {}, signal) =>
+  fetchFinanceReport('purchase-promo', filters, signal);
+
+export const getDistributorPerformanceReport = (filters = {}, signal) =>
+  fetchFinanceReport('distributor-performance', filters, signal);
+
 // --- PHÂN LUỒNG BÁN HÀNG (SALES ROUTES) ---
 
 export const getSalesRoutes = async (filters = {}) => {
-  const query = new URLSearchParams(filters).toString();
+  const query = new URLSearchParams(buildDistributorParams(filters)).toString();
   const response = await fetch(`${API_URL}/sales-routes?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -501,7 +554,7 @@ export const getSalesRoutes = async (filters = {}) => {
 };
 
 export const getSalesRoutesWeekly = async (filters = {}) => {
-  const query = new URLSearchParams(filters).toString();
+  const query = new URLSearchParams(buildDistributorParams(filters)).toString();
   const response = await fetch(`${API_URL}/sales-routes/weekly?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -545,8 +598,8 @@ export const deleteSalesRoute = async (id) => {
   return data;
 };
 
-export const getInventoryRpt083 = async (filters) => {
-  const queryParams = new URLSearchParams(filters).toString();
+export const getInventoryRpt083 = async (filters = {}) => {
+  const queryParams = new URLSearchParams(buildDistributorParams(filters)).toString();
   const response = await fetch(`${API_URL}/inventory/rpt083?${queryParams}`);
   const data = await response.json();
   if (!response.ok) {
@@ -558,12 +611,7 @@ export const getInventoryRpt083 = async (filters) => {
 // --- SỔ NHẬT KÝ GIAO DỊCH KHO (INVENTORY TRANSACTIONS) ---
 
 export const getInventoryTransactions = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/inventory/transactions?${queryParams}`);
   const data = await response.json();
@@ -574,12 +622,7 @@ export const getInventoryTransactions = async (filters = {}) => {
 };
 
 export const exportInventoryTransactions = (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
   window.open(`${API_URL}/inventory/transactions/export?${queryParams}`, '_blank');
 };
@@ -587,12 +630,7 @@ export const exportInventoryTransactions = (filters = {}) => {
 // --- NHẬP KHO ĐẶT HÀNG THEO CHUYẾN XE (INBOUND GOODS RECEIVING) ---
 
 export const getInboundDeliveryTrips = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
 
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/purchase/receiving/trips?${queryParams}`);
@@ -603,7 +641,7 @@ export const getInboundDeliveryTrips = async (filters = {}) => {
   return data;
 };
 
-export const getInboundTripDetail = async (tripId, distributorId = 1) => {
+export const getInboundTripDetail = async (tripId, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/purchase/receiving/trips/${tripId}?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -729,7 +767,7 @@ export const getShopOrderDetail = async (orderCode) => {
 // --- LOGISTICS & DELIVERY TRIPS ---
 
 export const getDeliveryTripsList = async (params = {}) => {
-  const query = new URLSearchParams(params).toString();
+  const query = new URLSearchParams(buildDistributorParams(params)).toString();
   const response = await fetch(`${API_URL}/delivery-trips?${query}`);
   const data = await response.json();
   if (!response.ok) {
@@ -738,7 +776,7 @@ export const getDeliveryTripsList = async (params = {}) => {
   return data;
 };
 
-export const getDeliveryTripDetail = async (id, distributorId = 1) => {
+export const getDeliveryTripDetail = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/delivery-trips/${id}?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -747,7 +785,7 @@ export const getDeliveryTripDetail = async (id, distributorId = 1) => {
   return data;
 };
 
-export const getBatchDeliveryTrips = async (tripIds = [], distributorId = 1) => {
+export const getBatchDeliveryTrips = async (tripIds = [], distributorId = getActiveDistributorId()) => {
   const idsStr = Array.isArray(tripIds) ? tripIds.join(',') : tripIds;
   const response = await fetch(`${API_URL}/delivery-trips/batch?ids=${idsStr}&distributorId=${distributorId}`);
   const data = await response.json();
@@ -757,7 +795,7 @@ export const getBatchDeliveryTrips = async (tripIds = [], distributorId = 1) => 
   return data.data || [];
 };
 
-export const getDispatchableOrders = async (warehouseId = '', distributorId = 1) => {
+export const getDispatchableOrders = async (warehouseId = '', distributorId = getActiveDistributorId()) => {
   const params = new URLSearchParams({ distributorId });
   if (warehouseId) params.append('warehouseId', warehouseId);
   const response = await fetch(`${API_URL}/delivery-trips/dispatchable-orders?${params.toString()}`);
@@ -768,7 +806,7 @@ export const getDispatchableOrders = async (warehouseId = '', distributorId = 1)
   return data.data || [];
 };
 
-export const getDriverAvailability = async (distributorId = 1, date = '') => {
+export const getDriverAvailability = async (distributorId = getActiveDistributorId(), date = '') => {
   const params = new URLSearchParams({ distributorId });
   if (date) params.append('date', date);
   const response = await fetch(`${API_URL}/delivery-trips/drivers/availability?${params.toString()}`);
@@ -831,7 +869,7 @@ export const updateDeliveryTripStatus = async (tripId, toStatus, notes = '') => 
   return data;
 };
 
-export const getTripCargoManifest = async (tripId, distributorId = 1) => {
+export const getTripCargoManifest = async (tripId, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/manifest?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -840,7 +878,7 @@ export const getTripCargoManifest = async (tripId, distributorId = 1) => {
   return data;
 };
 
-export const getTripMapData = async (tripId, distributorId = 1) => {
+export const getTripMapData = async (tripId, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/map?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -864,7 +902,7 @@ export const confirmStopDelivery = async (tripId, payload) => {
   return data;
 };
 
-export const getTripReturnSummary = async (tripId, distributorId = 1) => {
+export const getTripReturnSummary = async (tripId, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/return-summary?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -888,7 +926,7 @@ export const closeDeliveryTrip = async (tripId, payload) => {
 
 // --- KIỂM KÊ KHO (INVENTORY COUNT) ---
 
-export const getWarehouseSkus = async (warehouseId, distributorId = 1) => {
+export const getWarehouseSkus = async (warehouseId, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/warehouse-skus?warehouseId=${warehouseId}&distributorId=${distributorId}`, {
     headers: getAuthHeaders(),
   });
@@ -900,12 +938,7 @@ export const getWarehouseSkus = async (warehouseId, distributorId = 1) => {
 };
 
 export const getInventoryCounts = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach(k => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/inventory/counts?${queryParams}`, {
     headers: getAuthHeaders(),
@@ -917,7 +950,7 @@ export const getInventoryCounts = async (filters = {}) => {
   return data;
 };
 
-export const getInventoryCountById = async (id, distributorId = 1) => {
+export const getInventoryCountById = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}?distributorId=${distributorId}`, {
     headers: getAuthHeaders(),
   });
@@ -928,7 +961,7 @@ export const getInventoryCountById = async (id, distributorId = 1) => {
   return data;
 };
 
-export const createInventoryCount = async (payload, distributorId = 1) => {
+export const createInventoryCount = async (payload, distributorId = getActiveDistributorId(undefined, { allowAll: false })) => {
   const response = await fetch(`${API_URL}/inventory/counts?distributorId=${distributorId}`, {
     method: 'POST',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -941,7 +974,7 @@ export const createInventoryCount = async (payload, distributorId = 1) => {
   return data;
 };
 
-export const updateInventoryCountItems = async (id, payload, distributorId = 1) => {
+export const updateInventoryCountItems = async (id, payload, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/items?distributorId=${distributorId}`, {
     method: 'PUT',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -954,7 +987,7 @@ export const updateInventoryCountItems = async (id, payload, distributorId = 1) 
   return data;
 };
 
-export const submitInventoryCount = async (id, distributorId = 1) => {
+export const submitInventoryCount = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/submit?distributorId=${distributorId}`, {
     method: 'PATCH',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' })
@@ -966,7 +999,7 @@ export const submitInventoryCount = async (id, distributorId = 1) => {
   return data;
 };
 
-export const approveInventoryCount = async (id, payload = {}, distributorId = 1) => {
+export const approveInventoryCount = async (id, payload = {}, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/approve?distributorId=${distributorId}`, {
     method: 'PATCH',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -979,7 +1012,7 @@ export const approveInventoryCount = async (id, payload = {}, distributorId = 1)
   return data;
 };
 
-export const rejectInventoryCount = async (id, reason = '', distributorId = 1) => {
+export const rejectInventoryCount = async (id, reason = '', distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/reject?distributorId=${distributorId}`, {
     method: 'PATCH',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -992,7 +1025,7 @@ export const rejectInventoryCount = async (id, reason = '', distributorId = 1) =
   return data;
 };
 
-export const cancelInventoryCount = async (id, distributorId = 1) => {
+export const cancelInventoryCount = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/cancel?distributorId=${distributorId}`, {
     method: 'PATCH',
     headers: getAuthHeaders({ 'Content-Type': 'application/json' })
@@ -1004,7 +1037,7 @@ export const cancelInventoryCount = async (id, distributorId = 1) => {
   return data;
 };
 
-export const exportInventoryCountExcel = async (id, distributorId = 1) => {
+export const exportInventoryCountExcel = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/inventory/counts/${id}/export?distributorId=${distributorId}`, {
     headers: getAuthHeaders(),
   });
@@ -1051,7 +1084,7 @@ export const getCatalogCategories = async () => {
   return data;
 };
 
-export const getCatalogRetailers = async (distributorId = '1', search = '') => {
+export const getCatalogRetailers = async (distributorId = getActiveDistributorId(), search = '') => {
   const params = new URLSearchParams();
   if (distributorId) params.append('distributorId', distributorId);
   if (search) params.append('search', search);
@@ -1108,11 +1141,11 @@ export const updateSampleFeedback = async (allocationId, payload) => {
 export const approveSampleToCommercial = async (productId) => {
   const response = await fetch(`${API_URL}/catalog/admin/products/${productId}/approve-commercial`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
   });
   const data = await response.json();
   if (!response.ok || !data.success) {
-    throw new Error(data.error || 'Lỗi khi duyệt mở bán chính thức');
+    throw new Error(data.error || data.message || 'Lỗi khi duyệt mở bán chính thức');
   }
   return data;
 };
@@ -1120,12 +1153,12 @@ export const approveSampleToCommercial = async (productId) => {
 export const rejectSample = async (productId, reason = '') => {
   const response = await fetch(`${API_URL}/catalog/admin/products/${productId}/reject-sample`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ reason }),
   });
   const data = await response.json();
   if (!response.ok || !data.success) {
-    throw new Error(data.error || 'Lỗi khi từ chối mẫu');
+    throw new Error(data.error || data.message || 'Lỗi khi từ chối mẫu');
   }
   return data;
 };
@@ -1194,15 +1227,85 @@ export const updateRolePermissions = async (roleId, permissionIds) => {
   return data;
 };
 
-// --- USER MANAGEMENT & PROFILE ---
+// --- DISTRIBUTOR (NPP) & USER MANAGEMENT ---
 
-export const getUsers = async () => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/users`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+export const getDistributors = async (filters = {}) => {
+  const clean = {};
+  Object.keys(filters).forEach((k) => {
+    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
+      clean[k] = filters[k];
+    }
+  });
+  const query = new URLSearchParams(clean).toString();
+  const response = await fetch(`${API_URL}/distributors?${query}`, {
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tải danh sách Nhà Phân Phối');
+  }
+  return data;
+};
+
+export const getDistributorOverview = async () => {
+  const response = await fetch(`${API_URL}/distributors/overview`, {
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tải tổng quan hệ thống NPP');
+  }
+  return data;
+};
+
+export const createDistributor = async (payload) => {
+  const response = await fetch(`${API_URL}/distributors`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tạo Nhà Phân Phối');
+  }
+  return data;
+};
+
+export const updateDistributor = async (id, payload) => {
+  const response = await fetch(`${API_URL}/distributors/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi cập nhật Nhà Phân Phối');
+  }
+  return data;
+};
+
+export const toggleDistributorStatus = async (id) => {
+  const response = await fetch(`${API_URL}/distributors/${id}/toggle-status`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi thay đổi trạng thái NPP');
+  }
+  return data;
+};
+
+export const getUsers = async (filters = {}) => {
+  const clean = {};
+  Object.keys(filters).forEach((k) => {
+    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
+      clean[k] = filters[k];
+    }
+  });
+  const query = new URLSearchParams(clean).toString();
+  const response = await fetch(`${API_URL}/auth/users${query ? `?${query}` : ''}`, {
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
   });
   const data = await response.json();
   if (!response.ok) {
@@ -1212,18 +1315,27 @@ export const getUsers = async () => {
 };
 
 export const createUser = async (payload) => {
-  const token = localStorage.getItem('access_token');
   const response = await fetch(`${API_URL}/auth/users`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || 'Lỗi khi tạo người dùng mới');
+  }
+  return data;
+};
+
+export const updateUser = async (userId, payload) => {
+  const response = await fetch(`${API_URL}/auth/users/${userId}`, {
+    method: 'PUT',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Lỗi khi cập nhật thông tin tài khoản');
   }
   return data;
 };
@@ -1261,15 +1373,10 @@ export const changePassword = async (oldPassword, newPassword) => {
   return data;
 };
 
-// --- PROMOTIONS (TRADE MARKETING & SHOP) ---
+// --- PROMOTIONS (TRADE MARKETING, CIRCULAR & CLAIMS) ---
 
 export const getPromotions = async (filters = {}) => {
-  const cleanFilters = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      cleanFilters[k] = filters[k];
-    }
-  });
+  const cleanFilters = buildDistributorParams(filters);
 
   const queryParams = new URLSearchParams(cleanFilters).toString();
   const response = await fetch(`${API_URL}/promotions?${queryParams}`);
@@ -1280,7 +1387,7 @@ export const getPromotions = async (filters = {}) => {
   return data;
 };
 
-export const getPromotionById = async (id, distributorId = 1) => {
+export const getPromotionById = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/promotions/${id}?distributorId=${distributorId}`);
   const data = await response.json();
   if (!response.ok) {
@@ -1292,7 +1399,7 @@ export const getPromotionById = async (id, distributorId = 1) => {
 export const createPromotion = async (payload) => {
   const response = await fetch(`${API_URL}/promotions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
   const data = await response.json();
@@ -1305,7 +1412,7 @@ export const createPromotion = async (payload) => {
 export const updatePromotion = async (id, payload) => {
   const response = await fetch(`${API_URL}/promotions/${id}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
   const data = await response.json();
@@ -1315,13 +1422,107 @@ export const updatePromotion = async (id, payload) => {
   return data;
 };
 
-export const deletePromotion = async (id, distributorId = 1) => {
+export const deletePromotion = async (id, distributorId = getActiveDistributorId()) => {
   const response = await fetch(`${API_URL}/promotions/${id}?distributorId=${distributorId}`, {
     method: 'DELETE',
+    headers: getAuthHeaders(),
   });
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || data.message || 'Lỗi khi xóa chương trình khuyến mãi');
+  }
+  return data;
+};
+
+export const sendPromotionCircular = async (id, senderUserId) => {
+  const response = await fetch(`${API_URL}/promotions/${id}/send-circular`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ senderUserId }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi gửi công văn khuyến mãi');
+  }
+  return data;
+};
+
+export const previewPromotionClaim = async (distributorId, claimMonth) => {
+  const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const params = new URLSearchParams({ distributorId: distId, claimMonth }).toString();
+  const response = await fetch(`${API_URL}/promotions/claims/preview?${params}`, {
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi xem trước dữ liệu thu hồi khuyến mãi');
+  }
+  return data;
+};
+
+export const getPromotionClaims = async (filters = {}) => {
+  const cleanFilters = buildDistributorParams(filters);
+  const query = new URLSearchParams(cleanFilters).toString();
+  const response = await fetch(`${API_URL}/promotions/claims?${query}`, {
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tải danh sách phiếu thu hồi khuyến mãi');
+  }
+  return data;
+};
+
+export const getAvailablePromotionRecovery = async (distributorId) => {
+  const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  if (!distId) {
+    return { totalRemainingCash: 0, freeItemsBalance: [], claimsCount: 0, claims: [] };
+  }
+  const response = await fetch(`${API_URL}/promotions/claims/available-balance?distributorId=${distId}`, {
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tải số dư thu hồi khuyến mãi');
+  }
+  return data;
+};
+
+export const createPromotionClaim = async (payload) => {
+  const response = await fetch(`${API_URL}/promotions/claims`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi tạo phiếu thu hồi khuyến mãi');
+  }
+  return data;
+};
+
+export const approvePromotionClaim = async (id, user) => {
+  const response = await fetch(`${API_URL}/promotions/claims/${id}/approve`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ user }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi duyệt phiếu thu hồi khuyến mãi');
+  }
+  return data;
+};
+
+export const rejectPromotionClaim = async (id, reason, user) => {
+  const response = await fetch(`${API_URL}/promotions/claims/${id}/reject`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ reason, user }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi từ chối phiếu thu hồi khuyến mãi');
   }
   return data;
 };
@@ -1338,7 +1539,7 @@ export const getClearanceCandidates = async () => {
 export const autoGeneratePromotion = async (payload) => {
   const response = await fetch(`${API_URL}/promotions/auto-generate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
   const data = await response.json();

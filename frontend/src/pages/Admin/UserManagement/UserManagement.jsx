@@ -1,303 +1,482 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
-  Users,
-  UserPlus,
-  Lock,
-  Unlock,
-  Shield,
+  Building2,
+  Edit3,
+  Plus,
   Search,
-  CheckCircle2,
-  AlertCircle,
-  X
+  Shield,
+  ToggleLeft,
+  ToggleRight,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import {
-  getUsers,
-  getRoles,
   createUser,
-  toggleUserStatus
+  getDistributors,
+  getRoles,
+  getUsers,
+  toggleUserStatus,
+  updateUser,
 } from '../../../services/api';
-import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
+import { getAdminSelectedDistributorId } from '../../../utils/activeDistributor';
 import './UserManagement.css';
 
-export default function UserManagement() {
+const EMPTY_FORM = {
+  username: '',
+  fullName: '',
+  email: '',
+  phone: '',
+  password: '',
+  roleId: '',
+  distributorId: '',
+};
+
+const UserManagement = () => {
+  const [searchParams] = useSearchParams();
+  const initialDistParam = searchParams.get('distributorId');
+
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
-  const [search, setSearch] = useState('');
+  const [distributors, setDistributors] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [alert, setAlert] = useState(null);
+  const [error, setError] = useState('');
 
-  // Form state tạo mới
-  const [formData, setFormData] = useState({
-    username: '',
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    roleId: ''
+  const [filterDistId, setFilterDistId] = useState(() => {
+    if (initialDistParam) return initialDistParam;
+    const topSelected = getAdminSelectedDistributorId();
+    return topSelected && topSelected !== 'ALL' ? topSelected : '';
   });
+  const [filterRoleCode, setFilterRoleCode] = useState('');
+  const [searchText, setSearchText] = useState('');
 
-  const loadData = async () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const loadMasterOptions = async () => {
+    try {
+      const [rolesRes, distRes] = await Promise.all([getRoles(), getDistributors()]);
+      const roleList = rolesRes?.data || rolesRes || [];
+      const distList = distRes?.data || [];
+      setRoles(roleList);
+      setDistributors(distList);
+      return { roleList, distList };
+    } catch (err) {
+      setError(err.message || 'Không thể tải danh mục vai trò / NPP');
+      return { roleList: [], distList: [] };
+    }
+  };
+
+  const loadUsers = async () => {
     try {
       setLoading(true);
-      const [usersRes, rolesRes] = await Promise.all([
-        getUsers(),
-        getRoles()
-      ]);
-      setUsers(usersRes || []);
-      setRoles(rolesRes || []);
-      if (rolesRes && rolesRes.length > 0) {
-        setFormData((prev) => ({ ...prev, roleId: rolesRes[0].id }));
-      }
+      setError('');
+      const res = await getUsers({
+        distributorId: filterDistId || undefined,
+        roleCode: filterRoleCode || undefined,
+        search: searchText.trim() || undefined,
+      });
+      setUsers(res?.data || res || []);
     } catch (err) {
-      setAlert({ type: 'error', message: err.message || 'Lỗi khi tải danh sách người dùng' });
+      setError(err.message || 'Lỗi khi tải danh sách người dùng');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    loadMasterOptions();
   }, []);
 
-  const handleToggleStatus = async (user) => {
-    try {
-      const res = await toggleUserStatus(user.id);
-      setAlert({ type: 'success', message: res.message });
-      loadData();
-      setTimeout(() => setAlert(null), 3000);
-    } catch (err) {
-      setAlert({ type: 'error', message: err.message });
-    }
+  useEffect(() => {
+    loadUsers();
+  }, [filterDistId, filterRoleCode]);
+
+  const selectedRole = useMemo(
+    () => roles.find((r) => String(r.id) === String(formData.roleId)),
+    [roles, formData.roleId],
+  );
+  const isSelectedRoleAdmin = selectedRole?.code === 'ADMIN';
+
+  const openCreateModal = () => {
+    const defaultRole = roles.find((r) => r.code === 'ACCOUNTANT') || roles[0];
+    const defaultDist = filterDistId && filterDistId !== 'ALL'
+      ? filterDistId
+      : distributors[0]?.id || '';
+    setEditingUser(null);
+    setFormData({
+      ...EMPTY_FORM,
+      roleId: defaultRole ? String(defaultRole.id) : '',
+      distributorId: defaultRole?.code === 'ADMIN' ? '' : String(defaultDist),
+    });
+    setFormError('');
+    setIsModalOpen(true);
   };
 
-  const handleSubmitCreate = async (e) => {
+  const openEditModal = (u) => {
+    setEditingUser(u);
+    setFormData({
+      username: u.username || '',
+      fullName: u.fullName || '',
+      email: u.email || '',
+      phone: u.phone || '',
+      password: '',
+      roleId: u.roleId ? String(u.roleId) : '',
+      distributorId: u.distributorId ? String(u.distributorId) : '',
+    });
+    setFormError('');
+    setIsModalOpen(true);
+  };
+
+  const handleSubmitModal = async (e) => {
     e.preventDefault();
-    if (!formData.username || !formData.fullName || !formData.roleId) {
-      setAlert({ type: 'error', message: 'Vui lòng điền đầy đủ thông tin bắt buộc' });
+    if (!formData.fullName.trim()) {
+      setFormError('Vui lòng nhập họ và tên');
       return;
     }
+    if (!editingUser && (!formData.username.trim() || !formData.password.trim())) {
+      setFormError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu');
+      return;
+    }
+    if (!formData.roleId) {
+      setFormError('Vui lòng chọn vai trò cho tài khoản');
+      return;
+    }
+    if (!isSelectedRoleAdmin && !formData.distributorId) {
+      setFormError('Tài khoản nhân sự NPP bắt buộc phải trực thuộc một Nhà Phân Phối');
+      return;
+    }
+
     try {
-      await createUser(formData);
+      setSaving(true);
+      setFormError('');
+      const payload = {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim() || null,
+        phone: formData.phone.trim() || null,
+        roleId: formData.roleId,
+        distributorId: isSelectedRoleAdmin ? null : formData.distributorId,
+      };
+
+      if (editingUser) {
+        if (formData.password.trim()) {
+          payload.password = formData.password.trim();
+        }
+        await updateUser(editingUser.id, payload);
+      } else {
+        await createUser({
+          ...payload,
+          username: formData.username.trim(),
+          password: formData.password.trim(),
+        });
+      }
+
       setIsModalOpen(false);
-      setFormData({
-        username: '',
-        fullName: '',
-        email: '',
-        phone: '',
-        password: '',
-        roleId: roles[0]?.id || ''
-      });
-      setAlert({ type: 'success', message: 'Tạo tài khoản người dùng mới thành công!' });
-      loadData();
-      setTimeout(() => setAlert(null), 3000);
+      await loadUsers();
     } catch (err) {
-      setAlert({ type: 'error', message: err.message });
+      setFormError(err.message || 'Không thể lưu thông tin tài khoản');
+    } finally {
+      setSaving(false);
     }
   };
 
-  const filteredUsers = users.filter((u) => {
-    const q = search.toLowerCase();
-    return (
-      u.fullName?.toLowerCase().includes(q) ||
-      u.username?.toLowerCase().includes(q) ||
-      u.roleName?.toLowerCase().includes(q)
-    );
-  });
+  const handleToggleStatus = async (userId) => {
+    try {
+      await toggleUserStatus(userId);
+      await loadUsers();
+    } catch (err) {
+      setError(err.message || 'Lỗi khi thay đổi trạng thái tài khoản');
+    }
+  };
 
   return (
     <div className="users-management-page">
-      <div className="dms-page-title-bar">
-        <div>
-          <h2>Quản lý Người dùng & Nhân sự</h2>
-          <p className="dms-page-subtitle">Danh sách tài khoản nhân viên, phân bổ vai trò và kiểm soát trạng thái đăng nhập</p>
+      <div className="um-header">
+        <div className="um-title-group">
+          <h1>Quản lý Người dùng & Cấp tài khoản theo NPP</h1>
+          <p>
+            Công ty chủ quản (Admin) cấp và phân bổ tài khoản Kế toán, Thủ kho, NVBH, Giao hàng cho từng Đại lý NPP
+          </p>
         </div>
-        <button className="dms-btn dms-btn-steel" onClick={() => setIsModalOpen(true)}>
-          <UserPlus size={15} />
-          <span>Thêm người dùng mới</span>
+        <button type="button" className="um-add-btn" onClick={openCreateModal}>
+          <UserPlus size={16} />
+          <span>Cấp tài khoản mới</span>
         </button>
       </div>
 
-      {alert && (
-        <div
-          style={{
-            padding: '10px 14px',
-            borderRadius: 4,
-            marginBottom: 12,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            backgroundColor: alert.type === 'success' ? '#ecfdf5' : '#fef2f2',
-            color: alert.type === 'success' ? '#047857' : '#b91c1c',
-            border: `1px solid ${alert.type === 'success' ? '#a7f3d0' : '#fecaca'}`
+      {error && <div className="um-error-box">{error}</div>}
+
+      <div className="um-filter-bar">
+        <form
+          className="um-search-group"
+          onSubmit={(e) => {
+            e.preventDefault();
+            loadUsers();
           }}
         >
-          {alert.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          <span>{alert.message}</span>
-        </div>
-      )}
+          <Search size={15} />
+          <input
+            type="text"
+            placeholder="Tìm theo họ tên, username, email, SĐT..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+          <button type="submit" className="um-filter-btn">
+            Tìm
+          </button>
+        </form>
 
-      <DmsSectionPanel title="Tìm kiếm tài khoản">
-        <div style={{ display: 'flex', gap: 10 }}>
-          <div style={{ position: 'relative', width: 340 }}>
-            <Search size={15} style={{ position: 'absolute', left: 10, top: 9, color: '#64748b' }} />
-            <input
-              type="text"
-              placeholder="Tìm theo tên, username, vai trò..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="dms-input"
-              style={{ width: '100%', paddingLeft: 32 }}
-            />
-          </div>
-        </div>
-      </DmsSectionPanel>
+        <div className="um-filter-selects">
+          <select value={filterDistId} onChange={(e) => setFilterDistId(e.target.value)}>
+            <option value="">Tất cả đơn vị (Công ty & Các NPP)</option>
+            {distributors.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.code} — {d.name}
+              </option>
+            ))}
+          </select>
 
-      <DmsSectionPanel title="Danh sách tài khoản nhân sự" count={filteredUsers.length} noPadding>
-        {loading ? (
-          <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>Đang tải người dùng...</div>
-        ) : (
-          <div className="dms-ledger-table-wrap" style={{ border: 'none' }}>
-          <table className="dms-ledger-table um-table">
-            <thead>
+          <select value={filterRoleCode} onChange={(e) => setFilterRoleCode(e.target.value)}>
+            <option value="">Tất cả vai trò</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.code}>
+                {r.name} ({r.code})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="um-table-card">
+        <table className="um-table">
+          <thead>
+            <tr>
+              <th>Tài khoản</th>
+              <th>Đơn vị / NPP trực thuộc</th>
+              <th>Vai trò</th>
+              <th>Liên hệ</th>
+              <th>Trạng thái</th>
+              <th style={{ textAlign: 'right' }}>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
               <tr>
-                <th>Nhân sự</th>
-                <th>Tên đăng nhập / Email</th>
-                <th>Số điện thoại</th>
-                <th>Vai trò (Role)</th>
-                <th>Trạng thái</th>
-                <th style={{ textAlign: 'right' }}>Thao tác</th>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '28px' }}>
+                  Đang tải danh sách người dùng...
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <div className="um-user-cell">
-                      <div className="um-avatar-circle">
-                        {u.fullName?.charAt(0).toUpperCase() || 'U'}
+            ) : users.length === 0 ? (
+              <tr>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: '#64748b' }}>
+                  Không tìm thấy tài khoản nào phù hợp.
+                </td>
+              </tr>
+            ) : (
+              users.map((u) => {
+                const isCompanyAdmin = u.roleCode === 'ADMIN' || !u.distributorId;
+                return (
+                  <tr key={u.id}>
+                    <td>
+                      <div className="um-user-cell">
+                        <div className="um-avatar-circle">
+                          {(u.fullName || u.username || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight: 600, color: '#0f172a' }}>{u.fullName}</div>
+                          <div style={{ fontSize: 12, color: '#64748b' }}>@{u.username}</div>
+                        </div>
                       </div>
-                      <div className="um-user-meta">
-                        <span className="um-user-name">{u.fullName}</span>
-                        <span className="um-user-sub">{u.distributorName}</span>
+                    </td>
+                    <td>
+                      {isCompanyAdmin ? (
+                        <span className="um-dist-pill hq">
+                          <Shield size={12} />
+                          <span>Công ty chủ quản (Masan)</span>
+                        </span>
+                      ) : (
+                        <span className="um-dist-pill npp">
+                          <Building2 size={12} />
+                          <span>
+                            {u.distributorCode ? `${u.distributorCode} — ` : ''}
+                            {u.distributorName}
+                          </span>
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`um-role-badge role-${(u.roleCode || '').toLowerCase()}`}>
+                        {u.roleName || u.roleCode}
+                      </span>
+                    </td>
+                    <td>
+                      <div>{u.email || '—'}</div>
+                      <div style={{ fontSize: 12, color: '#64748b' }}>{u.phone || '—'}</div>
+                    </td>
+                    <td>
+                      <span className={`um-status-pill ${u.status ? 'active' : 'inactive'}`}>
+                        {u.status ? 'Đang hoạt động' : 'Đã khóa'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div className="um-row-actions">
+                        <button
+                          type="button"
+                          className="um-action-edit"
+                          onClick={() => openEditModal(u)}
+                          title="Chỉnh sửa vai trò / NPP trực thuộc"
+                        >
+                          <Edit3 size={14} />
+                          <span>Sửa</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="um-action-toggle"
+                          onClick={() => handleToggleStatus(u.id)}
+                          title={u.status ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+                        >
+                          {u.status ? <ToggleRight size={18} color="#059669" /> : <ToggleLeft size={18} color="#94a3b8" />}
+                        </button>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 500 }}>{u.username}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>{u.email}</div>
-                  </td>
-                  <td>{u.phone || 'Chưa cập nhật'}</td>
-                  <td>
-                    <span className="um-badge-role">{u.roleName || u.roleCode}</span>
-                  </td>
-                  <td>
-                    <span className={`um-status-pill ${u.status ? 'active' : 'locked'}`}>
-                      <span className="um-status-dot"></span>
-                      {u.status ? 'Đang hoạt động' : 'Đã khóa'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      className={`um-action-btn ${u.status ? 'danger' : ''}`}
-                      onClick={() => handleToggleStatus(u)}
-                      title={u.status ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
-                    >
-                      {u.status ? <Lock size={14} /> : <Unlock size={14} />}
-                      <span>{u.status ? 'Khóa' : 'Kích hoạt'}</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        )}
-      </DmsSectionPanel>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
 
-      {/* Modal Thêm người dùng mới */}
       {isModalOpen && (
         <div className="um-modal-overlay">
-          <div className="um-modal-content">
+          <div className="um-modal-box">
             <div className="um-modal-header">
-              <h3>Thêm người dùng mới</h3>
-              <button className="um-modal-close" onClick={() => setIsModalOpen(false)}>
+              <h3>{editingUser ? `Cập nhật tài khoản: @${editingUser.username}` : 'Cấp tài khoản mới'}</h3>
+              <button type="button" className="um-modal-close" onClick={() => setIsModalOpen(false)}>
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmitCreate}>
+            <form onSubmit={handleSubmitModal}>
               <div className="um-modal-body">
-                <div className="um-form-group">
-                  <label>Họ và tên *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Nguyễn Văn A"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  />
+                {formError && <div className="um-error-box">{formError}</div>}
+
+                <div className="um-form-row-2">
+                  <div className="um-form-group">
+                    <label>Tên đăng nhập *</label>
+                    <input
+                      type="text"
+                      value={formData.username}
+                      disabled={Boolean(editingUser)}
+                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                      placeholder="VD: ketoan_hcm01"
+                      required
+                    />
+                  </div>
+                  <div className="um-form-group">
+                    <label>Họ và tên *</label>
+                    <input
+                      type="text"
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      placeholder="Nguyễn Văn A"
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="um-form-group">
-                  <label>Tên đăng nhập (Username) *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="nva_sales"
-                    value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  />
+
+                <div className="um-form-row-2">
+                  <div className="um-form-group">
+                    <label>Vai trò *</label>
+                    <select
+                      value={formData.roleId}
+                      onChange={(e) => {
+                        const nextRoleId = e.target.value;
+                        const nextRole = roles.find((r) => String(r.id) === String(nextRoleId));
+                        setFormData({
+                          ...formData,
+                          roleId: nextRoleId,
+                          distributorId:
+                            nextRole?.code === 'ADMIN'
+                              ? ''
+                              : formData.distributorId || (distributors[0]?.id ? String(distributors[0].id) : ''),
+                        });
+                      }}
+                      required
+                    >
+                      <option value="">-- Chọn vai trò --</option>
+                      {roles.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} ({r.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="um-form-group">
+                    <label>Thuộc Nhà Phân Phối *</label>
+                    {isSelectedRoleAdmin ? (
+                      <input type="text" value="Công ty chủ quản (Toàn hệ thống)" disabled />
+                    ) : (
+                      <select
+                        value={formData.distributorId}
+                        onChange={(e) => setFormData({ ...formData, distributorId: e.target.value })}
+                        required
+                      >
+                        <option value="">-- Chọn NPP trực thuộc --</option>
+                        {distributors.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.code} — {d.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 </div>
-                <div className="um-form-group">
-                  <label>Email</label>
-                  <input
-                    type="email"
-                    placeholder="nva@spindl.dms"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
+
+                <div className="um-form-row-2">
+                  <div className="um-form-group">
+                    <label>Email</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="email@npp.vn"
+                    />
+                  </div>
+                  <div className="um-form-group">
+                    <label>Số điện thoại</label>
+                    <input
+                      type="text"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="090xxxxxxx"
+                    />
+                  </div>
                 </div>
+
                 <div className="um-form-group">
-                  <label>Số điện thoại</label>
-                  <input
-                    type="tel"
-                    placeholder="0901234567"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  />
-                </div>
-                <div className="um-form-group">
-                  <label>Vai trò hệ thống (Role) *</label>
-                  <select
-                    value={formData.roleId}
-                    onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                  >
-                    {roles.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} ({r.code})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="um-form-group">
-                  <label>Mật khẩu khởi tạo</label>
+                  <label>
+                    {editingUser ? 'Đổi mật khẩu mới (Để trống nếu giữ nguyên)' : 'Mật khẩu khởi tạo *'}
+                  </label>
                   <input
                     type="password"
-                    placeholder="Mặc định: 123456"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    placeholder={editingUser ? 'Nhập nếu muốn reset mật khẩu' : 'Tối thiểu 6 ký tự'}
+                    required={!editingUser}
                   />
                 </div>
               </div>
+
               <div className="um-modal-footer">
-                <button
-                  type="button"
-                  className="um-btn-cancel"
-                  onClick={() => setIsModalOpen(false)}
-                >
+                <button type="button" className="um-btn-cancel" onClick={() => setIsModalOpen(false)}>
                   Hủy
                 </button>
-                <button type="submit" className="um-btn-submit">
-                  Tạo tài khoản
+                <button type="submit" className="um-btn-submit" disabled={saving}>
+                  {saving ? 'Đang lưu...' : editingUser ? 'Lưu thay đổi' : 'Cấp tài khoản'}
                 </button>
               </div>
             </form>
@@ -306,4 +485,6 @@ export default function UserManagement() {
       )}
     </div>
   );
-}
+};
+
+export default UserManagement;

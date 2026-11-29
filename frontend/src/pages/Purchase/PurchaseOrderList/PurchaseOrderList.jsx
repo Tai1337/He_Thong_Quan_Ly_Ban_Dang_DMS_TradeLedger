@@ -19,15 +19,18 @@ import {
   ChevronRight,
   Truck,
   Layers,
-  Printer
+  Printer,
+  XCircle,
 } from 'lucide-react';
 import { usePurchaseOrders } from '../../../hooks/usePurchaseOrders';
 import { 
   getWarehouses, 
   getSuppliers, 
   sendPurchaseOrderToSupplier,
+  approvePurchaseOrder,
   exportPurchaseOrdersExcel 
 } from '../../../services/api';
+import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import ReceiveGoodsModal from './ReceiveGoodsModal';
 import CancelCloseModal from './CancelCloseModal';
 import DiscrepancyModal from './DiscrepancyModal';
@@ -40,14 +43,17 @@ const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
 
 const STATUS_LIST = [
   { code: 'DRAFT', label: 'Nháp', colorClass: 'badge-draft' },
-  { code: 'WAITING_RECEIVE', label: 'Đã gửi NCC', colorClass: 'badge-waiting' },
+  { code: 'PENDING_APPROVAL', label: 'Chờ Admin duyệt', colorClass: 'badge-waiting' },
+  { code: 'WAITING_RECEIVE', label: 'Admin đã duyệt', colorClass: 'badge-waiting' },
   { code: 'PARTIALLY_RECEIVED', label: 'Đã nhận một phần', colorClass: 'badge-partial' },
   { code: 'COMPLETED', label: 'Hoàn tất', colorClass: 'badge-completed' },
+  { code: 'REJECTED', label: 'Không duyệt', colorClass: 'badge-cancelled' },
   { code: 'CANCELLED', label: 'Đã huỷ', colorClass: 'badge-cancelled' }
 ];
 
 const PurchaseOrderList = () => {
   const { notify, confirm } = useNotification();
+  const isAdmin = isAdminUser();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -94,7 +100,7 @@ const PurchaseOrderList = () => {
     const loadMaster = async () => {
       try {
         const [whRes, supRes] = await Promise.all([
-          getWarehouses(1),
+          getWarehouses(getActiveDistributorId()),
           getSuppliers()
         ]);
         setWarehouses(whRes || []);
@@ -144,24 +150,50 @@ const PurchaseOrderList = () => {
     });
   };
 
-  // Quick Action: Gửi đơn cho NCC
+  // Quick Action: Gửi đơn lên Admin duyệt
   const handleQuickSend = async (order) => {
     const ok = await confirm({
-      title: 'Gửi đơn đặt hàng cho NCC',
-      message: `Xác nhận gửi đơn đặt hàng mua [${order.poCode}] cho Nhà cung cấp?`,
-      confirmText: 'Gửi đơn'
+      title: 'Gửi đơn PO lên Admin duyệt',
+      message: `Xác nhận gửi đơn đặt hàng mua [${order.poCode}] lên Công ty chủ quản (Admin) phê duyệt trước khi đặt?`,
+      confirmText: 'Gửi duyệt'
     });
     if (!ok) return;
     try {
       await sendPurchaseOrderToSupplier(order.id, {
-        distributorId: 1,
-        notes: 'Gửi đơn cho NCC từ danh sách PO'
+        distributorId: order.distributorId || undefined,
+        notes: 'NPP gửi đơn lên Admin duyệt từ danh sách PO'
       });
-      notify.success(`Đã gửi đơn [${order.poCode}] cho Nhà cung cấp!`);
+      notify.success(`Đã gửi đơn [${order.poCode}] lên Admin chờ phê duyệt!`);
       refetch();
     } catch (err) {
-      notify.error(err.message || 'Lỗi khi gửi đơn hàng');
+      notify.error(err.message || 'Lỗi khi gửi duyệt đơn hàng');
     }
+  };
+
+  // Quick Action (Admin): Duyệt đơn PO
+  const handleQuickApprove = async (order) => {
+    const ok = await confirm({
+      title: 'Phê duyệt đơn đặt hàng (PO)',
+      message: `Xác nhận phê duyệt đơn [${order.poCode}]? Hệ thống sẽ tự động khấu trừ thu hồi KM (nếu có) và lập chuyến nhập kho.`,
+      confirmText: 'Phê duyệt & Đặt hàng'
+    });
+    if (!ok) return;
+    try {
+      await approvePurchaseOrder(order.id, {
+        distributorId: order.distributorId || undefined,
+      });
+      notify.success(`Đã phê duyệt đơn [${order.poCode}]!`);
+      refetch();
+    } catch (err) {
+      notify.error(err.message || 'Lỗi khi phê duyệt đơn PO');
+    }
+  };
+
+  // Quick Action (Admin): Mở modal không duyệt PO (bắt buộc nhập lý do)
+  const handleOpenRejectModal = (order) => {
+    setReasonOrder(order);
+    setReasonActionType('REJECT');
+    setIsReasonModalOpen(true);
   };
 
   // Quick Action: Mở modal nhận hàng
@@ -264,6 +296,19 @@ const PurchaseOrderList = () => {
         </div>
 
         <div 
+          className={`kpi-card ${filters.status === 'PENDING_APPROVAL' ? 'active' : ''}`}
+          onClick={() => handleKpiCardClick('PENDING_APPROVAL')}
+        >
+          <div className="kpi-icon-wrap" style={{ background: '#fffbeb', color: '#d97706' }}>
+            <Clock size={22} />
+          </div>
+          <div className="kpi-info">
+            <span className="kpi-val">{summary.PENDING_APPROVAL || 0}</span>
+            <span className="kpi-label">Chờ Admin duyệt</span>
+          </div>
+        </div>
+
+        <div 
           className={`kpi-card ${filters.status === 'WAITING_RECEIVE' ? 'active' : ''}`}
           onClick={() => handleKpiCardClick('WAITING_RECEIVE')}
         >
@@ -272,7 +317,7 @@ const PurchaseOrderList = () => {
           </div>
           <div className="kpi-info">
             <span className="kpi-val">{summary.WAITING_RECEIVE || 0}</span>
-            <span className="kpi-label">Chờ nhận hàng</span>
+            <span className="kpi-label">Đã duyệt — Chờ hàng</span>
           </div>
         </div>
 
@@ -501,7 +546,15 @@ const PurchaseOrderList = () => {
 
                       {/* Tổng tiền */}
                       <td style={{ textAlign: 'right', fontWeight: 700, color: '#0f172a' }}>
-                        {formatCurrency(po.metrics?.totalAmount)} đ
+                        <div>{formatCurrency(po.metrics?.totalAmount)} đ</div>
+                        {Number(po.totalPromoDeducted || 0) > 0 && (
+                          <div style={{ fontSize: 11.5, fontWeight: 600, color: '#059669', marginTop: 2 }}>
+                            Trừ KM: -{formatCurrency(po.totalPromoDeducted)} đ
+                            <div style={{ color: '#0066da' }}>
+                              Thực trả: {formatCurrency(po.finalPayableAmount)} đ
+                            </div>
+                          </div>
+                        )}
                       </td>
 
                       {/* Tiến độ nhận hàng */}
@@ -527,9 +580,14 @@ const PurchaseOrderList = () => {
                             <Clock size={13} /> Nháp
                           </span>
                         )}
+                        {po.status === 'PENDING_APPROVAL' && (
+                          <span className="badge-status" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' }}>
+                            <Clock size={13} /> Chờ Admin duyệt
+                          </span>
+                        )}
                         {po.status === 'WAITING_RECEIVE' && (
                           <span className="badge-status badge-waiting">
-                            <Truck size={13} /> Đã gửi NCC
+                            <Truck size={13} /> Đã duyệt
                           </span>
                         )}
                         {po.status === 'PARTIALLY_RECEIVED' && (
@@ -541,6 +599,18 @@ const PurchaseOrderList = () => {
                           <span className="badge-status badge-completed">
                             <CheckCircle2 size={13} /> Hoàn tất
                           </span>
+                        )}
+                        {po.status === 'REJECTED' && (
+                          <div>
+                            <span className="badge-status badge-cancelled" title={po.rejectionReason || ''}>
+                              <XCircle size={13} /> Không duyệt
+                            </span>
+                            {po.rejectionReason && (
+                              <div style={{ fontSize: 11, color: '#b91c1c', marginTop: 3, maxWidth: 160 }}>
+                                {po.rejectionReason}
+                              </div>
+                            )}
+                          </div>
                         )}
                         {po.status === 'CANCELLED' && (
                           <span className="badge-status badge-cancelled">
@@ -574,14 +644,14 @@ const PurchaseOrderList = () => {
                             <span>In PO</span>
                           </button>
 
-                          {/* Trạng thái Nháp (DRAFT) */}
-                          {po.status === 'DRAFT' && (
+                          {/* Trạng thái Nháp (DRAFT) hoặc Bị từ chối (REJECTED) */}
+                          {(po.status === 'DRAFT' || po.status === 'REJECTED') && (
                             <>
                               <button 
                                 type="button" 
                                 className="action-icon-btn"
                                 onClick={() => handleEditDraftOrder(po)}
-                                title="Sửa đơn nháp"
+                                title={po.status === 'REJECTED' ? 'Chỉnh sửa để gửi duyệt lại' : 'Sửa đơn nháp'}
                               >
                                 <Edit size={15} />
                               </button>
@@ -589,12 +659,47 @@ const PurchaseOrderList = () => {
                                 type="button" 
                                 className="action-icon-btn primary"
                                 onClick={() => handleQuickSend(po)}
-                                title="Gửi đơn cho NCC"
+                                title="Gửi Admin duyệt đặt hàng"
                               >
                                 <Send size={15} />
                               </button>
                               <button 
                                 type="button" 
+                                className="action-icon-btn danger"
+                                onClick={() => handleOpenCancelModal(po)}
+                                title="Huỷ đơn"
+                              >
+                                <Ban size={15} />
+                              </button>
+                            </>
+                          )}
+
+                          {/* Trạng thái Chờ Admin duyệt (PENDING_APPROVAL) */}
+                          {po.status === 'PENDING_APPROVAL' && (
+                            <>
+                              {isAdmin && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="action-icon-btn success"
+                                    onClick={() => handleQuickApprove(po)}
+                                    title="Admin phê duyệt đơn PO"
+                                  >
+                                    <CheckCircle2 size={15} />
+                                    <span>Duyệt</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="action-icon-btn danger"
+                                    onClick={() => handleOpenRejectModal(po)}
+                                    title="Không duyệt (Ghi lý do)"
+                                  >
+                                    <XCircle size={15} />
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
                                 className="action-icon-btn danger"
                                 onClick={() => handleOpenCancelModal(po)}
                                 title="Huỷ đơn"
