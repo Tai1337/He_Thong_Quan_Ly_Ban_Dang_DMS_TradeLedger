@@ -137,7 +137,7 @@ async function main() {
     let r = await prisma.retailer.findFirst({ where: { distributorId, code } });
     if (!r) {
       r = await prisma.retailer.create({
-        data: { distributorId, code, name, address, phone, creditLimit: 50000000, paymentTermDays: 15, status: true },
+        data: { distributorId, code, name, address, phone, status: true },
       });
     }
     return r;

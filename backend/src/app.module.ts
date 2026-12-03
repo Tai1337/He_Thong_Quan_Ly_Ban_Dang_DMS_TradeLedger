@@ -15,6 +15,8 @@ import { ShopModule } from './modules/shop/shop.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { SalesRouteModule } from './modules/sales-route/sales-route.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { MediaModule } from './modules/media/media.module';
+import { PaymentModule } from './modules/payment/payment.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
@@ -40,6 +42,8 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
     InvoiceModule,
     SalesRouteModule,
     NotificationModule,
+    MediaModule,
+    PaymentModule,
   ],
   providers: [
     {

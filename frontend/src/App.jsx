@@ -29,9 +29,14 @@ import DeliveryTripList from './pages/Logistics/DeliveryTripList';
 import DeliveryTripDetail from './pages/Logistics/DeliveryTripDetail';
 import ShopHome from './pages/Shop/ShopHome';
 import ShopProductDetail from './pages/Shop/ShopProductDetail';
+import ShopAuth from './pages/Shop/ShopAuth';
+import ShopCheckout from './pages/Shop/ShopCheckout';
+import ShopPayment from './pages/Shop/ShopPayment';
+import ShopAccount from './pages/Shop/ShopAccount';
 import RolesPermissions from './pages/Admin/RolesPermissions/RolesPermissions';
 import UserManagement from './pages/Admin/UserManagement/UserManagement';
 import DistributorManagement from './pages/Admin/DistributorManagement/DistributorManagement';
+import CustomerApprovals from './pages/Admin/CustomerApprovals/CustomerApprovals';
 import PromotionList from './pages/Promotions/PromotionList';
 import PromotionClaimList from './pages/Promotions/PromotionClaimList';
 import Layout from './components/Layout/Layout';
@@ -113,9 +118,13 @@ function App() {
       <BrowserRouter>
         <ErrorBoundary>
           <Routes>
-        {/* Cổng Đặt Hàng Trực Tuyến (Public Web Bán Hàng) */}
+        {/* Cổng Đặt Hàng Trực Tuyến (Web Bán Hàng Mới DMS-NPP TradeLedger) */}
         <Route path="/shop" element={<ShopHome />} />
         <Route path="/shop/product/:id" element={<ShopProductDetail />} />
+        <Route path="/shop/auth" element={<ShopAuth />} />
+        <Route path="/shop/checkout" element={<ShopCheckout />} />
+        <Route path="/shop/payment/:orderCode" element={<ShopPayment />} />
+        <Route path="/shop/account" element={<ShopAccount />} />
 
         <Route 
           path="/login" 
@@ -501,15 +510,25 @@ function App() {
             </ProtectedRoute>
           } 
         />
-        <Route 
-          path="/admin/users" 
+        <Route
+          path="/admin/users"
           element={
             <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
               <Layout user={user} onLogout={handleLogout}>
                 <UserManagement />
               </Layout>
             </ProtectedRoute>
-          } 
+          }
+        />
+        <Route
+          path="/admin/customer-approvals"
+          element={
+            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
+              <Layout user={user} onLogout={handleLogout}>
+                <CustomerApprovals />
+              </Layout>
+            </ProtectedRoute>
+          }
         />
         {/* Warehouse Staff Routes */}
         <Route

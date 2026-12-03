@@ -177,7 +177,7 @@ export class ReportDataService {
    */
   async getRpt005Data(distributorId: string | number | bigint, filters: any = {}) {
     const stockFilter = filters.stockFilter || 'all';
-    const mode = filters.mode || (stockFilter === 'enough' ? 'all' : 'missing_only');
+    const mode = filters.mode || (stockFilter === 'shortage' ? 'missing_only' : 'all');
 
     // Lấy toàn bộ đơn hàng phù hợp filter (bỏ giới hạn pagination cho báo cáo)
     const { orders } = await findSalesOrdersByDistributor(distributorId, {

@@ -32,6 +32,7 @@ import {
   Settings,
   Building2,
   Receipt,
+  UserCheck,
 } from 'lucide-react';
 import {
   changePassword,
@@ -72,6 +73,8 @@ const TOP_NAV_GROUPS = [
     label: 'Hệ thống',
     requiredPermission: 'users_roles:manage',
     items: [
+      { label: 'Duyệt Khách hàng Web Shop', path: '/admin/customer-approvals', icon: UserCheck, requiredPermission: 'users_roles:manage' },
+      { label: 'Cài đặt Quảng cáo & Chiến dịch Web', path: '/admin/customer-approvals?tab=banners', icon: Gift, requiredPermission: 'users_roles:manage' },
       { label: 'Quản lý NPP trực thuộc', path: '/admin/distributors', icon: Building2, requiredPermission: 'users_roles:manage' },
       { label: 'Quản lý Người dùng', path: '/admin/users', icon: Settings, requiredPermission: 'users_roles:manage' },
       { label: 'Ma trận Phân quyền (Roles)', path: '/admin/roles-permissions', icon: Shield, requiredPermission: 'users_roles:manage' },
@@ -161,6 +164,8 @@ const QUICK_LINKS = [
   { label: 'RPT084 - Công nợ & Tuổi nợ ĐL', sub: 'Tài chính • Hóa đơn quá hạn AR', path: '/reports/ar-aging', type: 'Tài chính' },
   { label: 'Mua hàng PO & Bù trừ Khuyến mãi', sub: 'Tài chính • Đối soát PO & Thu hồi KM', path: '/reports/purchase-promo', type: 'Tài chính' },
   { label: 'Hiệu suất Hệ thống Đa NPP', sub: 'Quản trị • So sánh doanh thu các NPP', path: '/reports/distributor-performance', type: 'Tài chính' },
+  { label: 'Duyệt Khách hàng Web Shop', sub: 'Quản trị • Duyệt địa chỉ & tọa độ GPS', path: '/admin/customer-approvals', type: 'Hệ thống' },
+  { label: 'Cài đặt Quảng cáo & Chiến dịch Web', sub: 'Quản trị • Banner, Chiến dịch & Ảnh Cloudinary', path: '/admin/customer-approvals?tab=banners', type: 'Hệ thống' },
   { label: 'Quản lý NPP trực thuộc', sub: 'Quản trị • Hệ thống đại lý NPP', path: '/admin/distributors', type: 'Hệ thống' },
   { label: 'Ma trận Phân quyền (Roles)', sub: 'Quản trị • Phân quyền vai trò', path: '/admin/roles-permissions', type: 'Hệ thống' },
   { label: 'Quản lý người dùng', sub: 'Quản trị • Cấp tài khoản theo NPP', path: '/admin/users', type: 'Hệ thống' },

@@ -12,8 +12,11 @@ const STOCK_FILTER_LABELS = {
 
 const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) => {
   const { confirm } = useNotification();
-  const activeStockFilter = appliedFilters.stockFilter || 'all';
-  const [mode, setMode] = useState(() => (activeStockFilter === 'enough' ? 'all' : 'missing_only'));
+  const initialStockFilter = appliedFilters.stockFilter || 'all';
+  const [stockFilter, setStockFilter] = useState(initialStockFilter);
+  const [mode, setMode] = useState(() =>
+    initialStockFilter === 'shortage' ? 'missing_only' : 'all',
+  );
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +34,7 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
     try {
       const res = await getReportRpt005({
         ...appliedFilters,
-        stockFilter: activeStockFilter,
+        stockFilter,
         mode,
       });
       setData(res.data || []);
@@ -40,7 +43,18 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters, activeStockFilter, mode]);
+  }, [appliedFilters, stockFilter, mode]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const nextStock = appliedFilters.stockFilter || 'all';
+    const nextMode = nextStock === 'shortage' ? 'missing_only' : 'all';
+    Promise.resolve().then(() => {
+      setStockFilter(nextStock);
+      setMode(nextMode);
+    });
+    return undefined;
+  }, [isOpen, appliedFilters.stockFilter]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -99,17 +113,24 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
     }
   };
 
+  const handleSelectMode = (nextMode) => {
+    setMode(nextMode);
+    if (nextMode === 'all' && stockFilter === 'shortage') {
+      setStockFilter('all');
+    }
+  };
+
   const handleExport = () => {
     exportReportExcel('rpt005', {
       ...appliedFilters,
-      stockFilter: activeStockFilter,
+      stockFilter,
       mode,
     });
   };
 
   if (!isOpen) return null;
 
-  const stockScopeLabel = STOCK_FILTER_LABELS[activeStockFilter] || STOCK_FILTER_LABELS.all;
+  const stockScopeLabel = STOCK_FILTER_LABELS[stockFilter] || STOCK_FILTER_LABELS.all;
 
   return (
     <div className="modal-overlay">
@@ -133,14 +154,14 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
             <button
               type="button"
               className={`btn-mode ${mode === 'missing_only' ? 'active' : ''}`}
-              onClick={() => setMode('missing_only')}
+              onClick={() => handleSelectMode('missing_only')}
             >
               <AlertTriangle size={15} /> Chỉ hàng thiếu tồn
             </button>
             <button
               type="button"
               className={`btn-mode ${mode === 'all' ? 'active' : ''}`}
-              onClick={() => setMode('all')}
+              onClick={() => handleSelectMode('all')}
             >
               <CheckCircle size={15} /> In tất cả (Cho phép sửa SL)
             </button>

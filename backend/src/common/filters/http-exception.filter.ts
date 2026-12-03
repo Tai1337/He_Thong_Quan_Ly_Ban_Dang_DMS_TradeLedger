@@ -19,6 +19,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Lỗi server nội bộ';
+    let fieldErrors: Record<string, string> | undefined;
+    let errorStep: number | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -26,9 +28,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
       if (typeof res === 'string') {
         message = res;
       } else if (typeof res === 'object' && res !== null) {
-        message = (res as any).message || (res as any).error || message;
+        const obj = res as any;
+        message = obj.message || obj.error || message;
         if (Array.isArray(message)) {
           message = message.join(', ');
+        }
+        if (obj.fieldErrors && typeof obj.fieldErrors === 'object') {
+          fieldErrors = obj.fieldErrors;
+        }
+        if (typeof obj.errorStep === 'number') {
+          errorStep = obj.errorStep;
         }
       }
     } else if (exception instanceof Error) {
@@ -38,6 +47,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(status).json({
       error: message,
       message,
+      ...(fieldErrors ? { fieldErrors } : {}),
+      ...(errorStep ? { errorStep } : {}),
       statusCode: status,
       timestamp: new Date().toISOString(),
     });

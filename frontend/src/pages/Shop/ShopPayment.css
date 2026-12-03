@@ -1,0 +1,399 @@
+.shop-payment-page {
+  padding-top: 22px;
+}
+
+.pay-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.pay-center-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 52px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pay-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pay-main-card,
+.pay-order-summary {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.vietqr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vietqr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #0066da;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.vietqr-head h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.vietqr-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #d97706;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.vietqr-timer.expired {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.vietqr-content-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+}
+
+.vietqr-code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.vietqr-img {
+  width: 100%;
+  max-width: 245px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.vietqr-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #0066da;
+  font-weight: 600;
+  text-align: center;
+}
+
+.vietqr-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bank-info-row {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bank-info-row.highlight {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.bank-info-row span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.copy-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.copy-val-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.transfer-code {
+  font-family: monospace;
+  font-size: 15px;
+  color: #0066da;
+}
+
+.text-blue {
+  color: #0066da;
+}
+
+.vietqr-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.sandbox-panel {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px dashed #38bdf8;
+}
+
+.sandbox-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #0284c7;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.sandbox-panel p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.sandbox-trigger-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 8px;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sandbox-trigger-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pay-success-box,
+.pay-cod-box {
+  text-align: center;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pay-success-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #f0fdf4;
+  color: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-cod-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #0066da;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-success-box h1,
+.pay-cod-box h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.pay-success-box p,
+.pay-cod-box p {
+  margin: 0;
+  max-width: 540px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pay-receipt-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.pay-receipt-grid > div {
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.pay-receipt-grid span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pay-receipt-grid strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+}
+
+.pay-cod-switch {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.pay-success-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.pay-order-summary h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.pay-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+
+.pay-meta-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pay-meta-list span {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.pay-meta-list strong {
+  text-align: right;
+}
+
+.pay-items-list {
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pay-item-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.pay-item-line small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.gift-tag {
+  color: #16a34a;
+  font-style: normal;
+}
+
+.pay-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-weight: 700;
+}
+
+.pay-summary-total strong {
+  font-size: 20px;
+  color: #0066da;
+}
+
+@media (max-width: 960px) {
+  .pay-layout-grid,
+  .vietqr-content-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -116,6 +116,21 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
+  @SubscribeMessage('payment:subscribe')
+  handlePaymentSubscribe(client: Socket, payload: string | { orderCode?: string }) {
+    const orderCode = typeof payload === 'string' ? payload : payload?.orderCode;
+    if (orderCode && orderCode.trim()) {
+      client.join(`payment:${orderCode.trim()}`);
+    }
+  }
+
+  emitOrderPaymentConfirmed(orderCode: string, data: any) {
+    if (this.server && orderCode) {
+      this.server.to(`payment:${orderCode}`).emit('payment:confirmed', data);
+      this.server.emit('order:payment_confirmed', data);
+    }
+  }
+
   emitToAll(event: string, data: any) {
     if (this.server) {
       this.server.emit(event, data);

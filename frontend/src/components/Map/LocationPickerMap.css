@@ -1,0 +1,133 @@
+.loc-picker-wrap {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.loc-picker-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.loc-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.loc-picker-btn:hover:not(:disabled) {
+  border-color: #0066da;
+  color: #0066da;
+}
+
+.loc-picker-btn.primary {
+  background: #0066da;
+  border-color: #0066da;
+  color: #ffffff;
+}
+
+.loc-picker-btn.primary:hover:not(:disabled) {
+  background: #0052b3;
+  color: #ffffff;
+}
+
+.loc-picker-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.loc-picker-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.loc-picker-alert {
+  padding: 8px 12px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 12.5px;
+}
+
+.loc-picker-canvas {
+  width: 100%;
+  z-index: 1;
+}
+
+.loc-picker-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.loc-coords-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f172a;
+}
+
+.loc-coords-empty {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.loc-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loc-distance-badge {
+  background: #eff6ff;
+  color: #0066da;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.loc-gmaps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0066da;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loc-gmaps-link:hover {
+  text-decoration: underline;
+}
+
+.loc-spin {
+  animation: loc-spin-anim 1s linear infinite;
+}
+
+@keyframes loc-spin-anim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

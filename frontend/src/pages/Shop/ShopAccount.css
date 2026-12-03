@@ -1,0 +1,395 @@
+.shop-account-page {
+  padding-top: 22px;
+}
+
+.account-guest-card {
+  max-width: 520px;
+  margin: 40px auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.guest-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.account-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.account-head-row h1 {
+  margin: 0 0 4px;
+  font-size: 23px;
+}
+
+.account-head-row p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.acc-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid;
+  margin-bottom: 20px;
+}
+
+.acc-status-banner.pending {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.acc-status-banner.rejected {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.acc-status-banner.approved {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.acc-status-text {
+  flex: 1;
+}
+
+.acc-status-text p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+}
+
+.acc-resubmit-card {
+  background: #ffffff;
+  border: 1.5px solid #0066da;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resubmit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resubmit-head h3 {
+  margin: 0;
+}
+
+.resubmit-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.resubmit-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.r-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.r-field input,
+.r-field select {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 11px;
+  font-size: 13.5px;
+}
+
+.resubmit-upload-row {
+  display: flex;
+  gap: 10px;
+}
+
+.resubmit-upload-row input[type='url'] {
+  flex: 1;
+}
+
+.resubmit-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.account-main-grid {
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.account-profile-card,
+.account-orders-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 14px;
+}
+
+.profile-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #0066da;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-top h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+}
+
+.profile-type-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.profile-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.profile-info-list > div:not(.verify-badges-row) {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-info-list span {
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.profile-info-list strong {
+  text-align: right;
+  color: #0f172a;
+}
+
+.verify-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.v-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #d97706;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.v-badge.ok {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.profile-store-photo {
+  margin-top: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.profile-store-photo img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-mini-map {
+  margin-top: 14px;
+}
+
+.orders-card-head h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orders-loading,
+.orders-empty {
+  padding: 42px 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.orders-empty h3 {
+  margin: 10px 0 4px;
+  color: #0f172a;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.order-card-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 15px;
+  background: #f8fafc;
+}
+
+.order-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.order-code {
+  display: block;
+  font-size: 15px;
+  color: #0066da;
+}
+
+.order-date {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.order-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.o-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.o-badge.pay-paid {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.o-badge.pay-unpaid {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.order-items-mini {
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.order-mini-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.order-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.trip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.order-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-total-val strong {
+  color: #0066da;
+  font-size: 15px;
+}
+
+@media (max-width: 960px) {
+  .account-main-grid,
+  .resubmit-grid-2,
+  .resubmit-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

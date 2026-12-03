@@ -128,11 +128,34 @@ enum PaymentMethod {
   CASH
   BANK_TRANSFER
   CHECK
+  VIETQR
 }
 
 enum CustomerAccountType {
   CONSUMER
   STORE
+}
+
+enum CustomerApprovalStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderPaymentStatus {
+  UNPAID
+  PENDING_PAYMENT
+  PARTIALLY_PAID
+  PAID
+}
+
+enum PaymentTransactionStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  CANCELLED
 }
 
 // MODELS
@@ -183,10 +206,14 @@ model Distributor {
   address    String?  @db.VarChar(255)
   phone      String?  @db.VarChar(20)
   status     Boolean  @default(true)
-  channel    String?  @db.VarChar(50)
-  region     String?  @db.VarChar(50)
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  channel         String?  @db.VarChar(50)
+  region          String?  @db.VarChar(50)
+  bankCode        String?  @db.VarChar(30) @map("bank_code")
+  bankName        String?  @db.VarChar(120) @map("bank_name")
+  bankAccountNo   String?  @db.VarChar(50) @map("bank_account_no")
+  bankAccountName String?  @db.VarChar(150) @map("bank_account_name")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   users                   User[]
   warehouses              Warehouse[]
@@ -204,6 +231,8 @@ model Distributor {
   promotionClaims         PromotionClaim[]
   expenses                Expense[]
   salesRoutes             SalesRoute[]
+  preferredCustomers      CustomerAccount[] @relation("CustomerPreferredDistributor")
+  paymentTransactions     PaymentTransaction[]
 
   @@map("distributors")
 }
@@ -241,6 +270,7 @@ model User {
   promotionsIssued        Promotion[]    @relation("PromotionIssuer")
   promotionClaimsCreated  PromotionClaim[] @relation("ClaimCreator")
   promotionClaimsApproved PromotionClaim[] @relation("ClaimApprover")
+  customersApproved       CustomerAccount[] @relation("CustomerApprover")
 
   @@map("users")
 }
@@ -248,6 +278,7 @@ model User {
 model ProductCategory {
   id        BigInt   @id @default(autoincrement())
   name      String   @db.VarChar(150)
+  imageUrl  String?  @db.VarChar(500) @map("image_url")
   parentId  BigInt?  @map("parent_id")
 
   parent    ProductCategory?  @relation("CategoryToCategory", fields: [parentId], references: [id])
@@ -323,9 +354,6 @@ model Retailer {
   // [Cải tiến #6] Toạ độ địa lý để tối ưu tuyến giao hàng
   latitude      Decimal? @db.Decimal(10, 7)
   longitude     Decimal? @db.Decimal(10, 7)
-  // [Finance] Hạn mức tín dụng & điều khoản thanh toán (ngày)
-  creditLimit      Decimal? @db.Decimal(14, 2) @map("credit_limit")
-  paymentTermDays  Int?     @map("payment_term_days")
 
   distributor      Distributor       @relation(fields: [distributorId], references: [id])
   salesOrders      SalesOrder[]
@@ -338,22 +366,44 @@ model Retailer {
 }
 
 model CustomerAccount {
-  id           BigInt              @id @default(autoincrement())
-  phone        String              @unique @db.VarChar(20)
-  passwordHash String              @db.VarChar(255) @map("password_hash")
-  fullName     String              @db.VarChar(150) @map("full_name")
-  accountType  CustomerAccountType @default(CONSUMER) @map("account_type")
-  storeName    String?             @db.VarChar(200) @map("store_name")
-  address      String?             @db.VarChar(255)
-  email        String?             @db.VarChar(100)
-  status       Boolean             @default(true)
-  retailerId   BigInt?             @map("retailer_id")
-  createdAt    DateTime            @default(now()) @map("created_at")
-  updatedAt    DateTime            @updatedAt @map("updated_at")
+  id                     BigInt                 @id @default(autoincrement())
+  phone                  String                 @unique @db.VarChar(20)
+  passwordHash           String                 @db.VarChar(255) @map("password_hash")
+  fullName               String                 @db.VarChar(150) @map("full_name")
+  accountType            CustomerAccountType    @default(CONSUMER) @map("account_type")
+  storeName              String?                @db.VarChar(200) @map("store_name")
+  storeCategory          String?                @db.VarChar(50) @map("store_category")
+  idCardNumber           String?                @db.VarChar(30) @map("id_card_number")
+  taxCode                String?                @db.VarChar(30) @map("tax_code")
+  contactPhone           String?                @db.VarChar(20) @map("contact_phone")
+  province               String?                @db.VarChar(100)
+  district               String?                @db.VarChar(100)
+  ward                   String?                @db.VarChar(100)
+  streetAddress          String?                @db.VarChar(255) @map("street_address")
+  address                String?                @db.VarChar(255)
+  latitude               Decimal?               @db.Decimal(10, 7)
+  longitude              Decimal?               @db.Decimal(10, 7)
+  storePhotoUrl          String?                @db.VarChar(500) @map("store_photo_url")
+  email                  String?                @db.VarChar(100)
+  preferredDistributorId BigInt?                @map("preferred_distributor_id")
+  registrationNotes      String?                @db.Text @map("registration_notes")
+  approvalStatus         CustomerApprovalStatus @default(PENDING_APPROVAL) @map("approval_status")
+  addressVerified        Boolean                @default(false) @map("address_verified")
+  coordinatesVerified    Boolean                @default(false) @map("coordinates_verified")
+  approvedById           BigInt?                @map("approved_by")
+  approvedAt             DateTime?              @map("approved_at")
+  rejectionReason        String?                @db.Text @map("rejection_reason")
+  status                 Boolean                @default(true)
+  retailerId             BigInt?                @map("retailer_id")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
 
-  retailer    Retailer?    @relation(fields: [retailerId], references: [id])
-  salesOrders SalesOrder[]
+  retailer             Retailer?    @relation(fields: [retailerId], references: [id])
+  preferredDistributor Distributor? @relation("CustomerPreferredDistributor", fields: [preferredDistributorId], references: [id])
+  approvedBy           User?        @relation("CustomerApprover", fields: [approvedById], references: [id])
+  salesOrders          SalesOrder[]
 
+  @@index([approvalStatus])
   @@map("customer_accounts")
 }
 
@@ -459,23 +509,29 @@ model SalesOrder {
   status          SalesOrderStatus @default(PENDING)
   deliveryTripId  BigInt?          @map("delivery_trip_id")
   createdById     BigInt?          @map("created_by")
-  customerId      BigInt?          @map("customer_id")
-  deliveryNotes   String?          @db.Text @map("delivery_notes")
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
+  customerId        BigInt?            @map("customer_id")
+  paymentMethod     PaymentMethod?     @map("payment_method")
+  paymentStatus     OrderPaymentStatus @default(UNPAID) @map("payment_status")
+  shippingAddress   String?            @db.VarChar(255) @map("shipping_address")
+  shippingLatitude  Decimal?           @db.Decimal(10, 7) @map("shipping_latitude")
+  shippingLongitude Decimal?           @db.Decimal(10, 7) @map("shipping_longitude")
+  deliveryNotes     String?            @db.Text @map("delivery_notes")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
 
-  distributor     Distributor      @relation(fields: [distributorId], references: [id])
-  retailer        Retailer         @relation(fields: [retailerId], references: [id])
-  warehouse       Warehouse        @relation(fields: [warehouseId], references: [id])
-  deliveryTrip    DeliveryTrip?    @relation(fields: [deliveryTripId], references: [id])
-  createdBy       User?            @relation(fields: [createdById], references: [id])
-  customer        CustomerAccount? @relation(fields: [customerId], references: [id])
+  distributor         Distributor          @relation(fields: [distributorId], references: [id])
+  retailer            Retailer             @relation(fields: [retailerId], references: [id])
+  warehouse           Warehouse            @relation(fields: [warehouseId], references: [id])
+  deliveryTrip        DeliveryTrip?        @relation(fields: [deliveryTripId], references: [id])
+  createdBy           User?                @relation(fields: [createdById], references: [id])
+  customer            CustomerAccount?     @relation(fields: [customerId], references: [id])
 
-  items           SalesOrderItem[]
-  statusHistory   OrderStatusHistory[]
-  invoice         Invoice?           // 1 SO chỉ có tối đa 1 hoá đơn
-  purchaseOrder   PurchaseOrder?     @relation("PoSoRelation")
+  items               SalesOrderItem[]
+  statusHistory       OrderStatusHistory[]
+  invoice             Invoice?             // 1 SO chỉ có tối đa 1 hoá đơn
+  purchaseOrder       PurchaseOrder?       @relation("PoSoRelation")
   promotionClaimOrder PromotionClaimOrder?
+  paymentTransactions PaymentTransaction[]
 
   @@index([distributorId, status])
   @@index([createdAt])
@@ -1050,6 +1106,10 @@ enum NotificationType {
   PO_SUBMITTED
   PO_APPROVED
   PO_REJECTED
+  CUSTOMER_REGISTERED
+  CUSTOMER_APPROVED
+  CUSTOMER_REJECTED
+  SHOP_ORDER_PAID
 }
 
 enum PromotionClaimStatus {
@@ -1153,6 +1213,60 @@ model Notification {
   @@index([receiverId, isRead])
   @@index([createdAt])
   @@map("notifications")
+}
+
+/// Giao dịch thanh toán trực tuyến (COD / VietQR PayOS-SePay Webhook)
+model PaymentTransaction {
+  id              BigInt                   @id @default(autoincrement())
+  transactionCode String                   @unique @db.VarChar(40) @map("transaction_code")
+  salesOrderId    BigInt                   @map("sales_order_id")
+  distributorId   BigInt                   @map("distributor_id")
+  provider        String                   @db.VarChar(30)
+  paymentMethod   PaymentMethod            @map("payment_method")
+  amount          Decimal                  @db.Decimal(14, 2)
+  status          PaymentTransactionStatus @default(PENDING)
+  bankCode        String?                  @db.VarChar(30) @map("bank_code")
+  bankName        String?                  @db.VarChar(120) @map("bank_name")
+  bankAccountNo   String?                  @db.VarChar(50) @map("bank_account_no")
+  bankAccountName String?                  @db.VarChar(150) @map("bank_account_name")
+  transferContent String?                  @db.VarChar(120) @map("transfer_content")
+  qrImageUrl      String?                  @db.Text @map("qr_image_url")
+  checkoutUrl     String?                  @db.Text @map("checkout_url")
+  providerTxnId   String?                  @unique @db.VarChar(120) @map("provider_txn_id")
+  rawCallbackJson String?                  @db.Text @map("raw_callback_json")
+  expiredAt       DateTime?                @map("expired_at")
+  paidAt          DateTime?                @map("paid_at")
+  createdAt       DateTime                 @default(now()) @map("created_at")
+  updatedAt       DateTime                 @updatedAt @map("updated_at")
+
+  salesOrder  SalesOrder  @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+
+  @@index([salesOrderId, status])
+  @@index([distributorId, status])
+  @@map("payment_transactions")
+}
+
+/// Banner quảng cáo & chiến dịch Web Bán Hàng lưu ảnh trên Cloudinary
+model ShopBanner {
+  id                 BigInt    @id @default(autoincrement())
+  title              String    @db.VarChar(160)
+  subtitle           String?   @db.VarChar(300)
+  badgeText          String?   @db.VarChar(60) @map("badge_text")
+  campaignTag        String?   @db.VarChar(80) @map("campaign_tag")
+  imageUrl           String    @db.VarChar(500) @map("image_url")
+  cloudinaryPublicId String?   @db.VarChar(255) @map("cloudinary_public_id")
+  linkUrl            String?   @db.VarChar(255) @map("link_url")
+  placement          String    @default("HERO_MAIN") @db.VarChar(30)
+  startDate          DateTime? @map("start_date")
+  endDate            DateTime? @map("end_date")
+  sortOrder          Int       @default(0) @map("sort_order")
+  isActive           Boolean   @default(true) @map("is_active")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([placement, isActive, sortOrder])
+  @@map("shop_banners")
 }
 
 

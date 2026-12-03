@@ -14,6 +14,7 @@ const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   CASH: 'Tiền mặt (COD)',
   BANK_TRANSFER: 'Chuyển khoản ngân hàng',
+  VIETQR: 'Chuyển khoản VietQR',
   CHECK: 'Séc / Khác',
 };
 

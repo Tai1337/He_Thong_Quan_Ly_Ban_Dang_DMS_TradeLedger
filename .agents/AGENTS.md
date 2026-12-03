@@ -16,7 +16,7 @@ description: >
 5. **API qua services:** KHÔNG gọi `fetch()` trực tiếp trong React component. Mọi HTTP request phải đi qua `frontend/src/services/api.js`.
 6. **CSS riêng & Không dùng Tailwind:** Mỗi page/component có file `.css` riêng (`TenTrang.css`). KHÔNG dùng class Tailwind, KHÔNG viết style inline dài hoặc dồn style component vào CSS global.
 7. **Ngôn ngữ & Framework:** Frontend dùng React 19 (`.jsx`, JavaScript). Backend chính dùng NestJS 11 + TypeScript (`.ts`) trong `backend/src/` theo kiến trúc phân lớp (KHÔNG thêm tính năng mới vào legacy `backend/server/`).
-8. **Bảo mật & Git Hygiene:** KHÔNG BAO GIỜ hardcode secret, `JWT_SECRET`, mật khẩu DB hay API key trong code, skill hoặc tài liệu; KHÔNG commit file `.env`. Biến môi trường backend phải đọc qua `ConfigService.getOrThrow(...)` (hoặc throw lỗi nếu thiếu).
+8. **Bảo mật & Git Hygiene:** KHÔNG BAO GIỜ hardcode secret, `JWT_SECRET`, mật khẩu DB hay API key trong code, skill hoặc tài liệu; KHÔNG commit file `.env`. Biến môi trường backend phải đọc qua `ConfigService.getOrThrow(...)` (hoặc throw lỗi nếu thiếu). Trước mọi thao tác `git add`/`git commit`/`git push`, bắt buộc tuân theo skill `safe-git-commit` và chạy `node .agents/skills/safe-git-commit/scripts/check-secrets.mjs --staged`.
 
 ## Quy tắc lập trình
 

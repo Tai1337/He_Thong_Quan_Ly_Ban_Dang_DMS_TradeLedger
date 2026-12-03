@@ -55,9 +55,17 @@ export class ReportController {
         data: result.data,
       });
 
+      const fileName =
+        result.mode === 'missing_only'
+          ? 'RPT005_Don_Hang_Thieu_Ton.xlsx'
+          : result.stockFilter === 'enough'
+            ? 'RPT005_Don_Hang_Du_Ton.xlsx'
+            : 'RPT005_Tat_Ca_Don_Hang.xlsx';
+
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.setHeader(
         'Content-Disposition',
-        'attachment; filename="RPT005_Don_Hang_Thieu_Ton.xlsx"',
+        `attachment; filename="${fileName}"`,
       );
       res.setHeader(
         'Content-Type',

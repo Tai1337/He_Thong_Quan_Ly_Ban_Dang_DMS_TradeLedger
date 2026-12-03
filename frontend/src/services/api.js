@@ -506,14 +506,14 @@ export const exportReportRpt061 = (filters = {}) => {
 
 export const exportReportExcel = (reportType, filters = {}) => {
   const resolvedFilters = buildDistributorParams(filters);
-  const cleanFilters = { ...resolvedFilters, export: 'excel' };
+  const cleanFilters = { ...resolvedFilters, export: 'excel', _t: String(Date.now()) };
   const query = new URLSearchParams(cleanFilters).toString();
   
   let endpoint = `${API_URL}/reports/${reportType}?${query}`;
   if (reportType === 'sales-orders') {
-    endpoint = `${API_URL}/sales-orders/export?${new URLSearchParams(resolvedFilters).toString()}`;
+    endpoint = `${API_URL}/sales-orders/export?${new URLSearchParams({ ...resolvedFilters, _t: String(Date.now()) }).toString()}`;
   } else if (reportType === 'purchase-orders') {
-    endpoint = `${API_URL}/purchase-orders/export?${new URLSearchParams(resolvedFilters).toString()}`;
+    endpoint = `${API_URL}/purchase-orders/export?${new URLSearchParams({ ...resolvedFilters, _t: String(Date.now()) }).toString()}`;
   }
   window.open(endpoint, '_blank');
 };
@@ -722,105 +722,366 @@ export const receiveTripGoods = async (tripId, payload) => {
   return data;
 };
 
-// --- WEB BÁN HÀNG (ORDERING PORTAL - R- ORDERS) ---
+// --- WEB BÁN HÀNG MỚI (TRADELEDGER STOREFRONT, VIETQR/COD, CLOUDINARY, ADMIN APPROVAL) ---
+
+const SHOP_TOKEN_KEY = 'shop_access_token';
+const SHOP_CUSTOMER_KEY = 'shop_customer';
+
+const getShopAuthHeaders = (extra = {}) => {
+  const token = localStorage.getItem(SHOP_TOKEN_KEY);
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}`, 'x-shop-token': token } : {}),
+  };
+};
+
+const parseJsonOrThrow = async (response, fallbackMessage) => {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.message || data.error || fallbackMessage);
+    if (data.fieldErrors) err.fieldErrors = data.fieldErrors;
+    if (data.errorStep) err.errorStep = data.errorStep;
+    throw err;
+  }
+  return data;
+};
+
+export const getStoredShopToken = () => localStorage.getItem(SHOP_TOKEN_KEY);
+
+export const saveShopSession = (token, customer) => {
+  if (token) localStorage.setItem(SHOP_TOKEN_KEY, token);
+  if (customer) localStorage.setItem(SHOP_CUSTOMER_KEY, JSON.stringify(customer));
+};
+
+export const clearShopSession = () => {
+  localStorage.removeItem(SHOP_TOKEN_KEY);
+  localStorage.removeItem(SHOP_CUSTOMER_KEY);
+};
+
+export const checkShopRegistrationAvailability = async (payload) => {
+  const response = await fetch(`${API_URL}/shop/auth/check-availability`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể kiểm tra dữ liệu đăng ký');
+};
 
 export const registerShopCustomer = async (payload) => {
   const response = await fetch(`${API_URL}/shop/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Đăng ký tài khoản thất bại');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Đăng ký tài khoản thất bại');
 };
 
 export const loginShopCustomer = async (phone, password) => {
   const response = await fetch(`${API_URL}/shop/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, password })
+    body: JSON.stringify({ phone, password }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Đăng nhập thất bại');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Đăng nhập thất bại');
 };
 
-export const getShopProducts = async (params = {}) => {
-  const clean = {};
-  Object.keys(params).forEach(k => {
-    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
-      clean[k] = params[k];
-    }
+export const getShopCustomerMe = async () => {
+  const response = await fetch(`${API_URL}/shop/auth/me`, {
+    headers: getShopAuthHeaders(),
   });
-  const query = new URLSearchParams(clean).toString();
-  const response = await fetch(`${API_URL}/shop/products?${query}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách sản phẩm bán hàng');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Không thể tải hồ sơ khách hàng');
+};
+
+export const resubmitShopRegistration = async (payload) => {
+  const response = await fetch(`${API_URL}/shop/auth/resubmit`, {
+    method: 'PATCH',
+    headers: getShopAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể gửi lại hồ sơ duyệt');
+};
+
+export const getShopDistributors = async () => {
+  const response = await fetch(`${API_URL}/shop/distributors`);
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách Nhà Phân Phối');
+};
+
+export const getShopBanners = async () => {
+  const response = await fetch(`${API_URL}/shop/banners`);
+  return parseJsonOrThrow(response, 'Lỗi khi tải banner cửa hàng');
+};
+
+export const getShopPromotions = async (distributorId) => {
+  const query = distributorId ? `?distributorId=${encodeURIComponent(distributorId)}` : '';
+  const response = await fetch(`${API_URL}/shop/promotions${query}`);
+  return parseJsonOrThrow(response, 'Lỗi khi tải chương trình khuyến mãi');
 };
 
 export const getShopCategories = async () => {
   const response = await fetch(`${API_URL}/shop/categories`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh mục sản phẩm');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh mục sản phẩm');
 };
 
-export const getShopProductDetail = async (id, params = {}) => {
+export const getShopProducts = async (params = {}) => {
   const clean = {};
-  Object.keys(params).forEach(k => {
+  Object.keys(params).forEach((k) => {
     if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
       clean[k] = params[k];
     }
   });
   const query = new URLSearchParams(clean).toString();
-  const url = `${API_URL}/shop/products/${id}${query ? `?${query}` : ''}`;
-  const response = await fetch(url);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải chi tiết sản phẩm');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/shop/products${query ? `?${query}` : ''}`);
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách sản phẩm');
+};
+
+export const getShopProductDetail = async (id, params = {}) => {
+  const clean = {};
+  Object.keys(params).forEach((k) => {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+      clean[k] = params[k];
+    }
+  });
+  const query = new URLSearchParams(clean).toString();
+  const response = await fetch(`${API_URL}/shop/products/${id}${query ? `?${query}` : ''}`);
+  return parseJsonOrThrow(response, 'Lỗi khi tải chi tiết sản phẩm');
+};
+
+export const evaluateShopCart = async (payload) => {
+  const response = await fetch(`${API_URL}/shop/cart/evaluate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tính khuyến mãi giỏ hàng');
 };
 
 export const placeShopOrder = async (payload) => {
   const response = await fetch(`${API_URL}/shop/orders`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    headers: getShopAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi đặt hàng');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Đặt hàng thất bại');
 };
 
-export const getCustomerOrders = async (customerId) => {
-  const response = await fetch(`${API_URL}/shop/my-orders/${customerId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải lịch sử đơn hàng');
-  }
-  return data;
+export const getShopMyOrders = async () => {
+  const response = await fetch(`${API_URL}/shop/my-orders`, {
+    headers: getShopAuthHeaders(),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải lịch sử đơn hàng');
 };
 
 export const getShopOrderDetail = async (orderCode) => {
   const response = await fetch(`${API_URL}/shop/orders/${encodeURIComponent(orderCode)}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Không tìm thấy đơn hàng');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Không tìm thấy đơn hàng');
+};
+
+// --- THANH TOÁN VIETQR & COD ---
+
+export const getOrderPaymentInfo = async (orderCode) => {
+  const response = await fetch(`${API_URL}/payments/orders/${encodeURIComponent(orderCode)}`);
+  return parseJsonOrThrow(response, 'Không thể tải thông tin thanh toán đơn hàng');
+};
+
+export const regenerateOrderVietQr = async (orderCode) => {
+  const response = await fetch(
+    `${API_URL}/payments/orders/${encodeURIComponent(orderCode)}/regenerate-vietqr`,
+    { method: 'POST' },
+  );
+  return parseJsonOrThrow(response, 'Không thể tạo lại mã VietQR');
+};
+
+export const simulateVietQrSandboxPaid = async (orderCode) => {
+  const response = await fetch(
+    `${API_URL}/payments/sandbox/confirm/${encodeURIComponent(orderCode)}`,
+    { method: 'POST' },
+  );
+  return parseJsonOrThrow(response, 'Giả lập webhook VietQR thất bại');
+};
+
+export const adminConfirmVietQrPayment = async (orderCode, note = '') => {
+  const response = await fetch(
+    `${API_URL}/payments/admin/confirm/${encodeURIComponent(orderCode)}`,
+    {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'include',
+      body: JSON.stringify({ note }),
+    },
+  );
+  return parseJsonOrThrow(response, 'Xác nhận chuyển khoản thất bại');
+};
+
+// --- CLOUDINARY MEDIA UPLOAD ---
+
+export const getCloudinaryPublicConfig = async () => {
+  const response = await fetch(`${API_URL}/media/cloudinary-config`);
+  return parseJsonOrThrow(response, 'Không thể đọc cấu hình Cloudinary');
+};
+
+export const getRegistrationUploadSignature = async () => {
+  const response = await fetch(`${API_URL}/media/registration-signature`, {
+    method: 'POST',
+  });
+  return parseJsonOrThrow(response, 'Không thể lấy chữ ký tải ảnh Cloudinary');
+};
+
+export const getAdminUploadSignature = async (folder = 'storefront') => {
+  const response = await fetch(`${API_URL}/media/admin-signature`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ folder }),
+  });
+  return parseJsonOrThrow(response, 'Không thể lấy chữ ký tải ảnh Cloudinary');
+};
+
+export const uploadRegistrationPhotoViaApi = async (imageData) => {
+  const response = await fetch(`${API_URL}/media/registration-upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageData }),
+  });
+  return parseJsonOrThrow(response, 'Tải ảnh cửa hàng lên Cloudinary thất bại');
+};
+
+export const uploadAdminMediaViaApi = async (imageData, folder = 'storefront') => {
+  const response = await fetch(`${API_URL}/media/admin-upload`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ imageData, folder }),
+  });
+  return parseJsonOrThrow(response, 'Tải ảnh lên Cloudinary thất bại');
+};
+
+// --- ADMIN DUYỆT ĐĂNG KÝ KHÁCH HÀNG & QUẢN LÝ MEDIA WEB SHOP ---
+
+export const getAdminShopRegistrations = async (params = {}) => {
+  const clean = {};
+  Object.keys(params).forEach((k) => {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+      clean[k] = params[k];
+    }
+  });
+  const query = new URLSearchParams(clean).toString();
+  const response = await fetch(
+    `${API_URL}/shop/admin/registrations${query ? `?${query}` : ''}`,
+    { headers: getAuthHeaders(), credentials: 'include' },
+  );
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách hồ sơ đăng ký');
+};
+
+export const getAdminShopRegistrationDetail = async (id) => {
+  const response = await fetch(`${API_URL}/shop/admin/registrations/${id}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải chi tiết hồ sơ đăng ký');
+};
+
+export const approveAdminShopRegistration = async (id, payload) => {
+  const response = await fetch(`${API_URL}/shop/admin/registrations/${id}/approve`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Phê duyệt hồ sơ thất bại');
+};
+
+export const rejectAdminShopRegistration = async (id, reason) => {
+  const response = await fetch(`${API_URL}/shop/admin/registrations/${id}/reject`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ reason }),
+  });
+  return parseJsonOrThrow(response, 'Từ chối hồ sơ thất bại');
+};
+
+export const getAdminShopBanners = async () => {
+  const response = await fetch(`${API_URL}/shop/admin/banners`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách banner');
+};
+
+export const createAdminShopBanner = async (payload) => {
+  const response = await fetch(`${API_URL}/shop/admin/banners`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tạo banner');
+};
+
+export const updateAdminShopBanner = async (id, payload) => {
+  const response = await fetch(`${API_URL}/shop/admin/banners/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi cập nhật banner');
+};
+
+export const deleteAdminShopBanner = async (id) => {
+  const response = await fetch(`${API_URL}/shop/admin/banners/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi xóa banner');
+};
+
+export const getAdminProductsMedia = async (search = '') => {
+  const query = search ? `?search=${encodeURIComponent(search)}` : '';
+  const response = await fetch(`${API_URL}/shop/admin/products-media${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách ảnh sản phẩm');
+};
+
+export const updateAdminProductImages = async (productId, payload) => {
+  const response = await fetch(`${API_URL}/shop/admin/products/${productId}/images`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi cập nhật ảnh sản phẩm');
+};
+
+export const getAdminCategoriesMedia = async () => {
+  const response = await fetch(`${API_URL}/shop/admin/categories-media`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh mục ảnh');
+};
+
+export const updateAdminCategoryImage = async (categoryId, imageUrl) => {
+  const response = await fetch(`${API_URL}/shop/admin/categories/${categoryId}/image`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ imageUrl }),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi cập nhật ảnh danh mục');
+};
+
+export const updateAdminDistributorBank = async (distributorId, payload) => {
+  const response = await fetch(`${API_URL}/shop/admin/distributors/${distributorId}/bank`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi cập nhật tài khoản ngân hàng NPP');
 };
 
 // --- LOGISTICS & DELIVERY TRIPS ---
