@@ -67,17 +67,17 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
     setLoading(true);
     setError('');
     try {
-      const tripData = await getDeliveryTripDetail(tripId, 1);
+      const tripData = await getDeliveryTripDetail(tripId);
       setTrip(tripData);
 
       // Load dispatchable orders for this warehouse
       if (tripData?.warehouse?.id) {
-        const queueOrders = await getDispatchableOrders(tripData.warehouse.id, 1);
+        const queueOrders = await getDispatchableOrders(tripData.warehouse.id);
         setDispatchableOrders(queueOrders);
       }
 
       // Preload manifest
-      const manifestData = await getTripCargoManifest(tripId, 1);
+      const manifestData = await getTripCargoManifest(tripId);
       setManifest(manifestData);
 
       setSelectedOrderIds([]);
@@ -561,7 +561,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
                         if (!mapData) {
                           setMapLoading(true);
                           try {
-                            const data = await getTripMapData(tripId, 1);
+                            const data = await getTripMapData(tripId);
                             setMapData(data);
                           } catch (err) {
                             // ignore

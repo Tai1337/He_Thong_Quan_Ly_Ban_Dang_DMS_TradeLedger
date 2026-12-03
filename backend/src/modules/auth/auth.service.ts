@@ -77,6 +77,10 @@ export class AuthService {
     this.eventsGateway.forceLogout(
       user.username,
       'Tài khoản của bạn vừa đăng nhập trên một thiết bị khác. Phiên hiện tại đã kết thúc.',
+      {
+        userId: user.id.toString(),
+        email: user.email || undefined,
+      },
     );
 
     // Sinh cặp Access Token (15 phút) và Refresh Token (7 ngày)

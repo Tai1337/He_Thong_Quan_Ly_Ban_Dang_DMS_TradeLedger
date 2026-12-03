@@ -52,10 +52,14 @@ function RealtimeSocketBridge({ user, onForceLogout }) {
     let socket;
     if (user) {
       socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001');
-      socket.emit('register', {
-        username: user.email || user.username,
-        userId: user.id,
-      });
+      const registerSocket = () => {
+        socket.emit('register', {
+          username: user.username || user.email,
+          userId: user.id,
+        });
+      };
+      registerSocket();
+      socket.on('connect', registerSocket);
 
       socket.on('FORCE_LOGOUT', (data) => {
         alert(data.reason);

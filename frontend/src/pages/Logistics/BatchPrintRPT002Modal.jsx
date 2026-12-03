@@ -19,7 +19,7 @@ export default function BatchPrintRPT002Modal({ isOpen, onClose, tripIds = [] })
     setLoading(true);
     setError('');
 
-    getBatchDeliveryTrips(tripIds, 1)
+    getBatchDeliveryTrips(tripIds)
       .then((data) => {
         if (isMounted) {
           setTripsData(data || []);

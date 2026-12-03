@@ -44,7 +44,7 @@ const PurchaseReceivingList = () => {
   const handleOpenReceiveModal = async (trip) => {
     setLoadingDetail(true);
     try {
-      const detail = await getInboundTripDetail(trip.id, 1);
+      const detail = await getInboundTripDetail(trip.id);
       setSelectedTripDetail(detail);
     } catch (err) {
       notify.error(err.message || 'Lỗi khi tải chi tiết chuyến xe');

@@ -324,6 +324,7 @@ const JobCardCalendar = () => {
       {/* FORM TẠO / SỬA TUYẾN */}
       {routeForm !== null && (
         <RouteForm
+          key={routeForm.__pick ? 'pick' : routeForm.id || 'new'}
           form={routeForm}
           routes={routes}
           salesReps={salesReps}
@@ -502,6 +503,13 @@ const DetailPanel = ({ detail, saleColorMap, onClose, onDelete }) => {
 
 /* ============ FORM TẠO / SỬA TUYẾN ============ */
 const RouteForm = ({ form, routes, salesReps, retailers, onPickRoute, onClose, onSaved }) => {
+  const isEdit = Boolean(form.id);
+  const [name, setName] = useState(form.name || '');
+  const [salesRepId, setSalesRepId] = useState(form.salesRepId || '');
+  const [stops, setStops] = useState(form.stops || []);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState(null);
+
   // Bước chọn tuyến cần sửa
   if (form.__pick) {
     return (
@@ -533,13 +541,6 @@ const RouteForm = ({ form, routes, salesReps, retailers, onPickRoute, onClose, o
       </>
     );
   }
-
-  const isEdit = Boolean(form.id);
-  const [name, setName] = useState(form.name || '');
-  const [salesRepId, setSalesRepId] = useState(form.salesRepId || '');
-  const [stops, setStops] = useState(form.stops || []);
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState(null);
 
   const addStop = () => {
     if (retailers.length === 0) return;

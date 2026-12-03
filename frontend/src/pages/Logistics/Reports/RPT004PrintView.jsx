@@ -16,14 +16,47 @@ export default function RPT004PrintView({ trip = {}, orders = [] }) {
       {orderList.map((order, orderIdx) => {
         const retailer = order.retailer || {};
         const items = order.items || [];
-        const rawSubtotal = items.reduce(
+        const isOrderFailed = order.status === 'DELIVERY_FAILED';
+
+        const resolveDelivered = (it) => {
+          if (isOrderFailed) return 0;
+          if (it.deliveredQuantity !== null && it.deliveredQuantity !== undefined) {
+            return Number(it.deliveredQuantity) || 0;
+          }
+          return Number(it.quantity) || 0;
+        };
+
+        const resolveFailed = (it) => {
+          const ordered = Number(it.quantity) || 0;
+          if (isOrderFailed) return ordered;
+          if (it.failedQuantity !== null && it.failedQuantity !== undefined) {
+            return Number(it.failedQuantity) || 0;
+          }
+          return Math.max(0, ordered - resolveDelivered(it));
+        };
+
+        const orderedGrossSubtotal = items.reduce(
           (sum, it) => sum + (it.isPromotion ? 0 : Number(it.quantity || 0) * Number(it.unitPrice || 0)),
           0
         );
-        const totalDiscount = items.reduce((sum, it) => sum + Number(it.discountAmount || 0), 0);
-        const totalAmount = order.totalAmount !== undefined ? Number(order.totalAmount) : Math.max(0, rawSubtotal - totalDiscount);
+        const deliveredGrossSubtotal = items.reduce(
+          (sum, it) => sum + (it.isPromotion ? 0 : resolveDelivered(it) * Number(it.unitPrice || 0)),
+          0
+        );
+        const droppedGross = Math.max(0, orderedGrossSubtotal - deliveredGrossSubtotal);
+        const totalFailedQty = items.reduce((sum, it) => sum + resolveFailed(it), 0);
+        const totalDiscount = isOrderFailed
+          ? 0
+          : items.reduce((sum, it) => sum + (it.isPromotion ? 0 : Number(it.discountAmount || 0)), 0);
+
+        const effectiveAmount =
+          order.effectiveAmount !== undefined
+            ? Number(order.effectiveAmount)
+            : Math.max(0, deliveredGrossSubtotal - totalDiscount);
         const paidAmount = Number(order.paidAmount || 0);
-        const codToCollect = order.codAmount !== undefined ? Number(order.codAmount) : Math.max(0, totalAmount - paidAmount);
+        const codToCollect =
+          order.codAmount !== undefined ? Number(order.codAmount) : Math.max(0, effectiveAmount - paidAmount);
+        const hasPartialOrFailed = totalFailedQty > 0 || isOrderFailed;
 
         return (
           <div className="rpt-print-page" key={order.id || orderIdx}>
@@ -99,9 +132,12 @@ export default function RPT004PrintView({ trip = {}, orders = [] }) {
               <tbody>
                 {items.map((it, itIdx) => {
                   const qty = Number(it.quantity) || 0;
+                  const deliveredQty = resolveDelivered(it);
+                  const failedQty = resolveFailed(it);
                   const price = Number(it.unitPrice) || 0;
-                  const discount = Number(it.discountAmount) || 0;
-                  const lineTotal = it.isPromotion ? 0 : Math.max(0, qty * price - discount);
+                  const discount = isOrderFailed ? 0 : Number(it.discountAmount) || 0;
+                  const lineTotal =
+                    it.isPromotion || isOrderFailed ? 0 : Math.max(0, deliveredQty * price - discount);
 
                   return (
                     <tr key={itIdx}>
@@ -113,7 +149,12 @@ export default function RPT004PrintView({ trip = {}, orders = [] }) {
                       </td>
                       <td className="text-center">{it.unit || it.product?.unit || 'THÙNG'}</td>
                       <td className="text-right font-medium">{formatNumber(qty)}</td>
-                      <td className="text-right font-bold text-blue-900">{formatNumber(it.deliveredQuantity !== null && it.deliveredQuantity !== undefined ? it.deliveredQuantity : qty)}</td>
+                      <td className="text-right font-bold text-blue-900">
+                        {formatNumber(deliveredQty)}
+                        {failedQty > 0 && (
+                          <span className="rpt-sub-failed">Rớt: -{formatNumber(failedQty)}</span>
+                        )}
+                      </td>
                       <td className="text-right">{it.isPromotion ? '0 đ' : formatMoney(price)}</td>
                       <td className="text-right text-slate-600">{discount > 0 ? `-${formatMoney(discount)}` : '0 đ'}</td>
                       <td className="text-right font-bold text-slate-900">{formatMoney(lineTotal)}</td>
@@ -123,22 +164,47 @@ export default function RPT004PrintView({ trip = {}, orders = [] }) {
               </tbody>
             </table>
 
+            {hasPartialOrFailed && order.deliveryNotes && (
+              <div className="rpt-delivery-note-box">
+                <strong>Ghi chú giao nhận &amp; điều chỉnh:</strong> {order.deliveryNotes}
+              </div>
+            )}
+
             {/* Financial Settlement Box */}
             <div className="rpt-payment-summary-block">
               <div className="rpt-payment-summary-box">
-                <div className="rpt-payment-line">
-                  <span>Tổng tiền hàng (chưa trừ CK):</span>
-                  <span className="font-medium">{formatMoney(rawSubtotal)}</span>
-                </div>
+                {hasPartialOrFailed ? (
+                  <>
+                    <div className="rpt-payment-line">
+                      <span>Tiền hàng đặt ban đầu (chưa CK):</span>
+                      <span className="font-medium">{formatMoney(orderedGrossSubtotal)}</span>
+                    </div>
+                    {droppedGross > 0 && (
+                      <div className="rpt-payment-line" style={{ color: '#dc2626' }}>
+                        <span>Trừ hàng rớt ({formatNumber(totalFailedQty)} SP):</span>
+                        <span className="font-bold">-{formatMoney(droppedGross)}</span>
+                      </div>
+                    )}
+                    <div className="rpt-payment-line" style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '4px' }}>
+                      <span>Tiền hàng thực giao (chưa CK):</span>
+                      <span className="font-medium">{formatMoney(deliveredGrossSubtotal)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="rpt-payment-line">
+                    <span>Tổng tiền hàng (chưa trừ CK):</span>
+                    <span className="font-medium">{formatMoney(deliveredGrossSubtotal)}</span>
+                  </div>
+                )}
                 {totalDiscount > 0 && (
                   <div className="rpt-payment-line" style={{ color: '#b91c1c' }}>
-                    <span>Tổng chiết khấu khuyến mãi:</span>
+                    <span>{hasPartialOrFailed ? 'Chiết khấu KM (theo SL thực giao):' : 'Tổng chiết khấu khuyến mãi:'}</span>
                     <span className="font-bold">-{formatMoney(totalDiscount)}</span>
                   </div>
                 )}
                 <div className="rpt-payment-line" style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '4px' }}>
-                  <span>Tổng giá trị đơn hàng:</span>
-                  <span className="font-bold">{formatMoney(totalAmount)}</span>
+                  <span>{hasPartialOrFailed ? 'Giá trị thực giao phải thanh toán:' : 'Tổng giá trị đơn hàng:'}</span>
+                  <span className="font-bold">{formatMoney(effectiveAmount)}</span>
                 </div>
                 {paidAmount > 0 && (
                   <div className="rpt-payment-line" style={{ color: '#059669' }}>

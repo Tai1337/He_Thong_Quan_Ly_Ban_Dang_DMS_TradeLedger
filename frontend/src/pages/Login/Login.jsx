@@ -116,7 +116,7 @@ const Login = ({ onLogin }) => {
 
           <div className="demo-credentials">
             <span className="demo-label">Gợi ý đăng nhập thử nghiệm:</span>
-            <code>admin / admin123</code>
+            <code>admin@example.com / 123456</code>
           </div>
         </form>
       </div>

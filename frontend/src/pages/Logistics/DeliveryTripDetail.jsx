@@ -85,9 +85,9 @@ export default function DeliveryTripDetail() {
     setError('');
     try {
       const [data, mapRes, retRes] = await Promise.all([
-        getDeliveryTripDetail(id, 1),
-        getTripMapData(id, 1).catch(() => null),
-        getTripReturnSummary(id, 1).catch(() => null)
+        getDeliveryTripDetail(id),
+        getTripMapData(id).catch(() => null),
+        getTripReturnSummary(id).catch(() => null)
       ]);
       setTrip(data);
       setMapData(mapRes);

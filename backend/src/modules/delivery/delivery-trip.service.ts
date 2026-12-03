@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
+import { PromotionService } from '../promotion/promotion.service';
 import prisma from '../../prisma/prisma.client';
 import {
   DeliveryTripRepository,
@@ -103,12 +104,85 @@ export interface CloseDeliveryTripParams {
   closedById?: string | number | bigint;
 }
 
+/**
+ * Tính toán đồng nhất doanh thu đơn, hàng rớt và tiền COD phải thu cho 1 SalesOrder
+ * Dùng chung cho getDeliveryTripDetail, getTripReturnSummary và closeDeliveryTrip
+ */
+const computeOrderDeliveryFinancials = (order: any) => {
+  const items = order?.items || [];
+  let orderRawTotal = 0;
+  let deliveredNetTotal = 0;
+  let droppedGrossTotal = 0;
+  let totalOrderedQty = 0;
+  let totalDeliveredQty = 0;
+  let totalFailedQty = 0;
+
+  for (const it of items) {
+    const orderedQty = formatNumber(it.quantity);
+    const deliveredQty =
+      it.deliveredQuantity !== null && it.deliveredQuantity !== undefined
+        ? formatNumber(it.deliveredQuantity)
+        : order?.status === 'DELIVERY_FAILED'
+          ? 0
+          : orderedQty;
+    const failedQty =
+      it.failedQuantity !== null && it.failedQuantity !== undefined
+        ? formatNumber(it.failedQuantity)
+        : Math.max(0, orderedQty - deliveredQty);
+    const unitPrice = formatNumber(it.unitPrice);
+    const discountAmount = formatNumber(it.discountAmount) || 0;
+
+    totalOrderedQty += orderedQty;
+    totalDeliveredQty += deliveredQty;
+    totalFailedQty += failedQty;
+
+    if (!it.isPromotion) {
+      orderRawTotal += Math.max(0, orderedQty * unitPrice - discountAmount);
+      deliveredNetTotal += Math.max(0, deliveredQty * unitPrice - discountAmount);
+      droppedGrossTotal += failedQty * unitPrice;
+    }
+  }
+
+  const invoiceTotal = order?.invoice ? formatNumber(order.invoice.totalAmount) : orderRawTotal;
+  const invoicePaid = order?.invoice ? formatNumber(order.invoice.paidAmount) : 0;
+
+  const isFailed = order?.status === 'DELIVERY_FAILED';
+  const effectiveOrderTotal = isFailed
+    ? 0
+    : totalFailedQty > 0
+      ? order?.invoice
+        ? Math.max(0, invoiceTotal - droppedGrossTotal)
+        : deliveredNetTotal
+      : invoiceTotal;
+
+  const codAmount = Math.max(0, effectiveOrderTotal - invoicePaid);
+  const droppedValue = isFailed
+    ? invoiceTotal
+    : totalFailedQty > 0
+      ? Math.max(0, invoiceTotal - effectiveOrderTotal)
+      : 0;
+
+  return {
+    orderRawTotal,
+    invoiceTotal,
+    invoicePaid,
+    effectiveOrderTotal,
+    codAmount,
+    droppedValue,
+    droppedGrossTotal,
+    totalOrderedQty,
+    totalDeliveredQty,
+    totalFailedQty,
+  };
+};
+
 @Injectable()
 export class DeliveryTripService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly deliveryTripRepo: DeliveryTripRepository,
     @Optional() private readonly notificationService?: NotificationService,
+    @Optional() private readonly promotionService?: PromotionService,
   ) {}
 
   /**
@@ -243,31 +317,22 @@ export class DeliveryTripService {
         };
       });
 
-      const orderRawTotal = items.reduce((s: number, it: any) => s + (it.isPromotion ? 0 : it.totalAmount), 0);
-      const invoiceTotal = order.invoice ? formatNumber(order.invoice.totalAmount) : orderRawTotal;
-      const invoicePaid = order.invoice ? formatNumber(order.invoice.paidAmount) : 0;
-
-      const totalOrderedQty = items.reduce((s: number, it: any) => s + it.quantity, 0);
-      const totalFailedQty = items.reduce((s: number, it: any) => s + (it.failedQuantity || 0), 0);
-      const totalDeliveredQty = items.reduce(
-        (s: number, it: any) => s + (it.deliveredQuantity !== null ? it.deliveredQuantity : it.quantity),
-        0,
-      );
-      const droppedValue = items.reduce(
-        (s: number, it: any) => s + (it.isPromotion ? 0 : (it.failedQuantity || 0) * it.unitPrice),
-        0,
-      );
-      const effectiveOrderTotal =
-        order.status === 'DELIVERY_FAILED'
-          ? 0
-          : totalFailedQty > 0
-            ? Math.max(0, invoiceTotal - droppedValue)
-            : invoiceTotal;
-      const codAmount = Math.max(0, effectiveOrderTotal - invoicePaid);
+      const financials = computeOrderDeliveryFinancials(order);
+      const {
+        invoiceTotal,
+        invoicePaid,
+        effectiveOrderTotal,
+        codAmount,
+        droppedValue,
+        totalOrderedQty,
+        totalDeliveredQty,
+        totalFailedQty,
+      } = financials;
 
       return {
         id: order.id.toString(),
         orderCode: order.orderCode,
+        distributorId: order.distributorId.toString(),
         status: order.status,
         deliveryNotes: order.deliveryNotes || '',
         orderWeightKg: Math.round(orderWeight * 10) / 10,
@@ -301,6 +366,7 @@ export class DeliveryTripService {
     return {
       id: trip.id.toString(),
       tripCode: trip.tripCode,
+      distributorId: trip.distributorId.toString(),
       tripType: trip.tripType,
       status: trip.status,
       licensePlate: trip.licensePlate || '',
@@ -541,6 +607,7 @@ export class DeliveryTripService {
       return {
         id: order.id.toString(),
         orderCode: order.orderCode,
+        distributorId: order.distributorId.toString(),
         status: order.status,
         warehouseId: order.warehouseId.toString(),
         warehouseName: order.warehouse?.name || '',
@@ -1200,11 +1267,13 @@ export class DeliveryTripService {
       throw new Error('Kết quả giao hàng không hợp lệ (phải là DELIVERED_FULL, DELIVERED_PARTIAL hoặc DELIVERY_FAILED)');
     }
 
+    const isAllDist = !distributorId || String(distributorId).toUpperCase() === 'ALL';
+
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
           id: BigInt(tripId),
-          distributorId: BigInt(distributorId),
+          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
         },
         include: {
           salesOrders: {
@@ -1223,11 +1292,12 @@ export class DeliveryTripService {
       const order = await tx.salesOrder.findFirst({
         where: {
           id: BigInt(orderId),
-          distributorId: BigInt(distributorId),
+          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
           deliveryTripId: trip.id,
         },
         include: {
           retailer: true,
+          invoice: true,
           items: {
             include: {
               product: true,
@@ -1286,23 +1356,106 @@ export class DeliveryTripService {
       } else if (deliveryResult === 'DELIVERED_PARTIAL') {
         let totalDeliveredItemsCount = 0;
         let totalFailedItemsCount = 0;
+        const promoAdjustmentNotes: string[] = [];
 
-        for (const item of order.items) {
+        const paidItems = (order.items || []).filter((it: any) => !it.isPromotion);
+        const giftItems = (order.items || []).filter((it: any) => Boolean(it.isPromotion));
+
+        const paidQtyResults = paidItems.map((item: any) => {
           const orderedQty = formatNumber(item.quantity);
           const inputItem = (itemsDelivery || []).find((it: any) => it.itemId.toString() === item.id.toString());
           let deliveredQty = inputItem !== undefined ? Math.max(0, formatNumber(inputItem.deliveredQty)) : orderedQty;
           if (deliveredQty > orderedQty) deliveredQty = orderedQty;
           const failedQty = Math.max(0, Math.round((orderedQty - deliveredQty) * 100) / 100);
+          return { item, orderedQty, deliveredQty, failedQty };
+        });
 
+        const hadOriginalPromo = (order.items || []).some(
+          (it: any) => it.isPromotion || it.appliedPromotionId != null || formatNumber(it.discountAmount) > 0,
+        );
+
+        const promoEngine = this.promotionService || new PromotionService(this.prismaService as any);
+        let reevaluatedPromo: any = { itemDiscounts: [], freeItems: [], invoiceDiscount: null };
+        const newDiscountByItemId = new Map<string, { discountAmount: number; appliedPromotionId: bigint | null }>();
+
+        if (hadOriginalPromo) {
+          const deliveredPaidForPromo = paidQtyResults.filter((r: any) => r.deliveredQty > 0);
+          if (deliveredPaidForPromo.length > 0) {
+            try {
+              reevaluatedPromo = await promoEngine.evaluateOrderPromotions(order.distributorId, {
+                items: deliveredPaidForPromo.map((r: any) => ({
+                  productId: r.item.productId.toString(),
+                  quantity: r.deliveredQty,
+                  unitPrice: formatNumber(r.item.unitPrice),
+                })),
+                orderDate: order.createdAt,
+              });
+
+              const allocated = promoEngine.allocateDiscountsToOrderLines(
+                reevaluatedPromo,
+                deliveredPaidForPromo.map((r: any) => ({
+                  key: r.item.id.toString(),
+                  productId: r.item.productId.toString(),
+                  quantity: r.deliveredQty,
+                  unitPrice: formatNumber(r.item.unitPrice),
+                })),
+              );
+
+              for (const row of allocated) {
+                newDiscountByItemId.set(row.key, {
+                  discountAmount: row.discountAmount,
+                  appliedPromotionId: row.appliedPromotionId ? BigInt(row.appliedPromotionId) : null,
+                });
+              }
+            } catch (promoErr) {
+              console.error('Lỗi khi đánh giá lại khuyến mãi lúc giao một phần:', promoErr);
+            }
+          }
+
+          const oldTotalDiscount = paidItems.reduce((s: number, it: any) => s + formatNumber(it.discountAmount), 0);
+          const newTotalDiscount = Array.from(newDiscountByItemId.values()).reduce(
+            (s, d) => s + Number(d.discountAmount || 0),
+            0,
+          );
+          if (oldTotalDiscount > 0 && newTotalDiscount < oldTotalDiscount) {
+            promoAdjustmentNotes.push(
+              newTotalDiscount === 0
+                ? `Bỏ chiết khấu KM (${Math.round(oldTotalDiscount).toLocaleString('vi-VN')} đ) do thực giao không còn đủ điều kiện`
+                : `Điều chỉnh chiết khấu KM theo SL thực giao (${Math.round(oldTotalDiscount).toLocaleString('vi-VN')} đ → ${Math.round(newTotalDiscount).toLocaleString('vi-VN')} đ)`,
+            );
+          }
+        }
+
+        for (const { item, orderedQty, deliveredQty, failedQty } of paidQtyResults) {
           totalDeliveredItemsCount += deliveredQty;
           totalFailedItemsCount += failedQty;
 
+          const updatePayload: any = {
+            deliveredQuantity: deliveredQty,
+            failedQuantity: failedQty,
+          };
+
+          if (hadOriginalPromo) {
+            if (deliveredQty <= 0) {
+              updatePayload.discountAmount = 0;
+              updatePayload.appliedPromotionId = null;
+            } else {
+              const recalculated = newDiscountByItemId.get(item.id.toString());
+              if (recalculated) {
+                updatePayload.discountAmount = recalculated.discountAmount;
+                updatePayload.appliedPromotionId = recalculated.appliedPromotionId;
+              } else {
+                updatePayload.discountAmount = 0;
+                updatePayload.appliedPromotionId = null;
+              }
+            }
+          } else if (formatNumber(item.discountAmount) > 0 && orderedQty > 0) {
+            updatePayload.discountAmount = Math.round(formatNumber(item.discountAmount) * (deliveredQty / orderedQty));
+          }
+
           await tx.salesOrderItem.update({
             where: { id: item.id },
-            data: {
-              deliveredQuantity: deliveredQty,
-              failedQuantity: failedQty,
-            },
+            data: updatePayload,
           });
 
           await this.deductStockAndRecordTxn(tx, {
@@ -1313,7 +1466,52 @@ export class DeliveryTripService {
           });
         }
 
-        const noteContent = `Giao một phần (Thực giao: ${totalDeliveredItemsCount} thùng, rớt: ${totalFailedItemsCount} thùng). ${notes ? `Lý do: ${notes}` : ''}`;
+        // Xử lý hàng quà tặng khuyến mãi (isPromotion = true): tự thu hồi nếu SL thực giao không còn đạt điều kiện
+        const allowedFreeByProduct = new Map<string, number>();
+        for (const gift of reevaluatedPromo?.freeItems || []) {
+          const pid = String(gift.productId);
+          allowedFreeByProduct.set(pid, (allowedFreeByProduct.get(pid) || 0) + Number(gift.quantity || 0));
+        }
+
+        for (const giftItem of giftItems) {
+          const orderedGiftQty = formatNumber(giftItem.quantity);
+          const pid = giftItem.productId.toString();
+          const remainingAllowed = allowedFreeByProduct.get(pid) || 0;
+          const inputItem = (itemsDelivery || []).find((it: any) => it.itemId.toString() === giftItem.id.toString());
+          const requestedGiftQty =
+            inputItem !== undefined ? Math.min(orderedGiftQty, Math.max(0, formatNumber(inputItem.deliveredQty))) : orderedGiftQty;
+
+          const finalGiftDelivered = Math.min(requestedGiftQty, remainingAllowed);
+          const finalGiftFailed = Math.max(0, Math.round((orderedGiftQty - finalGiftDelivered) * 100) / 100);
+          allowedFreeByProduct.set(pid, Math.max(0, remainingAllowed - finalGiftDelivered));
+
+          totalDeliveredItemsCount += finalGiftDelivered;
+          totalFailedItemsCount += finalGiftFailed;
+
+          if (finalGiftFailed > 0) {
+            promoAdjustmentNotes.push(
+              `Thu hồi ${finalGiftFailed} ${giftItem.product?.unit || 'SP'} quà tặng "${giftItem.product?.name || ''}" do không đạt ngưỡng KM`,
+            );
+          }
+
+          await tx.salesOrderItem.update({
+            where: { id: giftItem.id },
+            data: {
+              deliveredQuantity: finalGiftDelivered,
+              failedQuantity: finalGiftFailed,
+            },
+          });
+
+          await this.deductStockAndRecordTxn(tx, {
+            order,
+            item: giftItem,
+            deliveredQty: finalGiftDelivered,
+            changedById,
+          });
+        }
+
+        const promoNoteSuffix = promoAdjustmentNotes.length > 0 ? ` [${promoAdjustmentNotes.join('; ')}]` : '';
+        const noteContent = `Giao một phần (Thực giao: ${totalDeliveredItemsCount} thùng, rớt: ${totalFailedItemsCount} thùng). ${notes ? `Lý do: ${notes}` : ''}${promoNoteSuffix}`;
 
         await tx.salesOrder.update({
           where: { id: order.id },
@@ -1418,25 +1616,34 @@ export class DeliveryTripService {
     let totalOrderValueOriginal = 0;
     let totalCodExpected = 0;
     let totalDroppedValue = 0;
+    let totalReturnedGoodsValue = 0;
     let totalReturnedPackages = 0;
 
     const returnedItems: any[] = [];
     const skuSummaryMap = new Map();
 
     (trip.salesOrders || []).forEach((order: any) => {
+      const financials = computeOrderDeliveryFinancials(order);
+      totalOrderValueOriginal += financials.invoiceTotal;
+      totalCodExpected += financials.codAmount;
+      totalDroppedValue += financials.droppedValue;
+
       (order.items || []).forEach((item: any) => {
-        const unitPrice = formatNumber(item.unitPrice);
+        const unitPrice = item.isPromotion ? 0 : formatNumber(item.unitPrice);
         const orderedQty = formatNumber(item.quantity);
-        const deliveredQty = item.deliveredQuantity !== null ? formatNumber(item.deliveredQuantity) : orderedQty;
-        const failedQty = formatNumber(item.failedQuantity) || Math.max(0, orderedQty - deliveredQty);
+        const deliveredQty =
+          item.deliveredQuantity !== null && item.deliveredQuantity !== undefined
+            ? formatNumber(item.deliveredQuantity)
+            : order.status === 'DELIVERY_FAILED'
+              ? 0
+              : orderedQty;
+        const failedQty =
+          item.failedQuantity !== null && item.failedQuantity !== undefined
+            ? formatNumber(item.failedQuantity)
+            : Math.max(0, orderedQty - deliveredQty);
 
-        const orderLineTotal = orderedQty * unitPrice;
-        const actualLineTotal = deliveredQty * unitPrice;
         const droppedLineTotal = failedQty * unitPrice;
-
-        totalOrderValueOriginal += orderLineTotal;
-        totalCodExpected += actualLineTotal;
-        totalDroppedValue += droppedLineTotal;
+        totalReturnedGoodsValue += droppedLineTotal;
 
         if (failedQty > 0 || order.status === 'DELIVERY_FAILED') {
           totalReturnedPackages += failedQty;
@@ -1451,6 +1658,7 @@ export class DeliveryTripService {
             productSku: item.product?.sku || '',
             productName: item.product?.name || 'Sản phẩm',
             unit: item.product?.unit || 'THÙNG',
+            isPromotion: Boolean(item.isPromotion),
             orderedQty,
             deliveredQty,
             failedQty,
@@ -1483,6 +1691,7 @@ export class DeliveryTripService {
       trip: {
         id: trip.id.toString(),
         tripCode: trip.tripCode,
+        distributorId: trip.distributorId.toString(),
         licensePlate: trip.licensePlate || '',
         status: trip.status,
         driverName: trip.driver?.fullName || 'Chưa phân công',
@@ -1498,7 +1707,7 @@ export class DeliveryTripService {
       returnedItems,
       returnedItemsSummaryBySku: Array.from(skuSummaryMap.values()),
       totalReturnedPackages: Math.round(totalReturnedPackages * 10) / 10,
-      totalReturnedValue: Math.round(totalDroppedValue),
+      totalReturnedValue: Math.round(totalReturnedGoodsValue),
       codSummary: {
         totalOrderValueOriginal: Math.round(totalOrderValueOriginal),
         totalDroppedValue: Math.round(totalDroppedValue),
@@ -1518,15 +1727,18 @@ export class DeliveryTripService {
     closeNotes = '',
     closedById = null,
   }: CloseDeliveryTripParams) {
+    const isAllDist = !distributorId || String(distributorId).toUpperCase() === 'ALL';
+
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
           id: BigInt(tripId),
-          distributorId: BigInt(distributorId),
+          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
         },
         include: {
           salesOrders: {
             include: {
+              invoice: true,
               items: true,
             },
           },
@@ -1546,12 +1758,10 @@ export class DeliveryTripService {
       let calculatedCod = 0;
       (trip.salesOrders || []).forEach((order: any) => {
         if (order.status === 'DELIVERED') {
-          (order.items || []).forEach((it: any) => {
-            const qty = it.deliveredQuantity !== null ? formatNumber(it.deliveredQuantity) : formatNumber(it.quantity);
-            calculatedCod += qty * formatNumber(it.unitPrice);
-          });
+          calculatedCod += computeOrderDeliveryFinancials(order).codAmount;
         }
       });
+      calculatedCod = Math.round(calculatedCod);
 
       const finalHandedOver = codHandedOver !== undefined && codHandedOver !== null ? Number(codHandedOver) : calculatedCod;
 
