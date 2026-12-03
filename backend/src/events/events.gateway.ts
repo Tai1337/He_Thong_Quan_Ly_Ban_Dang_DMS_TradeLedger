@@ -21,7 +21,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private activeSockets: Map<string, string> = new Map();
   private userSocketMap: Map<string, string> = new Map();
 
-  handleConnection(client: Socket) {
+  handleConnection(_client: Socket) {
     // client connected
   }
 
@@ -59,21 +59,53 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  forceLogout(identity: string, reason: string = 'Tài khoản của bạn vừa đăng nhập trên một thiết bị khác!') {
-    if (!identity) return;
-    const key = identity.trim().toLowerCase();
-    const existingSocketId = this.activeSockets.get(key);
-    if (existingSocketId && this.server) {
+  forceLogout(
+    identity: string,
+    reason: string = 'Tài khoản của bạn vừa đăng nhập trên một thiết bị khác!',
+    extra?: { userId?: string | number; email?: string },
+  ) {
+    if (!this.server) return;
+
+    const socketIdsToDisconnect = new Set<string>();
+    const keysToDelete: string[] = [];
+
+    for (const candidate of [identity, extra?.email]) {
+      if (!candidate) continue;
+      const key = candidate.trim().toLowerCase();
+      const sid = this.activeSockets.get(key);
+      if (sid) {
+        socketIdsToDisconnect.add(sid);
+      }
+      keysToDelete.push(key);
+    }
+
+    if (extra?.userId !== undefined && extra?.userId !== null) {
+      const uid = String(extra.userId);
+      const sid = this.userSocketMap.get(uid);
+      if (sid) {
+        socketIdsToDisconnect.add(sid);
+      }
+      this.userSocketMap.delete(uid);
+    }
+
+    for (const key of keysToDelete) {
+      this.activeSockets.delete(key);
+    }
+
+    for (const existingSocketId of socketIdsToDisconnect) {
       // Gửi sự kiện forceLogout tới đúng client của phiên cũ
       this.server.to(existingSocketId).emit('forceLogout', { reason, username: identity });
       this.server.to(existingSocketId).emit('FORCE_LOGOUT', { reason, username: identity });
 
-      // Ngắt kết nối socket của client cũ
+      // Ngắt kết nối socket của client cũ sau khi đã flush gói FORCE_LOGOUT
       const clientSocket = this.server.sockets.sockets.get(existingSocketId);
       if (clientSocket) {
-        clientSocket.disconnect(true);
+        setTimeout(() => {
+          if (clientSocket.connected) {
+            clientSocket.disconnect(true);
+          }
+        }, 150);
       }
-      this.activeSockets.delete(key);
     }
   }
 

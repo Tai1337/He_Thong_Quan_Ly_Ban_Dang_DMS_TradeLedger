@@ -18,10 +18,11 @@ export const usePurchaseOrders = (filters) => {
   const filterKey = JSON.stringify(filters);
 
   const fetchOrders = useCallback(async () => {
+    const parsedFilters = JSON.parse(filterKey);
     setLoading(true);
     setError('');
     try {
-      const res = await getPurchaseOrders(filters);
+      const res = await getPurchaseOrders(parsedFilters);
       setOrders(res.data || []);
       setTotal(res.total || 0);
       if (res.summary) {
@@ -35,7 +36,7 @@ export const usePurchaseOrders = (filters) => {
   }, [filterKey]);
 
   useEffect(() => {
-    fetchOrders();
+    Promise.resolve().then(() => fetchOrders());
   }, [fetchOrders]);
 
   return { orders, summary, total, loading, error, refetch: fetchOrders };

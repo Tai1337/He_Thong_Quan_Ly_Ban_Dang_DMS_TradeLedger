@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Download, Plus, RotateCw, Trash2, X } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -20,7 +20,7 @@ import {
 import FinanceChartCard from '../../../components/Charts/FinanceChartCard';
 import DonutBreakdownChart from '../../../components/Charts/DonutBreakdownChart';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import { formatCompactVnd, formatVnd } from '../../../utils/chartFormatters';
 import './CashFlowReport.css';
@@ -34,14 +34,14 @@ const CashFlowReport = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [savingExpense, setSavingExpense] = useState(false);
-  const [expenseForm, setExpenseForm] = useState({
+  const [expenseForm, setExpenseForm] = useState(() => ({
     category: 'LOGISTICS',
     amount: '',
     expenseDate: new Date().toISOString().slice(0, 10),
     description: '',
-  });
+  }));
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -52,11 +52,11 @@ const CashFlowReport = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fiscalYear]);
 
   useEffect(() => {
-    loadData();
-  }, [fiscalYear]);
+    Promise.resolve().then(() => loadData());
+  }, [loadData]);
 
   const handleSaveExpense = async (e) => {
     e.preventDefault();

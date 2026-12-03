@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
   getDeliveryTripDetail,
   updateDeliveryTripStatus,
 } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './WarehouseDeliveryDetail.css';
 
 const WarehouseDeliveryDetail = ({ user }) => {
@@ -26,7 +26,7 @@ const WarehouseDeliveryDetail = ({ user }) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -37,11 +37,11 @@ const WarehouseDeliveryDetail = ({ user }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, distributorId]);
 
   useEffect(() => {
-    fetchDetail();
-  }, [id]);
+    Promise.resolve().then(() => fetchDetail());
+  }, [fetchDetail]);
 
   const handleConfirmExport = async () => {
     const ok = await confirm({

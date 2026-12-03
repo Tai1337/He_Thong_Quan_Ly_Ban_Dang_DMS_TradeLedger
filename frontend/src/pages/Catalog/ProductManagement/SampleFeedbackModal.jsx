@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ClipboardCheck, ThumbsUp, ShoppingBag, MessageSquare, AlertCircle, Percent, Smile, Frown, Meh } from 'lucide-react';
+import { X, ClipboardCheck, ShoppingBag, MessageSquare, AlertCircle, Smile, Frown, Meh } from 'lucide-react';
 
 export default function SampleFeedbackModal({ isOpen, onClose, product, onFeedbackUpdated }) {
   const [selectedAllocId, setSelectedAllocId] = useState('');

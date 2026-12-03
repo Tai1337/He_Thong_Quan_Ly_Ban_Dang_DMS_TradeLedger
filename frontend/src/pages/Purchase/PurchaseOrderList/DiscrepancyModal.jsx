@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, AlertTriangle, ArrowDownRight, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getPurchaseOrderDiscrepancies } from '../../../services/api';
 import './DiscrepancyModal.css';
 
@@ -100,7 +100,7 @@ const DiscrepancyModal = ({ isOpen, onClose }) => {
                     </td>
                   </tr>
                 ) : (
-                  data.flatMap((po, pIdx) => {
+                  data.flatMap((po) => {
                     const items = po.items.filter(i => Number(i.quantityReceived) !== Number(i.quantity));
                     return items.map((itm, iIdx) => {
                       const diff = Number(itm.quantityReceived) - Number(itm.quantity);

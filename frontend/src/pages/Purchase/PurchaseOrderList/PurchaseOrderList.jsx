@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
-  ShoppingCart, 
   Plus, 
-  Filter, 
   Download, 
   AlertTriangle, 
   CheckCircle2, 
@@ -35,7 +33,7 @@ import ReceiveGoodsModal from './ReceiveGoodsModal';
 import CancelCloseModal from './CancelCloseModal';
 import DiscrepancyModal from './DiscrepancyModal';
 import PrintPurchaseOrderModal from './PrintPurchaseOrderModal';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './PurchaseOrderList.css';
 
@@ -93,7 +91,7 @@ const PurchaseOrderList = () => {
   const [printingOrder, setPrintingOrder] = useState(null);
 
   // Fetch POs with Custom Hook
-  const { orders, summary, total, loading, error, refetch } = usePurchaseOrders(filters);
+  const { orders, summary, total, loading, refetch } = usePurchaseOrders(filters);
 
   // Load master data
   useEffect(() => {

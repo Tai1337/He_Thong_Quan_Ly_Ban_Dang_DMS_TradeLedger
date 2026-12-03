@@ -11,8 +11,9 @@ import {
   MapPin,
   Phone
 } from 'lucide-react';
-import { confirmStopDelivery } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { confirmStopDelivery, evaluateOrderPromotions } from '../../services/api';
+import { useNotification } from '../../components/Common/NotificationContext';
+import { getActiveDistributorId } from '../../utils/activeDistributor';
 import './ConfirmDeliveryModal.css';
 
 export default function ConfirmDeliveryModal({ 
@@ -28,6 +29,7 @@ export default function ConfirmDeliveryModal({
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [promoPreview, setPromoPreview] = useState(null);
 
   // Khởi tạo state cho các mặt hàng khi order thay đổi
   useEffect(() => {
@@ -36,20 +38,84 @@ export default function ConfirmDeliveryModal({
         const qty = Number(it.quantity || 0);
         return {
           itemId: it.id,
+          productId: it.productId,
           productName: it.productName,
           productSku: it.productSku,
           unit: it.unit || 'THÙNG',
+          isPromotion: Boolean(it.isPromotion),
           orderedQty: qty,
           deliveredQty: qty, // Mặc định đủ
-          unitPrice: Number(it.unitPrice || 0)
+          unitPrice: Number(it.unitPrice || 0),
+          discountAmount: Number(it.discountAmount || 0),
         };
       });
       setItemsState(initialItems);
       setDeliveryResult('DELIVERED_FULL');
       setNotes('');
       setError('');
+      setPromoPreview(null);
     }
   }, [order]);
+
+  const hadOriginalPromo = Boolean(
+    order?.items?.some((it) => it.isPromotion || Number(it.discountAmount || 0) > 0),
+  );
+
+  // Live preview tính lại Khuyến mãi & COD khi thay đổi SL thực giao ở chế độ Giao một phần
+  useEffect(() => {
+    if (!isOpen || !order || deliveryResult !== 'DELIVERED_PARTIAL') {
+      setPromoPreview(null);
+      return undefined;
+    }
+
+    const paidItems = itemsState.filter((it) => !it.isPromotion);
+    const deliveredPaid = paidItems.filter((it) => Number(it.deliveredQty || 0) > 0);
+    const grossDelivered = deliveredPaid.reduce(
+      (sum, it) => sum + Number(it.deliveredQty || 0) * Number(it.unitPrice || 0),
+      0,
+    );
+
+    if (!hadOriginalPromo || deliveredPaid.length === 0) {
+      setPromoPreview({
+        grossDelivered,
+        newDiscount: 0,
+        newPayable: grossDelivered,
+        freeItems: [],
+      });
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const distId = order.distributorId || getActiveDistributorId(undefined, { allowAll: false }) || 1;
+        const res = await evaluateOrderPromotions({
+          distributorId: distId,
+          items: deliveredPaid.map((it) => ({
+            productId: it.productId,
+            quantity: Number(it.deliveredQty || 0),
+            unitPrice: Number(it.unitPrice || 0),
+          })),
+        });
+        if (!cancelled) {
+          const newDiscount = Number(res?.totalDiscountAmount || 0);
+          setPromoPreview({
+            grossDelivered,
+            newDiscount,
+            newPayable: Math.max(0, grossDelivered - newDiscount),
+            freeItems: res?.freeItems || [],
+          });
+        }
+      } catch {
+        if (!cancelled) setPromoPreview(null);
+      }
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, order, deliveryResult, itemsState, hadOriginalPromo]);
 
   if (!isOpen || !order) return null;
 
@@ -66,9 +132,22 @@ export default function ConfirmDeliveryModal({
     }));
   };
 
+  const getEffectiveDeliveredQty = (item) => {
+    if (item.isPromotion && deliveryResult === 'DELIVERED_PARTIAL' && promoPreview) {
+      const allowedGift = Math.min(
+        item.orderedQty,
+        (promoPreview.freeItems || [])
+          .filter((g) => String(g.productId) === String(item.productId))
+          .reduce((s, g) => s + Number(g.quantity || 0), 0),
+      );
+      return Math.min(Number(item.deliveredQty) || 0, allowedGift);
+    }
+    return Number(item.deliveredQty) || 0;
+  };
+
   // Tính tổng số lượng đặt, thực giao và rớt
   const totalOrdered = itemsState.reduce((sum, it) => sum + it.orderedQty, 0);
-  const totalDelivered = itemsState.reduce((sum, it) => sum + (Number(it.deliveredQty) || 0), 0);
+  const totalDelivered = itemsState.reduce((sum, it) => sum + getEffectiveDeliveredQty(it), 0);
   const totalFailed = Math.max(0, Math.round((totalOrdered - totalDelivered) * 10) / 10);
 
   // Submit xác nhận giao hàng
@@ -96,13 +175,14 @@ export default function ConfirmDeliveryModal({
     try {
       const itemsPayload = itemsState.map(it => ({
         itemId: it.itemId,
-        deliveredQty: Number(it.deliveredQty || 0),
+        deliveredQty: getEffectiveDeliveredQty(it),
         failedReason: notes
       }));
 
+      const distId = order.distributorId || getActiveDistributorId(undefined, { allowAll: false }) || 1;
       const res = await confirmStopDelivery(tripId, {
         orderId: order.id,
-        distributorId: 1,
+        distributorId: distId,
         deliveryResult,
         itemsDelivery: itemsPayload,
         notes: notes.trim(),
@@ -110,7 +190,7 @@ export default function ConfirmDeliveryModal({
       });
 
       notify.success(res.message || `Đã xác nhận kết quả giao đơn ${order.orderCode}`);
-      onDeliveryConfirmed && onDeliveryConfirmed();
+      if (onDeliveryConfirmed) onDeliveryConfirmed();
       onClose();
     } catch (err) {
       setError(err.message || 'Lỗi khi xác nhận giao hàng');
@@ -254,12 +334,19 @@ export default function ConfirmDeliveryModal({
                     </thead>
                     <tbody>
                       {itemsState.map(item => {
-                        const delivered = Number(item.deliveredQty) || 0;
+                        const delivered = getEffectiveDeliveredQty(item);
                         const failed = Math.max(0, item.orderedQty - delivered);
                         return (
                           <tr key={item.itemId}>
                             <td>
-                              <div style={{ fontWeight: 600, color: '#0f172a' }}>{item.productName}</div>
+                              <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                                {item.productName}{' '}
+                                {item.isPromotion && (
+                                  <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4, background: '#fef3c7', color: '#92400e', fontWeight: 700 }}>
+                                    Quà tặng KM
+                                  </span>
+                                )}
+                              </div>
                               <div style={{ fontSize: '11.5px', color: '#64748b' }}>
                                 SKU: <code>{item.productSku}</code> ({item.unit})
                               </div>
@@ -274,7 +361,9 @@ export default function ConfirmDeliveryModal({
                                 max={item.orderedQty}
                                 step="1"
                                 className="input-actual-qty"
-                                value={item.deliveredQty}
+                                value={delivered}
+                                disabled={item.isPromotion && hadOriginalPromo}
+                                title={item.isPromotion && hadOriginalPromo ? 'Quà tặng KM tự tính lại theo số lượng hàng mua thực giao' : undefined}
                                 onChange={(e) => handleQuantityChange(item.itemId, e.target.value)}
                               />
                             </td>
@@ -289,6 +378,23 @@ export default function ConfirmDeliveryModal({
                     </tbody>
                   </table>
                 </div>
+
+                {hadOriginalPromo && promoPreview && (
+                  <div className="partial-note-alert" style={{ background: '#eff6ff', borderColor: '#bfdbfe', color: '#1e40af', marginBottom: 8 }}>
+                    <AlertCircle size={15} />
+                    <span>
+                      <strong>Tính lại Khuyến mãi &amp; COD theo SL thực giao:</strong> Tiền hàng gốc{' '}
+                      <strong>{Math.round(promoPreview.grossDelivered).toLocaleString('vi-VN')} đ</strong>
+                      {' − '}Chiết khấu KM còn đạt{' '}
+                      <strong>{Math.round(promoPreview.newDiscount).toLocaleString('vi-VN')} đ</strong>
+                      {' = '}Phải thu COD mới:{' '}
+                      <strong style={{ color: '#047857' }}>
+                        {Math.round(promoPreview.newPayable).toLocaleString('vi-VN')} đ
+                      </strong>
+                      {promoPreview.newDiscount === 0 && ' (Đã bỏ chiết khấu KM do không còn đủ điều kiện)'}
+                    </span>
+                  </div>
+                )}
 
                 <div className="partial-note-alert">
                   <RotateCcw size={15} />

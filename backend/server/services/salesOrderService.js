@@ -2,7 +2,6 @@ import prisma from '../config/prisma.js';
 import { 
   findSalesOrdersByDistributor, 
   findSalesOrderById, 
-  findAvailableLotsByProduct,
   getTotalAvailableStock 
 } from '../repositories/salesOrderRepository.js';
 
@@ -886,7 +885,7 @@ export const updateOrderItemQuantity = async (orderId, itemId, newQuantity, dist
 export const createNewSalesOrder = async (orderData, distributorId = 1, createdById = null) => {
   const actualDistributorId = distributorId || orderData.distributorId || 1;
   const actualCreatedById = createdById || orderData.createdById || null;
-  const { retailerId, warehouseId, orderType = 'LATER', items, notes, orderDate, expectedDeliveryDate } = orderData;
+  const { retailerId, warehouseId, orderType = 'LATER', items, notes, orderDate } = orderData;
 
   if (!retailerId) throw new Error('Vui lòng chọn khách hàng / đại lý');
   if (!warehouseId) throw new Error('Vui lòng chọn kho xuất hàng');

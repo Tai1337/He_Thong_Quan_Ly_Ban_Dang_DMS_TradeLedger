@@ -4,19 +4,14 @@ import {
   Truck, 
   Plus, 
   Search, 
-  Filter, 
   RotateCcw, 
-  Scale, 
-  Package, 
   Clock, 
   CheckCircle2, 
   AlertTriangle, 
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Send,
   Lock,
-  User,
   Users,
   Printer,
   FileText
@@ -52,7 +47,7 @@ export default function DeliveryTripList() {
 
   // Trạng thái đội ngũ tài xế
   const [driverFleet, setDriverFleet] = useState([]);
-  const [loadingFleet, setLoadingFleet] = useState(false);
+  const [, setLoadingFleet] = useState(false);
 
   const isAllSelected = trips.length > 0 && trips.every(t => selectedTripIds.includes(t.id));
   const toggleSelectAll = () => {

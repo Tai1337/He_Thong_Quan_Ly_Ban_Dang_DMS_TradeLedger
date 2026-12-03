@@ -2,16 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Truck, 
-  Calendar, 
-  MapPin, 
   User, 
   Scale, 
-  FileText, 
   Search, 
   Check, 
   AlertCircle, 
-  CheckCircle2, 
-  Clock, 
   Phone,
   ChevronDown
 } from 'lucide-react';
@@ -167,7 +162,7 @@ export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrd
         }
       }
 
-      onSuccess && onSuccess();
+      if (onSuccess) onSuccess();
       onClose();
     } catch (err) {
       setError(err.message || 'Lỗi khi tạo chuyến xe mới');

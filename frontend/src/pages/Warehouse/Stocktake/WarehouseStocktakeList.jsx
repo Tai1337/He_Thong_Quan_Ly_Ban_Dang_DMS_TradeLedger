@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Printer, FileSpreadsheet, Eye } from 'lucide-react';
 import { getInventoryCounts, getWarehouses } from '../../../services/api';
@@ -64,11 +64,26 @@ const WarehouseStocktakeList = ({ user }) => {
     setSyncTime(`${hours}:${minutes} ${ampm}`);
   };
 
-  const fetchCounts = async () => {
+  const searchRef = useRef(filters.search);
+  useEffect(() => {
+    searchRef.current = filters.search;
+  }, [filters.search]);
+
+  const fetchCounts = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const queryParams = { ...filters, distributorId };
+      const queryParams = {
+        search: searchRef.current,
+        warehouseId: filters.warehouseId,
+        status: filters.status,
+        countType: filters.countType,
+        fromDate: filters.fromDate,
+        toDate: filters.toDate,
+        page: filters.page,
+        limit: filters.limit,
+        distributorId,
+      };
       if (activeTab === 'rejected') queryParams.status = 'REJECTED';
       else if (activeTab === 'draft') queryParams.status = 'DRAFT';
       else if (activeTab === 'waiting') queryParams.status = 'WAITING_APPROVAL';
@@ -83,10 +98,6 @@ const WarehouseStocktakeList = ({ user }) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchCounts();
   }, [
     filters.page,
     filters.limit,
@@ -96,7 +107,12 @@ const WarehouseStocktakeList = ({ user }) => {
     filters.fromDate,
     filters.toDate,
     activeTab,
+    distributorId,
   ]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => fetchCounts());
+  }, [fetchCounts]);
 
   const rejectedCount = counts.filter((c) => c.status === 'REJECTED').length;
   const draftCount = counts.filter((c) => c.status === 'DRAFT').length;

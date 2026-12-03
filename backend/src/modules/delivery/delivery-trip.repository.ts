@@ -109,7 +109,7 @@ export class DeliveryTripRepository {
 
   async findDeliveryTripById(tripId: string | number | bigint, distributorId?: string | number | bigint) {
     const where: any = { id: BigInt(tripId) };
-    if (distributorId) {
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
       where.distributorId = BigInt(distributorId);
     }
 
@@ -160,10 +160,13 @@ export class DeliveryTripRepository {
 
   async findAllocatedOrdersForDispatch(distributorId: string | number | bigint, warehouseId?: string | number | bigint) {
     const where: any = {
-      distributorId: BigInt(distributorId),
       status: 'ALLOCATED',
       deliveryTripId: null,
     };
+
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = BigInt(distributorId);
+    }
 
     if (warehouseId) {
       where.warehouseId = BigInt(warehouseId);

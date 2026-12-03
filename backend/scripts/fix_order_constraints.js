@@ -21,7 +21,7 @@ async function fixOrderConstraints() {
   for (const order of orders) {
     if (order.status === 'ALLOCATED' || order.status === 'SHIPPED') {
       let isFullyAllocated = true;
-      let needsReallocation = false;
+      let _needsReallocation = false;
 
       for (const item of order.items) {
         const orderQty = Number(item.quantity);

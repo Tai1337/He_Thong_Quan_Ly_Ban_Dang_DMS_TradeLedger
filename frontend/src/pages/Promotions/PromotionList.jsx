@@ -26,7 +26,7 @@ import AutoGeneratePromotionModal from './AutoGeneratePromotionModal';
 import PromotionCircularPrintModal from './PromotionCircularPrintModal';
 import CreatePromotionModal from './CreatePromotionModal';
 import DmsSectionPanel from '../../components/DmsUi/DmsSectionPanel';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './PromotionList.css';
 
 const getTodayStr = () => new Date().toISOString().slice(0, 10);

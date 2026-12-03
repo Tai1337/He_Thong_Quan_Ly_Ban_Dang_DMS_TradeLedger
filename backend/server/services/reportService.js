@@ -322,7 +322,7 @@ export const getRpt061Data = async (distributorId, filters = {}) => {
 /**
  * Xuất Excel chung với style chuẩn Enterprise
  */
-export const exportReportToExcel = async ({ title, headers, data, fileName }) => {
+export const exportReportToExcel = async ({ title, headers, data }) => {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet(title || 'Report');
 

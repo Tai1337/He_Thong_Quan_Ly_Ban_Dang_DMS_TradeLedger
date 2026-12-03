@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Printer, AlertTriangle, Layers, RotateCcw } from 'lucide-react';
+import { X, Printer, AlertTriangle, Layers } from 'lucide-react';
 import { getBatchDeliveryTrips } from '../../services/api';
 import RPT002PrintView from './Reports/RPT002PrintView';
 import './BatchPrintRPT002Modal.css';
@@ -9,36 +9,42 @@ export default function BatchPrintRPT002Modal({ isOpen, onClose, tripIds = [] })
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const tripIdsKey = tripIds.join(',');
+
   useEffect(() => {
-    if (!isOpen || tripIds.length === 0) {
-      setTripsData([]);
+    const ids = tripIdsKey ? tripIdsKey.split(',').filter(Boolean) : [];
+    if (!isOpen || ids.length === 0) {
+      Promise.resolve().then(() => setTripsData([]));
       return;
     }
 
     let isMounted = true;
-    setLoading(true);
-    setError('');
+    Promise.resolve().then(() => {
+      if (!isMounted) return;
+      setLoading(true);
+      setError('');
 
-    getBatchDeliveryTrips(tripIds, 1)
-      .then((data) => {
-        if (isMounted) {
-          setTripsData(data || []);
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        if (isMounted) {
-          setError(err.message || 'Không thể tải dữ liệu gộp chuyến xe');
-        }
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
+      getBatchDeliveryTrips(ids)
+        .then((data) => {
+          if (isMounted) {
+            setTripsData(data || []);
+          }
+        })
+        .catch((err) => {
+          console.error(err);
+          if (isMounted) {
+            setError(err.message || 'Không thể tải dữ liệu gộp chuyến xe');
+          }
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
+        });
+    });
 
     return () => {
       isMounted = false;
     };
-  }, [isOpen, JSON.stringify(tripIds)]);
+  }, [isOpen, tripIdsKey]);
 
   if (!isOpen) return null;
 

@@ -58,7 +58,7 @@ export default function TripReportPrintModal({
     setLoading(true);
     setError('');
 
-    getDeliveryTripDetail(tripId, 1)
+    getDeliveryTripDetail(tripId)
       .then((data) => {
         if (mounted) setTrip(data);
       })

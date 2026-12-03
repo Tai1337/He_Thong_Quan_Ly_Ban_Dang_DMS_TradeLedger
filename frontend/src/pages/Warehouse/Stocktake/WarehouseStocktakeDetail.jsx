@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import {
   submitInventoryCount,
   exportInventoryCountExcel,
 } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { printInventoryCount } from '../../../utils/printInventoryCount';
 import './WarehouseStocktakeDetail.css';
 
@@ -71,7 +71,7 @@ const WarehouseStocktakeDetail = ({ user }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterVarianceOnly, setFilterVarianceOnly] = useState(false);
 
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -109,11 +109,11 @@ const WarehouseStocktakeDetail = ({ user }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, distributorId]);
 
   useEffect(() => {
-    fetchDetail();
-  }, [id]);
+    Promise.resolve().then(() => fetchDetail());
+  }, [fetchDetail]);
 
   const canEdit = count?.status === 'DRAFT' || count?.status === 'REJECTED';
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   RotateCw,
   MoreHorizontal,
@@ -67,10 +67,10 @@ const ProfitLossTooltip = ({ active, payload, label }) => {
 };
 
 const ProfitLossStatement = () => {
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(() => ({
     fiscalYear: String(new Date().getFullYear()),
     periodicity: 'Theo Quý',
-  });
+  }));
   const [chartMode, setChartMode] = useState('combo');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -80,11 +80,14 @@ const ProfitLossStatement = () => {
     expense: true,
   });
 
-  const fetchData = async (signal) => {
+  const fetchData = useCallback(async (signal) => {
     setLoading(true);
     setError(null);
     try {
-      const result = await getProfitLossStatement(filters, signal);
+      const result = await getProfitLossStatement(
+        { fiscalYear: filters.fiscalYear, periodicity: filters.periodicity },
+        signal,
+      );
       setData(result);
     } catch (err) {
       if (err.name !== 'AbortError') {
@@ -93,15 +96,15 @@ const ProfitLossStatement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters.fiscalYear, filters.periodicity]);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchData(controller.signal);
+    Promise.resolve().then(() => fetchData(controller.signal));
     return () => controller.abort();
-  }, [filters.fiscalYear, filters.periodicity]);
+  }, [fetchData]);
 
-  const chartData = data?.chartData ?? [];
+  const chartData = useMemo(() => data?.chartData ?? [], [data]);
   const equation = data?.equation ?? {
     totalIncome: 0,
     totalExpense: 0,

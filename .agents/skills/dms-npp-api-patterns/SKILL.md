@@ -1,296 +1,151 @@
 ---
 name: dms-npp-api-patterns
 description: >
-  Hướng dẫn các mẫu code (patterns) chuẩn để viết API mới cho hệ thống DMS-NPP.
-  Kích hoạt khi người dùng muốn thêm API endpoint mới, viết controller,
-  thiết lập route, hoặc xử lý error trong backend.
+  Hướng dẫn các mẫu code (patterns) chuẩn để viết API mới cho hệ thống DMS-NPP trên NestJS + TypeScript.
+  Kích hoạt khi người dùng muốn thêm API endpoint mới, viết controller/service/repository,
+  thiết lập DTO validation, hoặc xử lý phân quyền và lỗi trong backend.
 ---
 
-# DMS-NPP API Development Patterns
+# DMS-NPP API Development Patterns (NestJS + TypeScript)
 
 ## Quy trình thêm API mới (Bắt buộc theo thứ tự)
 
 ```
-1. Tạo controller:  server/controllers/{tên}Controller.js
-2. Tạo routes:      server/routes/{tên}Routes.js
-3. Đăng ký vào:     server/index.js
-4. Thêm hàm fetch:  src/services/api.js
+1. DTO (nếu có body/query phức tạp): backend/src/modules/{module}/dto/*.dto.ts
+2. Repository (nếu query Prisma phức tạp): backend/src/modules/{module}/{module}.repository.ts
+3. Service (logic nghiệp vụ, $transaction, guard clause): backend/src/modules/{module}/{module}.service.ts
+4. Controller (route, Auth/Role decorator, gọi Service): backend/src/modules/{module}/{module}.controller.ts
+5. Module registration: backend/src/modules/{module}/{module}.module.ts (nếu thêm file mới)
+6. Frontend API wrapper: frontend/src/services/api.js
 ```
+
+> **Lưu ý:** KHÔNG thêm controller/route mới vào `backend/server/` (Express legacy).
 
 ---
 
-## Mẫu Controller chuẩn
+## Global Request Pipeline (`backend/src/app.module.ts`)
 
-```js
-// server/controllers/salesOrderController.js
-import prisma from '../config/prisma.js';
+1. `APP_GUARD`: `JwtAuthGuard` — mặc định yêu cầu JWT hợp lệ (`access_token` cookie hoặc `Authorization: Bearer ...`), trừ route có `@Public()`.
+2. `APP_GUARD`: `RolesGuard` — kiểm tra `@Roles(...)` và `@RequirePermissions(...)`; tài khoản `ADMIN` tự động pass.
+3. `APP_INTERCEPTOR`: `BigIntInterceptor` — tự động serialize mọi `BigInt` thành `string` và Prisma `Decimal` thành `number` trong JSON response.
+4. `APP_FILTER`: `HttpExceptionFilter` — chuẩn hóa lỗi JSON `{ error, message, statusCode, timestamp }`.
 
-// GET list với pagination và filter
-export const getOrders = async (req, res) => {
-  try {
-    const { page = 1, limit = 20, status, distributorId } = req.query;
+---
 
-    const where = {};
+## Mẫu Controller & Service & Repository chuẩn (NestJS)
+
+### 1. Repository (`sales-order.repository.ts`)
+```ts
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+
+@Injectable()
+export class SalesOrderRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findManyByDistributor(distributorId: bigint, { page, limit, status }: { page: number; limit: number; status?: string }) {
+    const where: any = { distributorId };
     if (status) where.status = status;
-    if (distributorId) where.distributorId = BigInt(distributorId);
 
-    const [orders, total] = await Promise.all([
-      prisma.salesOrder.findMany({
+    const [data, total] = await Promise.all([
+      this.prisma.salesOrder.findMany({
         where,
-        skip: (parseInt(page) - 1) * parseInt(limit),
-        take: parseInt(limit),
+        skip: (page - 1) * limit,
+        take: limit,
         orderBy: { createdAt: 'desc' },
         include: {
           retailer: true,
-          items: { include: { product: true } }
-        }
+          items: { include: { product: true } },
+        },
       }),
-      prisma.salesOrder.count({ where })
+      this.prisma.salesOrder.count({ where }),
     ]);
 
-    // Convert BigInt → String trước khi JSON.stringify
-    const sanitized = orders.map(o => ({
-      ...o,
-      id: o.id.toString(),
-      distributorId: o.distributorId.toString(),
-      retailerId: o.retailerId.toString(),
-      warehouseId: o.warehouseId.toString(),
-      retailer: { ...o.retailer, id: o.retailer.id.toString() },
-      items: o.items.map(i => ({
-        ...i,
-        id: i.id.toString(),
-        productId: i.productId.toString()
-      }))
-    }));
-
-    res.json({ data: sanitized, total, page: parseInt(page), limit: parseInt(limit) });
-  } catch (error) {
-    console.error('getOrders error:', error);
-    res.status(500).json({ error: 'Lỗi server nội bộ' });
+    return { data, total, page, limit };
   }
-};
+}
+```
 
-// GET single by ID
-export const getOrderById = async (req, res) => {
-  try {
-    const order = await prisma.salesOrder.findUnique({
-      where: { id: BigInt(req.params.id) },
-      include: {
-        retailer: true,
-        warehouse: true,
-        items: { include: { product: true } },
-        statusHistory: { orderBy: { changedAt: 'asc' } }
-      }
+### 2. Service (`sales-order.service.ts`) — Guard Clauses & Transaction
+```ts
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SalesOrderRepository } from './sales-order.repository';
+
+@Injectable()
+export class SalesOrderService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly salesOrderRepo: SalesOrderRepository,
+  ) {}
+
+  async getOrderDetail(id: bigint, distributorId?: bigint) {
+    const order = await this.prisma.salesOrder.findFirst({
+      where: { id, ...(distributorId ? { distributorId } : {}) },
+      include: { retailer: true, warehouse: true, items: { include: { product: true } } },
     });
-
-    if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
-
-    res.json({
-      ...order,
-      id: order.id.toString(),
-      // ... convert all BigInt fields
-    });
-  } catch (error) {
-    res.status(500).json({ error: 'Lỗi server nội bộ' });
+    if (!order) {
+      throw new NotFoundException('Không tìm thấy đơn hàng');
+    }
+    return order; // BigIntInterceptor tự convert BigInt/Decimal
   }
-};
 
-// POST create
-export const createOrder = async (req, res) => {
-  const { distributorId, retailerId, warehouseId, orderType, items } = req.body;
-
-  try {
-    // Validation
-    if (!items || items.length === 0) {
-      return res.status(400).json({ error: 'Đơn hàng phải có ít nhất 1 sản phẩm' });
+  async cancelOrder(id: bigint, reason: string, changedById?: bigint) {
+    if (!reason?.trim()) {
+      throw new BadRequestException('Vui lòng nhập lý do hủy đơn');
     }
 
-    const order = await prisma.salesOrder.create({
-      data: {
-        orderCode: `SO-${Date.now()}`,  // Hoặc dùng hàm generate code riêng
-        distributorId: BigInt(distributorId),
-        retailerId: BigInt(retailerId),
-        warehouseId: BigInt(warehouseId),
-        orderType: orderType || 'LATER',
-        items: {
-          create: items.map(item => ({
-            productId: BigInt(item.productId),
-            quantity: item.quantity,
-            unitPrice: item.unitPrice,
-            isPromotion: item.isPromotion || false
-          }))
-        }
-      },
-      include: { items: true }
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.salesOrder.findUnique({ where: { id } });
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
+      // ... xử lý hoàn reserved & ghi orderStatusHistory
     });
-
-    res.status(201).json({ message: 'Tạo đơn hàng thành công', id: order.id.toString() });
-  } catch (error) {
-    console.error('createOrder error:', error);
-    res.status(500).json({ error: 'Lỗi server nội bộ' });
   }
-};
+}
+```
 
-// PATCH update status
-export const updateOrderStatus = async (req, res) => {
-  const { id } = req.params;
-  const { toStatus, changedById } = req.body;
+### 3. Controller (`sales.controller.ts`) — Phân quyền & DTO
+```ts
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { SalesOrderService } from './sales-order.service';
 
-  try {
-    const order = await prisma.salesOrder.findUnique({ where: { id: BigInt(id) } });
-    if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
+@Controller('sales-orders')
+export class SalesController {
+  constructor(private readonly salesOrderService: SalesOrderService) {}
 
-    await prisma.$transaction([
-      prisma.salesOrder.update({
-        where: { id: BigInt(id) },
-        data: { status: toStatus }
-      }),
-      prisma.orderStatusHistory.create({
-        data: {
-          salesOrderId: BigInt(id),
-          fromStatus: order.status,
-          toStatus,
-          changedById: changedById ? BigInt(changedById) : null
-        }
-      })
-    ]);
-
-    res.json({ message: 'Cập nhật trạng thái thành công' });
-  } catch (error) {
-    res.status(500).json({ error: 'Lỗi server nội bộ' });
+  @Get(':id')
+  getOne(@Param('id') id: string, @CurrentUser() user: any) {
+    const distId = user?.roleCode === 'ADMIN' ? undefined : BigInt(user.distributorId);
+    return this.salesOrderService.getOrderDetail(BigInt(id), distId);
   }
-};
+
+  @Roles('ADMIN', 'ACCOUNTANT', 'SALES')
+  @Patch(':id/cancel')
+  cancel(@Param('id') id: string, @Body('reason') reason: string, @CurrentUser() user: any) {
+    return this.salesOrderService.cancelOrder(BigInt(id), reason, user?.id ? BigInt(user.id) : undefined);
+  }
+}
 ```
 
 ---
 
-## Mẫu Routes chuẩn
+## Frontend API Wrapper (`frontend/src/services/api.js`)
+
+Mọi component chỉ import từ `src/services/api.js`, tuyệt đối không gọi `fetch()` trực tiếp:
 
 ```js
-// server/routes/salesOrderRoutes.js
-import express from 'express';
-import { getOrders, getOrderById, createOrder, updateOrderStatus } from '../controllers/salesOrderController.js';
-
-const router = express.Router();
-
-export const setupSalesOrderRoutes = () => {
-  router.get('/', getOrders);
-  router.get('/:id', getOrderById);
-  router.post('/', createOrder);
-  router.patch('/:id/status', updateOrderStatus);
-  return router;
-};
-
-export default router;
+export async function getSalesOrders(params = {}) {
+  const query = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+  ).toString();
+  return request(`/sales-orders${query ? `?${query}` : ''}`);
+}
 ```
 
----
+## Quy tắc Response Format chuẩn
 
-## Đăng ký route vào server/index.js
-
-```js
-// server/index.js – thêm vào phần Routes
-import { setupSalesOrderRoutes } from './routes/salesOrderRoutes.js';
-
-// Dưới dòng setupAuthRoutes:
-app.use('/api/sales-orders', setupSalesOrderRoutes());
-```
-
----
-
-## Mẫu API service chuẩn (Frontend)
-
-```js
-// src/services/api.js – thêm các hàm mới
-const API_URL = 'http://localhost:3001/api';
-
-export const getSalesOrders = async (params = {}) => {
-  const query = new URLSearchParams(params).toString();
-  const res = await fetch(`${API_URL}/sales-orders?${query}`);
-  if (!res.ok) throw new Error('Lỗi tải danh sách đơn hàng');
-  return res.json();
-};
-
-export const createSalesOrder = async (data) => {
-  const res = await fetch(`${API_URL}/sales-orders`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.error);
-  return json;
-};
-```
-
----
-
-## Các lưu ý quan trọng
-
-### BigInt conversion
-```js
-// Luôn convert khi nhận từ request
-const id = BigInt(req.params.id);
-
-// Luôn convert khi gửi response
-const response = { id: record.id.toString() };
-```
-
-### Prisma Transaction
-```js
-// Dùng transaction khi cần cập nhật nhiều bảng cùng lúc
-await prisma.$transaction([
-  prisma.bảng1.update(...),
-  prisma.bảng2.create(...)
-]);
-```
-
-### Naming convention cho API endpoints
-| Hành động | Method | Endpoint |
-|-----------|--------|----------|
-| Lấy danh sách | GET | `/api/sales-orders` |
-| Lấy chi tiết | GET | `/api/sales-orders/:id` |
-| Tạo mới | POST | `/api/sales-orders` |
-| Cập nhật | PUT | `/api/sales-orders/:id` |
-| Cập nhật trạng thái | PATCH | `/api/sales-orders/:id/status` |
-| Xóa mềm | DELETE | `/api/sales-orders/:id` |
-| Danh sách chuyến xe hàng về (D+3) | GET | `/api/purchase/receiving/trips` |
-| Chi tiết chuyến xe hàng về | GET | `/api/purchase/receiving/trips/:tripId` |
-| Nhập kho thực tế chuyến xe | POST | `/api/purchase/receiving/trips/:tripId/receive` |
-
----
-
-## Chuẩn Kiến Trúc Phân Tầng 3-Tier (Clean Architecture)
-
-Để đảm bảo tuân thủ nghiêm ngặt nguyên tắc SOLID và Design Patterns, mọi tính năng backend PHẢI tuân thủ luồng:
-
-```
-[HTTP Request] 
-      ↓
-[Routes]         → server/routes/{entity}Routes.js
-      ↓
-[Controller]     → server/controllers/{entity}Controller.js (Parse req, Guard clauses, Gọi Service, Format res)
-      ↓
-[Service Layer]  → server/services/{entity}Service.js (Nghiệp vụ, Transaction, Rule checking)
-      ↓
-[Repository]     → server/repositories/{entity}Repository.js (Prisma queries, Data Isolation theo distributorId)
-      ↓
-[Database MySQL]
-```
-
-### Phía Frontend:
-```
-[React Page / View Component] (Chỉ hiển thị UI & kích hoạt action)
-      ↓
-[Custom Hook]    → src/hooks/use{Entity}.js (Quản lý state, loading, error, refetch)
-      ↓
-[API Service]    → src/services/api.js (fetch HTTP sang Backend)
-```
-
-### Quy tắc đặt tên file
-- Controller: `camelCase` + `Controller.js` (VD: `salesOrderController.js`, `purchaseReceivingController.js`)
-- Routes: `camelCase` + `Routes.js` (VD: `salesOrderRoutes.js`, `purchaseReceivingRoutes.js`)
-- Services: `camelCase` + `Service.js` (VD: `salesOrderService.js`, `purchaseReceivingService.js`)
-- Repositories: `camelCase` + `Repository.js` (VD: `salesOrderRepository.js`, `purchaseReceivingRepository.js`)
-- Frontend Hooks: `use` + `PascalCase.js` (VD: `useSalesOrders.js`, `useInboundDeliveryTrips.js`)
-
+- **Danh sách có phân trang (LSP):** Luôn trả về `{ data, total, page, limit }` (hoặc kèm `pagination` nếu module đó đang quy định).
+- **Lỗi HTTP:** Dùng NestJS built-in exceptions (`BadRequestException` 400, `UnauthorizedException` 401, `ForbiddenException` 403, `NotFoundException` 404) để `HttpExceptionFilter` format đồng nhất.
+- **Data Isolation:** Mọi truy vấn đọc/ghi của user không phải `ADMIN` đều phải ràng buộc theo `distributorId`.

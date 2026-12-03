@@ -412,7 +412,7 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
         setSubmitting(false);
       }
     },
-    [isEditMode, editingOrder, warehouseId, supplierId, expectedDate, notes, items, orderId],
+    [isEditMode, editingOrder, warehouseId, selectedWarehouse, supplierId, expectedDate, notes, items, orderId],
   );
 
   return {

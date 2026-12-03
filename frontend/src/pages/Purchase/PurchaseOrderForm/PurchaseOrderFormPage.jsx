@@ -23,7 +23,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { usePurchaseOrderForm } from '../../../hooks/usePurchaseOrderForm';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './PurchaseOrderFormPage.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(Math.round(val || 0));

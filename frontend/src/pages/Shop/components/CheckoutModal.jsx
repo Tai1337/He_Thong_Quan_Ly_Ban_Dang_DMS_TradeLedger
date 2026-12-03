@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   X, 
-  CreditCard, 
   Banknote, 
   QrCode, 
   Copy, 

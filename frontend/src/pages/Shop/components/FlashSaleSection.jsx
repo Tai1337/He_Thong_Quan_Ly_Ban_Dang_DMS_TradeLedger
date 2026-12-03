@@ -2,11 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Zap, 
-  ChevronRight, 
   Clock, 
   ShoppingCart, 
   Flame,
-  Check,
   Package
 } from 'lucide-react';
 import './FlashSaleSection.css';
@@ -14,7 +12,7 @@ import './FlashSaleSection.css';
 export default function FlashSaleSection({ 
   products = [], 
   onAddToCart, 
-  onOpenDetail,
+  onOpenDetail: _onOpenDetail,
   customer 
 }) {
   const navigate = useNavigate();
@@ -108,7 +106,7 @@ function FlashCard({ product, customer, idx, onAddToCart, navigate }) {
   const handleAdd = (e) => {
     e.stopPropagation();
     setIsAdding(true);
-    onAddToCart && onAddToCart(product, 1);
+    if (onAddToCart) onAddToCart(product, 1);
     setTimeout(() => setIsAdding(false), 400);
   };
 

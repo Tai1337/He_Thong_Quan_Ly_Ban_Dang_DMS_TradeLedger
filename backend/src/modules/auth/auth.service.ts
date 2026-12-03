@@ -21,8 +21,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private readonly eventsGateway: EventsGateway,
   ) {
-    this.jwtSecret =
-      this.configService.get<string>('JWT_SECRET') || 'YOUR_PASSWORD';
+    this.jwtSecret = this.configService.getOrThrow<string>('JWT_SECRET');
   }
 
   /**
@@ -77,6 +76,10 @@ export class AuthService {
     this.eventsGateway.forceLogout(
       user.username,
       'Tài khoản của bạn vừa đăng nhập trên một thiết bị khác. Phiên hiện tại đã kết thúc.',
+      {
+        userId: user.id.toString(),
+        email: user.email || undefined,
+      },
     );
 
     // Sinh cặp Access Token (15 phút) và Refresh Token (7 ngày)

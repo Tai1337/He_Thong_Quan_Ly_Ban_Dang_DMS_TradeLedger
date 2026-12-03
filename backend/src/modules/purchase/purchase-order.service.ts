@@ -6,10 +6,6 @@ import ExcelJS from 'exceljs';
 import {
   PurchaseOrderRepository,
   PurchaseOrderFilters,
-  findPurchaseOrders,
-  findAllPurchaseOrdersForExport,
-  findPurchaseOrderById,
-  findPurchaseOrderDiscrepancies,
 } from './purchase-order.repository';
 import {
   CreatePurchaseOrderDto,

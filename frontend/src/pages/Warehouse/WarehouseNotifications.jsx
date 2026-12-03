@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCheck, Circle } from 'lucide-react';
 import {
@@ -6,7 +6,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
 } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import { Button } from '../../components/ui/button';
 import { PageHeader, FilterToolbar, StatusBadge, DataTable } from '../../components/shared';
 import '../Inventory/InventoryCount/InventoryCountList.css';
@@ -22,7 +22,7 @@ const WarehouseNotifications = () => {
   const [search, setSearch] = useState('');
   const [syncTime, setSyncTime] = useState('');
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     setLoading(true);
     try {
       const res = await getNotifications({
@@ -40,11 +40,11 @@ const WarehouseNotifications = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab, notify]);
 
   useEffect(() => {
-    fetchNotifications();
-  }, [activeTab]);
+    Promise.resolve().then(() => fetchNotifications());
+  }, [fetchNotifications]);
 
   const handleMarkAllRead = async () => {
     try {

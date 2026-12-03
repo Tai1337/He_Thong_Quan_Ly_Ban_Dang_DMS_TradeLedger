@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardCheck, Truck, Bell, ArrowRight } from 'lucide-react';
 import {
@@ -23,7 +23,7 @@ const WarehouseDashboard = ({ user }) => {
   const [notifications, setNotifications] = useState([]);
   const [error, setError] = useState('');
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -40,11 +40,11 @@ const WarehouseDashboard = ({ user }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [distributorId]);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    Promise.resolve().then(() => fetchDashboardData());
+  }, [fetchDashboardData]);
 
   const rejectedCounts = counts.filter((c) => c.status === 'REJECTED');
   const draftCounts = counts.filter((c) => c.status === 'DRAFT');

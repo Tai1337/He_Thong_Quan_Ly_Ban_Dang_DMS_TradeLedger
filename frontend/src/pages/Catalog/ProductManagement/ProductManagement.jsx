@@ -1,24 +1,18 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Package,
   Plus,
   Search,
-  Filter,
   Sparkles,
   Store,
   ClipboardCheck,
   CheckCircle2,
-  Ban,
-  TrendingUp,
   ThumbsUp,
-  ArrowRight,
   RefreshCw,
   ShoppingBag,
   Award,
-  Layers,
   Check,
   Copy,
-  Info,
   TestTube,
 } from 'lucide-react';
 import {
@@ -48,7 +42,7 @@ export default function ProductManagement() {
     totalReadyToApprove: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [, setErrorMsg] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [copiedSku, setCopiedSku] = useState(null);
 
@@ -423,7 +417,6 @@ export default function ProductManagement() {
                 {products.map((p) => {
                   const isSample = p.productType === 'SAMPLE';
                   const isCommercial = p.productType === 'COMMERCIAL';
-                  const isRejected = p.productType === 'REJECTED';
                   const stats = p.samplingStats || {};
 
                   return (

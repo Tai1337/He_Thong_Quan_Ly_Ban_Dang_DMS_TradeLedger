@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Download, RotateCw } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -23,7 +23,7 @@ const DistributorPerformanceReport = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -34,11 +34,11 @@ const DistributorPerformanceReport = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fiscalYear]);
 
   useEffect(() => {
-    loadData();
-  }, [fiscalYear]);
+    Promise.resolve().then(() => loadData());
+  }, [loadData]);
 
   const summary = data?.summary || {};
   const rows = data?.rows || [];

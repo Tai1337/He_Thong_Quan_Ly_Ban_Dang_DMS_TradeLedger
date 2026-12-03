@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './ReportsPrint.css';
 
 const formatMoney = (val) =>
@@ -8,16 +9,40 @@ const formatNumber = (val) =>
 
 export default function RPT006PrintView({ trip = {}, accountantName = 'Kế toán công nợ' }) {
   const orders = trip.orders || trip.salesOrders || [];
-  const printDate = new Date().toLocaleString('vi-VN');
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
-  const totalCodToCollect = orders.reduce((sum, o) => {
-    const cod = o.codAmount !== undefined ? Number(o.codAmount) : Number(o.totalAmount || 0) - Number(o.paidAmount || 0);
-    return sum + Math.max(0, cod);
-  }, 0);
+  const getOrderMetrics = (ord) => {
+    const isFailed = ord.status === 'DELIVERY_FAILED';
+    const orderedPkg = (ord.items || []).reduce((s, it) => s + Number(it.quantity || 0), 0);
+    const deliveredPkg =
+      ord.totalDeliveredQty !== undefined
+        ? Number(ord.totalDeliveredQty)
+        : (ord.items || []).reduce((s, it) => {
+            if (isFailed) return s;
+            const dq =
+              it.deliveredQuantity !== null && it.deliveredQuantity !== undefined
+                ? Number(it.deliveredQuantity)
+                : Number(it.quantity || 0);
+            return s + dq;
+          }, 0);
+    const failedPkg =
+      ord.totalFailedQty !== undefined
+        ? Number(ord.totalFailedQty)
+        : Math.max(0, orderedPkg - deliveredPkg);
+    const cod =
+      ord.codAmount !== undefined
+        ? Number(ord.codAmount)
+        : Math.max(0, Number(ord.effectiveAmount ?? ord.totalAmount ?? 0) - Number(ord.paidAmount || 0));
+    const originalTotal = Number(ord.totalAmount || 0);
+    const droppedValue = Number(ord.droppedValue || 0);
+    const hasDropped = failedPkg > 0 || isFailed || droppedValue > 0;
+    return { orderedPkg, deliveredPkg, failedPkg, cod: Math.max(0, cod), originalTotal, droppedValue, hasDropped, isFailed };
+  };
 
-  const totalPackages = orders.reduce((sum, o) => {
-    return sum + (o.items || []).reduce((s, it) => s + Number(it.quantity || 0), 0);
-  }, 0);
+  const totalCodToCollect = orders.reduce((sum, o) => sum + getOrderMetrics(o).cod, 0);
+  const totalOrderedPackages = orders.reduce((sum, o) => sum + getOrderMetrics(o).orderedPkg, 0);
+  const totalDeliveredPackages = orders.reduce((sum, o) => sum + getOrderMetrics(o).deliveredPkg, 0);
+  const totalFailedPackages = orders.reduce((sum, o) => sum + getOrderMetrics(o).failedPkg, 0);
 
   return (
     <div className="rpt-print-document rpt-006-document">
@@ -94,8 +119,15 @@ export default function RPT006PrintView({ trip = {}, accountantName = 'Kế toá
           <tbody>
             {orders.map((ord, idx) => {
               const retailer = ord.retailer || {};
-              const pkgCount = (ord.items || []).reduce((s, it) => s + Number(it.quantity || 0), 0);
-              const cod = ord.codAmount !== undefined ? Number(ord.codAmount) : Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0);
+              const {
+                orderedPkg,
+                deliveredPkg,
+                failedPkg,
+                cod,
+                originalTotal,
+                hasDropped,
+                isFailed,
+              } = getOrderMetrics(ord);
 
               return (
                 <tr key={ord.id || idx}>
@@ -104,11 +136,30 @@ export default function RPT006PrintView({ trip = {}, accountantName = 'Kế toá
                   <td>
                     <div className="font-bold">{retailer.name || 'Khách vãng lai'}</div>
                     {retailer.code && <span style={{ fontSize: '11px', color: '#64748b' }}>[{retailer.code}]</span>}
+                    {hasDropped && ord.deliveryNotes && (
+                      <span className="rpt-sub-muted">{ord.deliveryNotes}</span>
+                    )}
                   </td>
                   <td style={{ fontSize: '11px' }}>{retailer.address || 'Tại quầy'}</td>
                   <td className="text-center" style={{ fontSize: '11px' }}>{retailer.phone || 'N/A'}</td>
-                  <td className="text-center font-bold">{formatNumber(pkgCount)}</td>
-                  <td className="text-right font-bold text-blue-900">{formatMoney(cod)}</td>
+                  <td className="text-center font-bold">
+                    {hasDropped ? (
+                      <>
+                        {formatNumber(deliveredPkg)} / {formatNumber(orderedPkg)}
+                        <span className="rpt-sub-failed">
+                          {isFailed ? 'Thất bại' : `Rớt: -${formatNumber(failedPkg)}`}
+                        </span>
+                      </>
+                    ) : (
+                      formatNumber(deliveredPkg)
+                    )}
+                  </td>
+                  <td className="text-right font-bold text-blue-900">
+                    {formatMoney(cod)}
+                    {hasDropped && originalTotal > cod && (
+                      <span className="rpt-sub-muted">Đơn gốc: {formatMoney(originalTotal)}</span>
+                    )}
+                  </td>
                   <td className="text-right" style={{ color: '#cbd5e1' }}>..................</td>
                   <td className="text-center" style={{ fontSize: '10px' }}>[TM/CK/Nợ]</td>
                   <td className="text-center" style={{ color: '#cbd5e1' }}>[ &nbsp;&nbsp;&nbsp;&nbsp; ]</td>
@@ -119,7 +170,14 @@ export default function RPT006PrintView({ trip = {}, accountantName = 'Kế toá
           <tfoot>
             <tr className="rpt-table-total-row">
               <td colSpan={5} className="text-right font-bold">TỔNG CỘNG ({orders.length} ĐIỂM GIAO):</td>
-              <td className="text-center font-bold text-blue-900">{formatNumber(totalPackages)}</td>
+              <td className="text-center font-bold text-blue-900">
+                {formatNumber(totalDeliveredPackages)}
+                {totalFailedPackages > 0 && (
+                  <span className="rpt-sub-failed">
+                    Đặt {formatNumber(totalOrderedPackages)} • Rớt -{formatNumber(totalFailedPackages)}
+                  </span>
+                )}
+              </td>
               <td className="text-right font-bold text-blue-900" style={{ fontSize: '13.5px' }}>
                 {formatMoney(totalCodToCollect)}
               </td>

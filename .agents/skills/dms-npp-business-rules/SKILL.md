@@ -1,176 +1,99 @@
 ---
 name: dms-npp-business-rules
 description: >
-  Tài liệu hóa các quy tắc nghiệp vụ quan trọng của hệ thống DMS-NPP.
-  Kích hoạt khi người dùng cần hiểu luồng xử lý đơn hàng, quy trình kho hàng,
-  logic phân quyền, hay bất kỳ quy tắc nghiệp vụ nào của hệ thống.
+  Tài liệu hóa các quy tắc nghiệp vụ chuẩn xác của hệ thống DMS-NPP TradeLedger.
+  Kích hoạt khi người dùng cần hiểu luồng xử lý đơn bán hàng, giao hàng một phần & COD,
+  PO duyệt 2 cấp, kho hàng FEFO, khuyến mãi & bù trừ, hay phân quyền đa NPP.
 ---
 
-# DMS-NPP Business Rules
+# DMS-NPP Business Rules (Cập nhật theo NestJS Backend)
 
 ## 1. Quy trình Đơn hàng bán (Sales Order Flow)
 
 ```
 PENDING → SUBMITTED → ALLOCATED → SHIPPED → DELIVERED → INVOICED → PAID
-                                                                   ↘ CANCELLED (từ bất kỳ bước nào)
+   │          │           │           └─► DELIVERY_FAILED
+   └──────────┴───────────┴──────────────► CANCELLED
 ```
 
-| Trạng thái | Ý nghĩa | Ai thực hiện |
-|-----------|---------|-------------|
-| PENDING | Vừa tạo, chờ xác nhận | Hệ thống tự tạo |
-| SUBMITTED | Đã submit, chờ phân bổ kho | Sale person |
-| ALLOCATED | Đã phân bổ lô hàng | Thủ kho |
-| SHIPPED | Đã giao cho tài xế | Thủ kho / Điều phối |
-| DELIVERED | Đã giao đến đại lý | Tài xế xác nhận |
-| INVOICED | Đã xuất hóa đơn | Kế toán |
-| PAID | Đã thanh toán | Kế toán |
-| CANCELLED | Hủy đơn | Quản lý |
+| Trạng thái | Ý nghĩa |
+|---|---|
+| `PENDING` | Mới tạo (ERP hoặc Web Shop `R-...`) |
+| `SUBMITTED` | Đã gửi chờ duyệt & phân bổ tồn kho |
+| `ALLOCATED` | Đã phân bổ lô **FEFO** và **giữ chỗ (`quantityReserved`)**, sẵn sàng xếp chuyến xe |
+| `SHIPPED` | Đã xếp lên chuyến xe Outbound xuất bến |
+| `DELIVERED` | Đã giao hàng thành công (toàn bộ hoặc một phần), cập nhật `deliveredQuantity`/`failedQuantity`, trừ tồn kho thật |
+| `DELIVERY_FAILED` | Giao thất bại hoàn toàn, hoàn giữ chỗ tồn kho |
+| `INVOICED` / `PAID` | Đã xuất hóa đơn / Đã thu tiền hoàn tất |
+| `CANCELLED` | Đã hủy (nếu hủy từ `ALLOCATED`, hoàn lại `quantityReserved`) |
 
-**Quy tắc bắt buộc:**
-- Mỗi thay đổi trạng thái PHẢI ghi vào `order_status_history`
-- Khi ALLOCATED: trừ tồn kho (`stock_balances`) và tạo `inventory_transaction` (direction: OUT)
-- Khi CANCELLED sau ALLOCATED: hoàn kho lại (direction: IN)
+**Quy tắc tồn kho bắt buộc khi bán hàng:**
+- **Khi `ALLOCATED`:** Chỉ **tăng `stock_balances.quantity_reserved`** và tạo bản ghi `sales_order_item_allocations` theo lô **FEFO** (`expiryDate ASC, id ASC`, chỉ lấy lô `GOOD` chưa hết hạn). **CHƯA trừ `quantity_on_hand`**.
+- **Khi `DELIVERED`:** Mới **trừ cả `quantity_on_hand` và `quantity_reserved`** theo số lượng thực giao, đồng thời ghi sổ cái bất biến `inventory_transactions` (`direction: OUT`, `referenceType: SALES_ORDER`).
+- Mọi thay đổi trạng thái/số lượng đều phải ghi vào `order_status_history`.
 
 ---
 
-## 2. Quy trình Đơn mua hàng & Nhập kho đặt hàng (Purchase Order & Inbound Receiving Flow)
+## 2. Quy trình Giao hàng một phần, Hàng rớt, Tính lại KM & COD (`DeliveryTripService`)
 
-```
-[Lập Đơn mua hàng PO] → PO (WAITING_RECEIVE) + DeliveryTrip INBOUND (SHIPPING, D+3)
-                         ↓
-[Ngày D+3 Hàng về] → Kế toán/Thủ kho kiểm đếm thực tế
-                         ↓
-               Nhận một phần hay toàn bộ?
-                ├── Nhận đủ: PO (COMPLETED) + Trip (COMPLETED)
-                └── Nhận một phần: PO (PARTIALLY_RECEIVED) + Trip (SHIPPING)
-```
-
-**Quy tắc Nhập kho theo Chuyến xe hàng về (Inbound Goods Receiving):**
-- Màn hình `/purchase/receiving`: Lọc các chuyến xe hàng về (`tripType: INBOUND`) đã đến hoặc quá ngày giao dự kiến (`expectedDeliveryDate <= TODAY`).
-- Khi tiến hành Nhập kho (`POST /api/purchase/receiving/trips/:tripId/receive`):
-  1. Cập nhật số lượng thực nhận tích lũy vào `purchase_order_items.quantity_received`.
-  2. Tạo hoặc tìm kiếm `stock_lots`:
-     - Trạng thái bắt buộc: `GOOD` (thuộc enum `StockStatus` gồm `GOOD`, `DEFECTIVE`, `EXPIRED`).
-     - Ghi nhận `manufacture_date` (NSX) và `expiry_date` (HSD).
-  3. Cập nhật tồn kho thực tế: Tăng `quantity_on_hand` trong bảng `stock_balances`.
-  4. Ghi nhận giao dịch kho: Tạo bản ghi trong `inventory_transactions` với `direction: 'IN'`, `reference_type: 'PURCHASE_ORDER'`.
-  5. Cập nhật trạng thái:
-     - Nếu tất cả items trong PO đã nhận đủ (`quantity_received >= quantity`) → PO chuyển `COMPLETED`. Ngược lại nếu đã nhận $> 0$ → `PARTIALLY_RECEIVED`.
-     - Nếu tất cả PO thuộc chuyến xe đã hoàn tất → Chuyến xe chuyển `COMPLETED`.
+Khi tài xế/kế toán xác nhận giao hàng tại điểm dừng trên chuyến xe `OUTBOUND`:
+- Nếu khách **nhận đủ**: giao toàn bộ `deliveredQuantity = quantity`, `failedQuantity = 0`.
+- Nếu khách **nhận một phần / rớt hàng**:
+  1. Cập nhật `deliveredQuantity` và `failedQuantity` trên từng `SalesOrderItem`; phần hàng rớt được giải phóng giữ chỗ (`quantityReserved`) và giữ lại trên kho theo biên bản chốt chuyến.
+  2. **Đánh giá lại khuyến mãi (`PromotionService`):** Tính lại ngưỡng điều kiện khuyến mãi trên **số lượng thực giao (`deliveredQuantity`)**. Nếu không còn đạt điều kiện khuyến mãi (`BUY_N_GET_M`, `COMBO`, `PERCENTAGE`, `INVOICE_DISCOUNT`), hệ thống loại bỏ chiết khấu/quà tặng không còn hợp lệ để tránh thất thoát khuyến mãi.
+  3. **Tính lại COD & Hóa đơn:** Tổng giá trị đơn thực giao, `Invoice.totalAmount` và `codAmount` / `totalCodCollected` được tính lại khớp với hàng thực giao + khuyến mãi sau điều chỉnh.
+  4. **Đồng bộ chứng từ RPT004 & RPT006:** Phiếu giao nhận (`RPT004`) và Bảng kê thu tiền (`RPT006`) phản ánh chính xác số lượng đặt – số lượng thực giao – hàng rớt – chiết khấu thực tế – tiền COD phải thu của từng đơn trên chuyến.
 
 ---
 
-## 3. Quy trình Kiểm kê (Inventory Count Flow)
+## 3. Quy trình Đơn mua hàng (PO duyệt 2 cấp) & Nhập kho D+3
 
 ```
-DRAFT → WAITING_APPROVAL → APPROVED → COMPLETED
-                        ↘ REJECTED
+DRAFT → PENDING_APPROVAL → WAITING_RECEIVE (+ Trip INBOUND D+3) → PARTIALLY_RECEIVED → COMPLETED
+                └────────► REJECTED (bắt buộc kèm lý do từ chối)
 ```
 
-**Quy tắc:**
-- Khi APPROVED: hệ thống tự động tạo `inventory_adjustment` để điều chỉnh `stock_balances` theo `actual_quantity`
-- `variance = actual_quantity - system_quantity`
-- Variance âm → xuất kho, Variance dương → nhập kho
+- NPP lập PO (`DRAFT` hoặc gửi ngay `PENDING_APPROVAL`), có thể áp dụng cấn trừ tiền mặt & hàng tặng từ phiếu thu hồi khuyến mãi đã duyệt (`PromotionClaim`).
+- Công ty chủ quản (`ADMIN`) duyệt (`WAITING_RECEIVE`) hoặc từ chối (`REJECTED` kèm lý do) và bắn thông báo real-time (`PO_SUBMITTED`, `PO_APPROVED`, `PO_REJECTED`).
+- Khi hàng về kho (`POST /api/purchase/receiving/trips/:tripId/receive`): cập nhật `quantityReceived`, tìm/tạo `StockLot` (`GOOD`, NSX, HSD), tăng `quantityOnHand`, ghi `InventoryTransaction` (`IN`, `PURCHASE_ORDER`), cập nhật trạng thái PO & DeliveryTrip `INBOUND`.
 
 ---
 
-## 4. Quy trình Điều phối kho (Stock Transfer Flow)
+## 4. Quy trình Kiểm kê (Inventory Count) & Sổ cái Kho
 
 ```
-DRAFT → WAITING_APPROVAL → APPROVED → COMPLETED
-                        ↘ REJECTED
+DRAFT → WAITING_APPROVAL → COMPLETED (hoặc REJECTED -> chỉnh sửa kiểm lại)
 ```
-
-**Quy tắc:**
-- Khi APPROVED: trừ `stock_balances` tại `from_warehouse`, cộng vào `to_warehouse`
-- Phải tạo 2 `inventory_transaction`: 1 OUT tại from, 1 IN tại to
+- `variance = actualQuantity - systemQuantity`.
+- Khi `ADMIN` duyệt (`STOCKTAKE_APPROVED`): tự động sinh `InventoryAdjustment`, điều chỉnh `stock_balances.quantityOnHand` và ghi `InventoryTransaction` (`INVENTORY_COUNT`).
+- Bất biến tồn kho: `quantityAvailable = Math.max(0, quantityOnHand - quantityReserved)`, và `inventory_transactions` là sổ cái bất biến không xóa/sửa ngược.
 
 ---
 
-## 5. Quy trình Mua Hàng & Nhập Kho Đặt Hàng (Purchase Order Flow)
+## 5. Khuyến mãi (4 loại) & Thu hồi Khuyến mãi (`PromotionClaim`)
 
-Quy trình vận hành mua hàng từ Nhà cung cấp:
-
-```
-[Lập Đơn PO] → [Xác nhận & Điều phối Chuyến xe] → [Vận chuyển D+3] → [Hàng Về Kho NPP]
-  - Tạo PO theo NCC & Kho    - Lập lịch giao hàng      - Theo dõi hành trình      - Kiểm đếm thực tế
-  - Trạng thái WAITING_RECEIVE - Gắn chuyến xe INBOUND - Trạng thái SHIPPING      - Cập nhật Lô/HSD & Tăng tồn
-```
-
-### Chi tiết các bước:
-1. **Lập Đơn mua hàng (Purchase Order):**
-   - NPP lập đơn mua hàng từ Nhà cung cấp, chỉ định kho nhận và danh sách SKU cần nhập.
-   - PO được khởi tạo với trạng thái `WAITING_RECEIVE` cùng thông tin điều phối chuyến xe.
-
-2. **Tiếp nhận & Nhập kho (Inbound Goods Receiving):**
-   - Khi chuyến xe giao hàng đến kho NPP, thủ kho / kế toán kiểm đếm thực tế.
-   - Nhập số lượng thực nhận cho từng SKU, cập nhật Lô hàng (Batch Code), Ngày sản xuất (MFG Date), Hạn sử dụng (EXP Date).
-   - Hệ thống tự động tạo `inventory_transaction` loại `IN` và tăng tồn kho khả dụng theo lô (FEFO).
-
-
-## 6. Phân quyền người dùng
-
-| Role code | Quyền truy cập |
-|-----------|---------------|
-| ADMIN | Toàn quyền hệ thống, quản lý tất cả NPP |
-| NPP_MANAGER | Quản lý trong phạm vi NPP của mình |
-| SALES | Tạo đơn hàng, xem báo cáo NPP của mình |
-| WAREHOUSE_KEEPER | Quản lý kho, nhận hàng, kiểm kê |
-| DRIVER | Xem chuyến giao hàng của mình, xác nhận giao hàng |
-| ASM | Xem và duyệt đơn mua/bán hàng, xem báo cáo toàn vùng |
-
-**Quy tắc data isolation (cực kỳ quan trọng):**
-- User có `distributor_id` chỉ được xem/thao tác dữ liệu của NPP đó
-- ADMIN không có `distributor_id`, được xem toàn bộ
-- Mọi query phải filter theo `distributorId` nếu user không phải ADMIN
+- **4 loại khuyến mãi:** `PERCENTAGE`, `COMBO`, `BUY_N_GET_M`, `INVOICE_DISCOUNT` (`PromotionService.evaluateOrderPromotions`).
+- **Thu hồi cuối tháng:** Đơn hàng đã `PAID` có khuyến mãi được gom vào `PromotionClaim` (mỗi `salesOrderId` chỉ được thu hồi 1 lần qua bảng `promotion_claim_orders`). Sau khi `ADMIN` duyệt (`APPROVED`), số dư tiền (`totalCashAmount - usedCashAmount`) và hàng tặng (`freeQuantity - usedQuantity`) được cấn trừ trực tiếp vào `PurchaseOrder` qua `PromotionClaimPoDeduction`.
 
 ---
 
-## 7. Đăng nhập độc quyền (Single Session)
+## 6. Phân quyền & Multi-tenant Data Isolation
 
-- Mỗi tài khoản chỉ được đăng nhập từ **1 thiết bị duy nhất**
-- Khi đăng nhập thiết bị mới → thiết bị cũ nhận `FORCE_LOGOUT` qua WebSocket
-- Thiết bị cũ phải về trang đăng nhập ngay lập tức
+| Role / Account Type | Phạm vi dữ liệu & nghiệp vụ |
+|---|---|
+| `ADMIN` | Công ty chủ quản; `distributorId = null`; xem/lọc toàn hệ thống hoặc chọn NPP cụ thể; duyệt PO, duyệt hàng mẫu `[S]`, duyệt kiểm kê, ban hành KM & duyệt Claim |
+| `ACCOUNTANT` | Kế toán NPP (`distributorId`); quản lý SO, PO, hóa đơn/công nợ AR, claim KM, báo cáo tài chính |
+| `SALES` | Nhân viên bán hàng NPP (`distributorId`); lập SO, quản lý tuyến bán hàng (MCP) |
+| `WAREHOUSE_KEEPER` | Thủ kho NPP (`distributorId`); xuất kho chuyến xe, nhập kho PO, thực hiện kiểm kê (`WarehouseDashboard`, `WarehouseStocktake*`, `WarehouseDelivery*`) |
+| `DRIVER` | Tài xế giao hàng NPP (`distributorId`); xem chuyến xe được phân công, xác nhận giao hàng & COD |
+| Web Shop (`CONSUMER` / `STORE`) | `CustomerAccount` đặt đơn `R-...` qua `/shop` (`STORE` hưởng giá sỉ 88%) |
 
----
-
-## 8. Quy tắc tạo mã chứng từ (Document Code)
-
-Tất cả mã chứng từ phải unique và theo format:
-
-| Chứng từ | Format | Ví dụ |
-|----------|--------|-------|
-| Sales Order | `SO-YYYYMMDD-XXXXX` | SO-20260808-00001 |
-| Purchase Order | `PO-YYYYMMDD-XXXXX` | PO-20260808-00001 |
-| Delivery Trip | `TRIP-YYYYMMDD-XXXXX` | TRIP-20260808-00001 |
-| Purchase Return | `POR-YYYYMMDD-XXXXX` | POR-20260808-00001 |
-| Stock Transfer | `TRANS-YYYYMMDD-XXXXX` | TRANS-20260808-00001 |
-| Inventory Adjustment | `ADJ-YYYYMMDD-XXXXX` | ADJ-20260808-00001 |
-| Inventory Count | `COUNT-YYYYMMDD-XXXXX` | COUNT-20260808-00001 |
-
-```js
-// Helper function tạo mã chứng từ
-const generateCode = (prefix) => {
-  const date = new Date();
-  const yyyymmdd = date.toISOString().slice(0, 10).replace(/-/g, '');
-  const rand = Math.floor(Math.random() * 99999).toString().padStart(5, '0');
-  return `${prefix}-${yyyymmdd}-${rand}`;
-};
-```
+**Data Isolation bắt buộc:** Mọi query nghiệp vụ của user không phải `ADMIN` đều phải filter theo `distributorId`.
 
 ---
 
-## 9. Tracking tồn kho (Inventory Tracking Rules)
+## 7. Đăng nhập độc quyền (Single-Device Login)
 
-- Tồn kho được theo dõi theo **lô (lot)**: mỗi sản phẩm + kho + số lô = 1 `stock_lot`
-- `stock_balances` là bảng lưu số dư hiện tại (denormalized, dùng để query nhanh)
-- `inventory_transactions` là lịch sử toàn bộ biến động (không bao giờ xóa)
-- Tổng IN - tổng OUT của 1 lot PHẢI luôn bằng `stock_balances.quantity`
-
----
-
-## 10. Quy tắc hàng hết hạn (Expiry Management)
-
-- Hàng có `expiry_date` < ngày hiện tại → status phải là `EXPIRED` (không thể bán)
-- Hàng `status = DEFECTIVE` → không thể bán, chỉ có thể trả lại hoặc hủy
-- Khi bán hàng (ALLOCATED) → ưu tiên lấy lô có `expiry_date` gần nhất (FEFO: First Expired First Out)
+- Mỗi tài khoản chỉ giữ 1 phiên Socket.IO hoạt động trong `EventsGateway.activeSockets`.
+- Khi đăng nhập từ trình duyệt/thiết bị mới, `AuthService.login` gọi `EventsGateway.forceLogout(username, reason)`, emit `'FORCE_LOGOUT'` / `'forceLogout'` tới socket cũ và `disconnect(true)`; thiết bị cũ xóa token & chuyển về `/login`.
+- Dùng cặp token JWT (`access_token` 15m + `refresh_token` 7d lưu hash bcrypt trong `User.refreshTokenHash`, xoay vòng khi refresh).

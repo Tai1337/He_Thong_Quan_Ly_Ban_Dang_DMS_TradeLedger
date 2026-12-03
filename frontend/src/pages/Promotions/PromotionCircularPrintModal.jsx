@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Printer, Send, X } from 'lucide-react';
 import './PromotionCircularPrintModal.css';
 
@@ -68,6 +69,7 @@ const PromotionCircularPrintModal = ({
   sending = false,
   onClose,
 }) => {
+  const [fallbackDate] = useState(() => new Date());
   if (!isOpen || !promotion) return null;
 
   const isAllScope = promotion.scope === 'ALL' || !promotion.distributor;
@@ -121,7 +123,7 @@ const PromotionCircularPrintModal = ({
                 <div className="cv-nation-sub">Độc lập - Tự do - Hạnh phúc</div>
                 <div className="cv-line-short" />
                 <div className="cv-doc-date">
-                  Ngày ban hành: {formatDate(promotion.circularSentAt || promotion.createdAt || new Date())}
+                  Ngày ban hành: {formatDate(promotion.circularSentAt || promotion.createdAt || fallbackDate)}
                 </div>
               </div>
             </div>

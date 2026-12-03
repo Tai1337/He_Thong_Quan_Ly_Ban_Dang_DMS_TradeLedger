@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import Login from './pages/Login/Login';
@@ -36,7 +36,8 @@ import PromotionClaimList from './pages/Promotions/PromotionClaimList';
 import Layout from './components/Layout/Layout';
 import ErrorBoundary from './components/Common/ErrorBoundary';
 import ProtectedRoute from './components/Common/ProtectedRoute';
-import { NotificationProvider, useNotification } from './components/Common/NotificationProvider';
+import { NotificationProvider } from './components/Common/NotificationProvider';
+import { useNotification } from './components/Common/NotificationContext';
 import WarehouseDashboard from './pages/Warehouse/WarehouseDashboard';
 import WarehouseStocktakeList from './pages/Warehouse/Stocktake/WarehouseStocktakeList';
 import WarehouseStocktakeDetail from './pages/Warehouse/Stocktake/WarehouseStocktakeDetail';
@@ -47,25 +48,36 @@ import './index.css';
 
 function RealtimeSocketBridge({ user, onForceLogout }) {
   const { notify } = useNotification();
+  const onForceLogoutRef = useRef(onForceLogout);
+  const notifyRef = useRef(notify);
+
+  useEffect(() => {
+    onForceLogoutRef.current = onForceLogout;
+    notifyRef.current = notify;
+  }, [onForceLogout, notify]);
 
   useEffect(() => {
     let socket;
     if (user) {
       socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001');
-      socket.emit('register', {
-        username: user.email || user.username,
-        userId: user.id,
-      });
+      const registerSocket = () => {
+        socket.emit('register', {
+          username: user.username || user.email,
+          userId: user.id,
+        });
+      };
+      registerSocket();
+      socket.on('connect', registerSocket);
 
       socket.on('FORCE_LOGOUT', (data) => {
         alert(data.reason);
-        onForceLogout();
+        onForceLogoutRef.current();
       });
 
       socket.on('notification', (data) => {
         window.dispatchEvent(new CustomEvent('dms:notification', { detail: data }));
         if (data?.title) {
-          notify.info(`${data.title}: ${data.body || ''}`);
+          notifyRef.current.info(`${data.title}: ${data.body || ''}`);
         }
       });
     }

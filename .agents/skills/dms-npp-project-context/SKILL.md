@@ -1,140 +1,115 @@
 ---
 name: dms-npp-project-context
 description: >
-  Cung cấp toàn bộ ngữ cảnh dự án DMS-NPP (Distributor Management System - Nhà Phân Phối).
+  Cung cấp toàn bộ ngữ cảnh dự án DMS-NPP TradeLedger (Distributor Management System - Nhà Phân Phối).
   Kích hoạt khi người dùng hỏi về dự án, muốn thêm tính năng, viết API, tạo component,
   hoặc làm bất cứ điều gì liên quan đến codebase DMS-NPP.
 ---
 
-# DMS-NPP Project Context Skill
+# DMS-NPP TradeLedger — Project Context Skill
 
 ## Tổng quan dự án
 
-**Tên:** DMS-NPP (Hệ thống Quản lý Nhà Phân Phối)  
-**Mục tiêu:** Quản lý toàn bộ nghiệp vụ của hệ thống nhà phân phối: từ đơn hàng bán lẻ, kho hàng, vận chuyển, đến báo cáo và phân tích.
+**Tên:** DMS-NPP TradeLedger (`dms-tradeledger-monorepo`)  
+**Mục tiêu:** Hệ thống quản lý phân phối đa Nhà Phân Phối (`distributorId` multi-tenant), kết nối Công ty chủ quản (`ADMIN`), Nhà Phân Phối (`ACCOUNTANT`, `SALES`, `WAREHOUSE_KEEPER`, `DRIVER`) và Cổng đặt hàng trực tuyến (`/shop` cho `CONSUMER` và `STORE`).
 
-## Stack công nghệ
+## Stack công nghệ thực tế
 
-### Frontend
-- **Framework:** React 19 + Vite 8
-- **Routing:** `react-router-dom` v7
-- **UI Icons:** `lucide-react`
-- **Charts:** `recharts`
-- **Real-time:** `socket.io-client`
-- **Language:** JavaScript (JSX) – **KHÔNG dùng TypeScript cho frontend**
-- **CSS:** Vanilla CSS thuần, **KHÔNG dùng Tailwind**
+### Monorepo & Package Manager
+- **Workspace:** `pnpm` (`pnpm-workspace.yaml` quản lý `backend` và `frontend`).
 
-### Backend
-- **Runtime:** Node.js (ESM modules, `"type": "module"` trong package.json)
-- **Framework:** Express v5
-- **Real-time:** `socket.io` v4
-- **ORM:** Prisma v6.4 với MySQL
-- **Auth:** `bcryptjs`
-- **CORS:** `cors`
+### Backend (`backend/` — Chính thức)
+- **Framework:** **NestJS v11** (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `@nestjs/config`, `@nestjs/jwt`, `@nestjs/passport`)
+- **Ngôn ngữ:** **TypeScript 5.9** (`backend/src/`)
+- **ORM & DB:** **Prisma v6.19.3** với **MySQL** (`backend/prisma/schema.prisma` — **49 models**, **20 enums**)
+- **Real-time:** **Socket.IO v4.8** (`EventsGateway` trong `backend/src/events/events.gateway.ts`)
+- **Auth & Security:** `passport-jwt`, `bcryptjs`, Access Token + Refresh Token Rotation (`httpOnly` cookies + Bearer), Single-Device Login
+- **Validation & Export:** `class-validator`, `class-transformer`, `exceljs`, `xlsx`, `docx`
+- *Ghi chú:* Thư mục `backend/server/` là mã nguồn Express JS legacy giữ để tham khảo tương thích (`dev:legacy`), không phát triển tính năng mới tại đây.
 
-### Database
-- **MySQL** chạy local port `3306`, database `dms_npp`
-- **Prisma schema:** `prisma/schema.prisma`
+### Frontend (`frontend/`)
+- **Framework:** **React 19.2** + **Vite 8.2**
+- **Ngôn ngữ:** **JavaScript (JSX)** thuần — **KHÔNG dùng TypeScript cho frontend**
+- **Styling:** **Vanilla CSS thuần** tách riêng từng page/component — **KHÔNG dùng Tailwind CSS**
+- **Thư viện chính:** `react-router-dom` v7, `lucide-react`, `recharts` v3, `leaflet` + `react-leaflet` v5 (bản đồ + OSRM routing), `socket.io-client` v4
+- **Linter:** `oxlint` (`frontend/.oxlintrc.json`)
 
 ## Cấu trúc thư mục chuẩn
 
 ```
-Quanlychitieu/
-├── server/                    # Backend Node.js (MVC pattern)
-│   ├── index.js               # Entry point: Express + Socket.io setup
-│   ├── config/
-│   │   └── prisma.js          # PrismaClient singleton
-│   ├── controllers/           # Business logic (authController.js, ...)
-│   ├── routes/                # Express router (authRoutes.js, ...)
-│   └── socket/
-│       └── index.js           # WebSocket event handlers
-│
-├── prisma/
-│   ├── schema.prisma          # Database schema (27 tables)
-│   └── seed.js                # Seed data script
-│
-├── src/                       # Frontend React
-│   ├── main.jsx
-│   ├── App.jsx                # Router + Auth Guard + Socket.io listener
-│   ├── index.css
-│   ├── pages/                 # Mỗi màn hình = 1 thư mục riêng
-│   │   ├── Login/
-│   │   │   ├── Login.jsx
-│   │   │   └── Login.css
-│   │   └── Dashboard/
-│   │       └── Dashboard.jsx
-│   ├── components/            # Shared components (dùng lại nhiều nơi)
-│   │   ├── DashboardCards.jsx
-│   │   ├── ExpenseForm.jsx
-│   │   ├── ExpenseList.jsx
-│   │   └── ExportButton.jsx
-│   └── services/
-│       └── api.js             # Tất cả HTTP calls tập trung ở đây
-│
-├── public/
-│   └── login-banner.png
-├── package.json
-├── vite.config.js
-└── .env                       # DATABASE_URL=mysql://root:YOUR_PASSWORD@localhost:3306/dms_npp
+He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/
+├── package.json                       # Monorepo scripts (pnpm dev, build, lint, db:*)
+├── pnpm-workspace.yaml
+├── docs/                              # Tài liệu kỹ thuật đối chiếu từ mã nguồn (01..05 & backend/*)
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma              # 49 models, 20 enums (MySQL)
+│   │   ├── seed.js / seed-roles-permissions.js / seed-demo-rich.js
+│   │   └── dms_npp_demo.sql
+│   ├── .env.example                   # Template biến môi trường (KHÔNG commit .env)
+│   ├── templates/                     # Excel templates (template_rpt083.xlsx)
+│   └── src/
+│       ├── main.ts                    # Bootstrap port 3001, global prefix /api, CORS, cookieParser
+│       ├── app.module.ts              # Global Guards, BigIntInterceptor, HttpExceptionFilter
+│       ├── common/                    # decorators, guards, interceptors, filters, utils/excel-generator.ts
+│       ├── config/reports/            # Cấu hình báo cáo Excel (rpt083.config.ts)
+│       ├── events/                    # Socket.IO EventsGateway (forceLogout, order:created, notifications)
+│       ├── prisma/                    # PrismaModule, PrismaService
+│       └── modules/                   # 12 NestJS modules:
+│           ├── auth/                  # Auth, JWT, Refresh Rotation, RBAC, Users, Distributors
+│           ├── catalog/               # Sản phẩm, Danh mục, Hàng mẫu [S]
+│           ├── delivery/              # Chuyến xe Outbound, Tải trọng, Giao 1 phần/Rớt hàng, COD, OSRM
+│           ├── inventory/             # RPT083 tồn kho theo lô, Sổ giao dịch, Kiểm kê (Stocktake)
+│           ├── invoice/               # Hóa đơn & Thanh toán công nợ (AR)
+│           ├── notification/          # Thông báo DB + real-time Socket.IO
+│           ├── promotion/             # 4 loại KM, Engine tính KM, Công văn, Thu hồi & Bù trừ PO
+│           ├── purchase/              # Đơn mua hàng (PO duyệt 2 cấp) & Nhập kho Inbound D+3
+│           ├── report/                # RPT005/006/057/061, P&L, Gantt, RPT084 AR Aging, Cash Flow, Performance
+│           ├── sales/                 # Đơn bán hàng (SO), Giữ chỗ FEFO, Lịch sử trạng thái
+│           ├── sales-route/           # Tuyến bán hàng tuần của NVBH
+│           └── shop/                  # Cổng bán hàng trực tuyến B2C/B2B (/shop)
+└── frontend/
+    ├── .env.example
+    ├── .oxlintrc.json
+    └── src/
+        ├── App.jsx                    # Routes & RealtimeSocketBridge
+        ├── services/api.js            # Toàn bộ HTTP fetch sang /api/*
+        ├── hooks/                     # 6 Custom Hooks (useSalesOrders, usePurchaseOrders, ...)
+        ├── utils/                     # activeDistributor.js, authPermission.js, chartFormatters.js, printInventoryCount.js
+        ├── components/                # Layout (DmsTopNav), Common (NotificationProvider, NotificationContext, ProtectedRoute), shared, ui, DmsUi, Map, Charts
+        └── pages/                     # 15 nhóm trang nghiệp vụ + Shop Portal
 ```
 
-## Quy tắc quan trọng khi code
+## Quy tắc cốt lõi khi phát triển
 
-### Backend
-1. **Luôn dùng ESM:** `import/export` không phải `require/module.exports`
-2. **PrismaClient:** KHÔNG khởi tạo mới. Luôn import từ `../config/prisma.js`
-3. **Import PrismaClient trong config:** Dùng dạng default import vì CJS interop:
-   ```js
-   import pkg from '@prisma/client';
-   const { PrismaClient } = pkg;
-   ```
-4. **BigInt:** Khi trả JSON từ Prisma, phải convert BigInt sang String:
-   ```js
-   id: user.id.toString()
-   ```
-5. **WebSocket FORCE_LOGOUT:** Logic nằm trong `server/socket/index.js`. Controller gọi `activeSockets` từ đó.
-6. **Route mới:** Tạo file trong `server/routes/`, controller trong `server/controllers/`, đăng ký vào `server/index.js`.
+### Backend (`backend/src`)
+1. Đọc biến môi trường qua `ConfigService.getOrThrow(...)`, không hardcode secret.
+2. Mọi API đều nằm dưới global prefix `/api`. Mặc định toàn bộ endpoint được bảo vệ bởi `JwtAuthGuard` và `RolesGuard`; chỉ mở bằng `@Public()` khi thực sự cần public (hoặc dùng `@RequireAuth()`, `@Roles(...)`, `@RequirePermissions(...)`).
+3. Không tự tạo `new PrismaClient()` — inject `PrismaService`.
+4. `BigIntInterceptor` tự chuyển `BigInt -> String` và `Decimal -> Number` trong JSON response.
 
-### Frontend
-1. **Route mới:** Tạo thư mục trong `src/pages/TenTrang/TenTrang.jsx`
-2. **API calls:** KHÔNG fetch trực tiếp URL trong component. Luôn tạo hàm trong `src/services/api.js` rồi import
-3. **API base URL:** `http://localhost:3001/api` (đã định nghĩa trong `api.js`)
-4. **Import CSS:** Mỗi page/component có file CSS riêng, import trực tiếp trong file JSX đó
-5. **Auth Guard:** Đã cấu hình trong `App.jsx`. Route mới chỉ cần thêm `<Route>` tương ứng
+### Frontend (`frontend/src`)
+1. Mọi lời gọi API phải nằm trong `frontend/src/services/api.js`.
+2. Dùng Vanilla CSS riêng cho từng màn hình; giữ bộ 2 màu chủ đạo `#0066da` / nền sáng sạch.
+3. Gọi thông báo toast/confirm qua `useNotification()` import từ `src/components/Common/NotificationContext.js`.
 
-## Các Enum trong hệ thống
-
-| Enum | Giá trị |
-|------|---------|
-| `WarehouseType` | SALES, HOLDING, VANSALE, DELIVERY |
-| `StockStatus` | GOOD, DEFECTIVE, EXPIRED |
-| `TxnDirection` | IN, OUT |
-| `OrderType` | IMMEDIATE, LATER |
-| `SalesOrderStatus` | PENDING, SUBMITTED, ALLOCATED, SHIPPED, DELIVERED, INVOICED, PAID, CANCELLED |
-| `POStatus` | WAITING_RECEIVE, PARTIALLY_RECEIVED, COMPLETED, CANCELLED |
-| `TripStatus` | WAITING_CONFIRM, WAITING_SHIP, SHIPPING, COMPLETED, CLOSED, CANCELLED |
-| `AdjustmentType` | IMPORT, EXPORT, STATUS_CHANGE, SKU_CHANGE |
-| `DocStatus` | DRAFT, WAITING_APPROVAL, APPROVED, COMPLETED, REJECTED, CANCELLED |
-| `PORStatus` | DRAFT, WAITING_APPROVAL, WAITING_PRICE, CONFIRMED, SO_CREATED, COMPLETED, REJECTED |
-| `TransferType` | VANSALE_TRANSFER, INTERNAL_LOCATION, INTERNAL_WAREHOUSE, EXTERNAL_NPP |
-| `CountType` | MONTHLY, BY_SKU |
-
-## Cách chạy dự án
+## Lệnh chạy dự án
 
 ```bash
-# Terminal 1 - Backend
-npm run server
+# Chạy đồng thời Backend (http://localhost:3001/api) và Frontend (http://localhost:5173)
+pnpm dev
 
-# Terminal 2 - Frontend  
-npm run dev
+# Chạy riêng từng workspace
+pnpm dev:backend
+pnpm dev:frontend
 
-# Tạo/reset dữ liệu mẫu
-npx prisma db seed
+# Build & Lint kiểm tra chất lượng
+pnpm --filter dms-npp-backend build
+pnpm --filter dms-npp-frontend build
+pnpm --filter dms-npp-frontend lint
 
-# Cập nhật schema DB
-npx prisma db push
+# Prisma Database
+pnpm db:generate
+pnpm db:push
+pnpm db:seed
 ```
-
-## Tài khoản test mặc định
-- **Email:** `admin@example.com`
-- **Mật khẩu:** `123456`

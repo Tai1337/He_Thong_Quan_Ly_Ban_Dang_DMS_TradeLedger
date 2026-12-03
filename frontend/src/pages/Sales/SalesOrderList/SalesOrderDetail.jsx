@@ -1,10 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
-  Calendar, 
-  User, 
-  Building2, 
   Truck, 
   Clock, 
   CheckCircle2, 
@@ -14,8 +11,6 @@ import {
   Check, 
   X, 
   PackageCheck,
-  Phone,
-  MapPin,
   FileText,
   Edit3,
   Save,
@@ -41,9 +36,8 @@ import { MiniDeliveryMap } from '../../../components/Map/DeliveryMap';
 import TripDispatchConsoleModal from '../../Logistics/TripDispatchConsoleModal';
 import CreateTripModal from '../../Logistics/CreateTripModal';
 import TripReportPrintModal from '../../Logistics/TripReportPrintModal';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import DmsDocumentShell from '../../../components/DmsUi/DmsDocumentShell';
-import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
 import './SalesOrderDetail.css';
 
@@ -82,6 +76,7 @@ const SalesOrderDetail = () => {
   const [isDispatchConsoleOpen, setIsDispatchConsoleOpen] = useState(false);
   const [isCreateTripModalOpen, setIsCreateTripModalOpen] = useState(false);
   const [isRpt004PrintOpen, setIsRpt004PrintOpen] = useState(false);
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
   // Sửa số lượng sản phẩm trong đơn
   const [editingItemId, setEditingItemId] = useState(null);
@@ -98,7 +93,7 @@ const SalesOrderDetail = () => {
   const [selectedProductToAdd, setSelectedProductToAdd] = useState('');
   const [addProductQty, setAddProductQty] = useState(1);
 
-  const loadOrderDetail = async () => {
+  const loadOrderDetail = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -109,12 +104,12 @@ const SalesOrderDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    loadOrderDetail();
+    Promise.resolve().then(() => loadOrderDetail());
     getDeliveryTrips({ distributorId: 1 }).then(setTrips).catch(console.error);
-  }, [id]);
+  }, [loadOrderDetail]);
 
   useEffect(() => {
     if (successMsg) {
@@ -158,7 +153,7 @@ const SalesOrderDetail = () => {
   };
 
   // Logic Sửa số lượng sản phẩm
-  const handleStartEditItem = (item) => {
+  const _handleStartEditItem = (item) => {
     setEditingItemId(item.id);
     setEditQty(item.quantity);
     setEditReason('Kế toán/NPP điều chỉnh số lượng đơn hàng');
@@ -971,7 +966,7 @@ const SalesOrderDetail = () => {
           <h3>Lịch sử chuyển trạng thái (Audit Trail)</h3>
         </div>
         <div className="timeline-container">
-          {order.statusHistory.map((h, i) => (
+          {order.statusHistory.map((h) => (
             <div key={h.id} className="timeline-step">
               <div className="timeline-marker"></div>
               <div className="timeline-content">
@@ -1292,7 +1287,7 @@ const SalesOrderDetail = () => {
         </div>
 
         <div className="print-footer">
-          <p>Chứng từ in tự động từ Hệ thống DMS-TradeLedger - Ngày in: {new Date().toLocaleString('vi-VN')}</p>
+          <p>Chứng từ in tự động từ Hệ thống DMS-TradeLedger - Ngày in: {printDate}</p>
         </div>
       </div>
 

@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Truck,
-  Calendar,
   MapPin,
-  User,
   Phone,
   Scale,
   Package,
@@ -38,7 +36,7 @@ import TripDispatchConsoleModal from './TripDispatchConsoleModal';
 import TripReportPrintModal from './TripReportPrintModal';
 import TripClosingModal from './TripClosingModal';
 import ConfirmDeliveryModal from './ConfirmDeliveryModal';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './DeliveryTripDetail.css';
 
 const TRIP_PIPELINE_STEPS = [
@@ -85,9 +83,9 @@ export default function DeliveryTripDetail() {
     setError('');
     try {
       const [data, mapRes, retRes] = await Promise.all([
-        getDeliveryTripDetail(id, 1),
-        getTripMapData(id, 1).catch(() => null),
-        getTripReturnSummary(id, 1).catch(() => null)
+        getDeliveryTripDetail(id),
+        getTripMapData(id).catch(() => null),
+        getTripReturnSummary(id).catch(() => null)
       ]);
       setTrip(data);
       setMapData(mapRes);

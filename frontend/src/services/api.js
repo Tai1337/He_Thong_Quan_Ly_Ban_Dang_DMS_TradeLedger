@@ -830,11 +830,12 @@ export const createDeliveryTrip = async (payload) => {
   return data;
 };
 
-export const dispatchOrdersToTrip = async (tripId, orderIds, changedById = 1) => {
+export const dispatchOrdersToTrip = async (tripId, orderIds, changedById = 1, distributorId) => {
+  const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/dispatch-orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderIds, changedById })
+    body: JSON.stringify({ orderIds, changedById, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -843,11 +844,12 @@ export const dispatchOrdersToTrip = async (tripId, orderIds, changedById = 1) =>
   return data;
 };
 
-export const removeOrderFromTrip = async (tripId, orderId, reason = '') => {
+export const removeOrderFromTrip = async (tripId, orderId, reason = '', distributorId) => {
+  const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/remove-order`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderId, reason })
+    body: JSON.stringify({ orderId, reason, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -856,11 +858,12 @@ export const removeOrderFromTrip = async (tripId, orderId, reason = '') => {
   return data;
 };
 
-export const updateDeliveryTripStatus = async (tripId, toStatus, notes = '') => {
+export const updateDeliveryTripStatus = async (tripId, toStatus, notes = '', distributorId) => {
+  const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/status`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: toStatus, toStatus, notes })
+    body: JSON.stringify({ status: toStatus, toStatus, notes, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -890,10 +893,11 @@ export const getTripMapData = async (tripId, distributorId = getActiveDistributo
 
 
 export const confirmStopDelivery = async (tripId, payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/confirm-delivery`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -912,10 +916,11 @@ export const getTripReturnSummary = async (tripId, distributorId = getActiveDist
 };
 
 export const closeDeliveryTrip = async (tripId, payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/close-trip`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
   });
   const data = await response.json();
   if (!response.ok) {

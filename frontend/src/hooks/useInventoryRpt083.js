@@ -50,7 +50,7 @@ export const useInventoryRpt083 = (initialFilters = {}) => {
   }, [pagination.page, pagination.limit]);
 
   useEffect(() => {
-    fetchData(appliedFilters);
+    Promise.resolve().then(() => fetchData(appliedFilters));
   }, [fetchData, appliedFilters]);
 
   const applyFilters = (newFilters) => {

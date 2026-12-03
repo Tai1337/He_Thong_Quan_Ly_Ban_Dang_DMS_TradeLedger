@@ -6,7 +6,6 @@ import {
   Zap, 
   Package, 
   Clock, 
-  ShieldCheck, 
   Sparkles, 
   Layers,
   Check

@@ -6,7 +6,7 @@ const formatNumber = (val) =>
 
 export default function RPT002PrintView({ trips = [], currentUserName = 'Thủ kho trưởng' }) {
   // Chuẩn hóa mảng trips
-  const tripList = Array.isArray(trips) ? trips : [trips];
+  const tripList = useMemo(() => (Array.isArray(trips) ? trips : [trips]), [trips]);
   const isMultiple = tripList.length > 1;
 
   // Gom nhóm toàn bộ sản phẩm xuất kho từ tất cả các chuyến xe
@@ -63,7 +63,7 @@ export default function RPT002PrintView({ trips = [], currentUserName = 'Thủ k
     0
   );
 
-  const printDate = new Date().toLocaleString('vi-VN');
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
   return (
     <div className="rpt-print-document rpt-002-document">

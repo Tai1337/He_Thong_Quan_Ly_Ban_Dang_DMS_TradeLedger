@@ -3,8 +3,7 @@ import {
   findDeliveryTrips,
   findDeliveryTripById,
   findAllocatedOrdersForDispatch,
-  createDeliveryTripRecord,
-  updateDeliveryTripRecord
+  createDeliveryTripRecord
 } from '../repositories/deliveryTripRepository.js';
 
 const DEFAULT_PRODUCT_WEIGHT = 10.0; // Mặc định 10kg/thùng nếu sản phẩm chưa nhập weightKg
@@ -548,7 +547,7 @@ export const updateTripStatusService = async ({
   distributorId = 1,
   toStatus,
   changedById = null,
-  notes = ''
+  notes: _notes = ''
 }) => {
   return prisma.$transaction(async (tx) => {
     const trip = await tx.deliveryTrip.findFirst({

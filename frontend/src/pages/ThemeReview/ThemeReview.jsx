@@ -10,14 +10,9 @@ import {
   Box, 
   Search, 
   Bell, 
-  ArrowRight, 
   CheckCircle2, 
-  AlertTriangle, 
-  Clock, 
   Layers, 
   SlidersHorizontal,
-  ChevronRight,
-  ExternalLink,
   ShieldCheck,
   Zap,
   Info
@@ -25,7 +20,7 @@ import {
 import './ThemeReview.css';
 
 // 4 Phương án khung màu chuẩn hóa
-export const THEME_OPTIONS = [
+const THEME_OPTIONS = [
   {
     id: 'theme-trust-blue',
     name: 'Phương án 1: Enterprise Trust Blue',

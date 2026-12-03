@@ -8,8 +8,7 @@ import {
   Clock, 
   AlertCircle, 
   Loader2, 
-  ArrowRight,
-  ShieldCheck,
+  ShieldCheck, 
   Calendar,
   DollarSign
 } from 'lucide-react';

@@ -9,12 +9,11 @@ import {
   FileText, 
   Lock, 
   Printer, 
-  ShieldCheck, 
-  Store, 
-  Truck
+  ShieldCheck
 } from 'lucide-react';
 import { getTripReturnSummary, closeDeliveryTrip } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
+import { getActiveDistributorId } from '../../utils/activeDistributor';
 import './TripClosingModal.css';
 
 export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed }) {
@@ -47,7 +46,7 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
     setLoading(true);
     setError('');
     try {
-      const res = await getTripReturnSummary(tripId, 1);
+      const res = await getTripReturnSummary(tripId);
       setData(res);
       const expectedCod = res?.codSummary?.totalCodExpected || 0;
       setCodHandedOver(res?.trip?.codHandedOver > 0 ? res.trip.codHandedOver : expectedCod);
@@ -109,7 +108,7 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
     setError('');
     try {
       await closeDeliveryTrip(tripId, {
-        distributorId: 1,
+        distributorId: data?.trip?.distributorId || getActiveDistributorId(undefined, { allowAll: false }) || 1,
         codHandedOver: actualCodNum,
         closeNotes: closeNotes.trim(),
         closedById: 1

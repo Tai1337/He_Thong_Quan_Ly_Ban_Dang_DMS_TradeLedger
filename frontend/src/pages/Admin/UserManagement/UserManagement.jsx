@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Building2,
   Edit3,
-  Plus,
   Search,
   Shield,
   ToggleLeft,
@@ -56,7 +55,12 @@ const UserManagement = () => {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const loadMasterOptions = async () => {
+  const searchTextRef = useRef(searchText);
+  useEffect(() => {
+    searchTextRef.current = searchText;
+  }, [searchText]);
+
+  const loadMasterOptions = useCallback(async () => {
     try {
       const [rolesRes, distRes] = await Promise.all([getRoles(), getDistributors()]);
       const roleList = rolesRes?.data || rolesRes || [];
@@ -68,16 +72,16 @@ const UserManagement = () => {
       setError(err.message || 'Không thể tải danh mục vai trò / NPP');
       return { roleList: [], distList: [] };
     }
-  };
+  }, []);
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
       const res = await getUsers({
         distributorId: filterDistId || undefined,
         roleCode: filterRoleCode || undefined,
-        search: searchText.trim() || undefined,
+        search: searchTextRef.current.trim() || undefined,
       });
       setUsers(res?.data || res || []);
     } catch (err) {
@@ -85,15 +89,15 @@ const UserManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadMasterOptions();
-  }, []);
-
-  useEffect(() => {
-    loadUsers();
   }, [filterDistId, filterRoleCode]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => loadMasterOptions());
+  }, [loadMasterOptions]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => loadUsers());
+  }, [loadUsers]);
 
   const selectedRole = useMemo(
     () => roles.find((r) => String(r.id) === String(formData.roleId)),

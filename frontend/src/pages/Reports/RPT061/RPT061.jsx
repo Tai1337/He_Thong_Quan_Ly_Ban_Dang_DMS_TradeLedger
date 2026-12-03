@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Download,
   Printer,
@@ -114,15 +114,22 @@ export default function RPT061() {
   };
 
   useEffect(() => {
+    let active = true;
     if (datePreset !== 'custom') {
-      const { start, end } = computeDateRange(datePreset);
-      setStartDate(start);
-      setEndDate(end);
+      Promise.resolve().then(() => {
+        if (!active) return;
+        const { start, end } = computeDateRange(datePreset);
+        setStartDate(start);
+        setEndDate(end);
+      });
     }
+    return () => {
+      active = false;
+    };
   }, [datePreset]);
 
   // Fetch dữ liệu dòng hàng
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -139,11 +146,11 @@ export default function RPT061() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [startDate, endDate, statusFilter]);
 
   useEffect(() => {
-    fetchReport();
-  }, [startDate, endDate, statusFilter]);
+    Promise.resolve().then(() => fetchReport());
+  }, [fetchReport]);
 
   // Lọc theo từ khóa tìm kiếm
   const filteredList = useMemo(() => {

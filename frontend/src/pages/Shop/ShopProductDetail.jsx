@@ -1,30 +1,26 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { 
-  Package, 
-  ShieldCheck, 
-  Truck, 
-  Clock, 
-  CheckCircle2, 
-  ShoppingCart, 
-  ArrowRight, 
-  Heart, 
-  Sparkles, 
-  TrendingDown, 
-  ChevronRight, 
-  AlertCircle, 
-  Loader2, 
-  Star, 
-  Layers, 
-  Calendar, 
-  Box, 
-  Check, 
-  Plus, 
+import {
+  Package,
+  ShieldCheck,
+  Truck,
+  Clock,
+  CheckCircle2,
+  ShoppingCart,
+  ArrowRight,
+  Heart,
+  Sparkles,
+  ChevronRight,
+  AlertCircle,
+  Loader2,
+  Star,
+  Layers,
+  Box,
+  Plus,
   Minus,
   Store,
-  Tag
 } from 'lucide-react';
-import { getShopProductDetail, getShopCategories } from '../../services/api';
+import { getShopProductDetail } from '../../services/api';
 import ShopHeader from './components/ShopHeader';
 import CartDrawer from './components/CartDrawer';
 import AuthModal from './components/AuthModal';
@@ -84,15 +80,22 @@ export default function ShopProductDetail() {
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
-    setSelectedImgMode('AUTO');
-    setImgError(false);
+    let isMounted = true;
+    Promise.resolve().then(() => {
+      if (!isMounted) return;
+      setSelectedImgMode('AUTO');
+      setImgError(false);
+    });
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const currentDetailImage = selectedImgMode === 'RETAIL'
     ? (product?.retailImageUrl || product?.imageUrl)
     : selectedImgMode === 'CASE'
-    ? (product?.imageUrl || product?.retailImageUrl)
-    : (buyMode === 'RETAIL' ? (product?.retailImageUrl || product?.imageUrl) : (product?.imageUrl || product?.retailImageUrl));
+      ? (product?.imageUrl || product?.retailImageUrl)
+      : (buyMode === 'RETAIL' ? (product?.retailImageUrl || product?.imageUrl) : (product?.imageUrl || product?.retailImageUrl));
 
   // Modals visibility
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -114,23 +117,26 @@ export default function ShopProductDetail() {
   // Fetch product detail by ID
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
-    setError('');
+    Promise.resolve().then(() => {
+      if (!isMounted) return;
+      setLoading(true);
+      setError('');
 
-    getShopProductDetail(id, { accountType: customer?.accountType || 'CONSUMER' })
-      .then(res => {
-        if (isMounted) {
-          setProduct(res.data);
-          setCaseQty(1);
-          setRetailQty(1);
-        }
-      })
-      .catch(err => {
-        if (isMounted) setError(err.message || 'Không tìm thấy sản phẩm');
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
+      getShopProductDetail(id, { accountType: customer?.accountType || 'CONSUMER' })
+        .then(res => {
+          if (isMounted) {
+            setProduct(res.data);
+            setCaseQty(1);
+            setRetailQty(1);
+          }
+        })
+        .catch(err => {
+          if (isMounted) setError(err.message || 'Không tìm thấy sản phẩm');
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
+        });
+    });
 
     return () => { isMounted = false; };
   }, [id, customer?.accountType]);
@@ -229,8 +235,8 @@ export default function ShopProductDetail() {
         };
         return updated;
       } else {
-        return [...prev, { 
-          ...product, 
+        return [...prev, {
+          ...product,
           quantity: cartQuantity,
           unitPrice: customPrice,
           displayUnit: customUnit
@@ -368,10 +374,10 @@ export default function ShopProductDetail() {
               {/* Real Image or 3D Package Illustration Fallback */}
               {currentDetailImage && !imgError ? (
                 <div className="detail-real-image-container">
-                  <img 
-                    src={currentDetailImage} 
-                    alt={product.name} 
-                    className="detail-real-img" 
+                  <img
+                    src={currentDetailImage}
+                    alt={product.name}
+                    className="detail-real-img"
                     onError={() => setImgError(true)}
                   />
                   <span className="detail-active-pkg-type">
@@ -596,20 +602,20 @@ export default function ShopProductDetail() {
                   </div>
                   <div className="stepper-action-group">
                     <div className="stepper-box">
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => setCaseQty(Math.max(1, caseQty - 1))}
                         disabled={caseQty <= 1}
                       >
                         <Minus size={14} />
                       </button>
-                      <input 
-                        type="number" 
-                        value={caseQty} 
+                      <input
+                        type="number"
+                        value={caseQty}
                         onChange={(e) => setCaseQty(Math.max(1, parseInt(e.target.value) || 1))}
                       />
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => setCaseQty(caseQty + 1)}
                       >
                         <Plus size={14} />
@@ -642,20 +648,20 @@ export default function ShopProductDetail() {
                   </div>
                   <div className="stepper-action-group">
                     <div className="stepper-box">
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => setRetailQty(Math.max(1, retailQty - 1))}
                         disabled={retailQty <= 1}
                       >
                         <Minus size={14} />
                       </button>
-                      <input 
-                        type="number" 
-                        value={retailQty} 
+                      <input
+                        type="number"
+                        value={retailQty}
                         onChange={(e) => setRetailQty(Math.max(1, parseInt(e.target.value) || 1))}
                       />
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => setRetailQty(retailQty + 1)}
                       >
                         <Plus size={14} />
@@ -687,20 +693,20 @@ export default function ShopProductDetail() {
                     <div className="combo-col">
                       <label>1. Số lượng chẵn ({product.unit || 'thùng'}):</label>
                       <div className="stepper-box">
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           onClick={() => setCaseQty(Math.max(0, caseQty - 1))}
                           disabled={caseQty <= 0}
                         >
                           <Minus size={14} />
                         </button>
-                        <input 
-                          type="number" 
-                          value={caseQty} 
+                        <input
+                          type="number"
+                          value={caseQty}
                           onChange={(e) => setCaseQty(Math.max(0, parseInt(e.target.value) || 0))}
                         />
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           onClick={() => setCaseQty(caseQty + 1)}
                         >
                           <Plus size={14} />
@@ -714,20 +720,20 @@ export default function ShopProductDetail() {
                     <div className="combo-col">
                       <label>2. Số lượng lẻ ({product.retailUnit || 'chai/gói'}):</label>
                       <div className="stepper-box">
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           onClick={() => setRetailQty(Math.max(0, retailQty - 1))}
                           disabled={retailQty <= 0}
                         >
                           <Minus size={14} />
                         </button>
-                        <input 
-                          type="number" 
-                          value={retailQty} 
+                        <input
+                          type="number"
+                          value={retailQty}
                           onChange={(e) => setRetailQty(Math.max(0, parseInt(e.target.value) || 0))}
                         />
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           onClick={() => setRetailQty(retailQty + 1)}
                         >
                           <Plus size={14} />

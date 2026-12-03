@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Sparkles, Percent, TrendingDown, Tag, Gift, Calendar, AlertCircle } from 'lucide-react';
 import { getProducts, getClearanceCandidates, autoGeneratePromotion } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './CreatePromotionModal.css';
 
 export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess }) {

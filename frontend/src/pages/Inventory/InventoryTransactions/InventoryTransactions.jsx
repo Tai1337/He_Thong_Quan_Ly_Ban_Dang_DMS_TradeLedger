@@ -3,24 +3,15 @@ import {
   ArrowDownLeft, 
   ArrowUpRight, 
   Search, 
-  Filter, 
   Download, 
   RefreshCw, 
-  Calendar, 
-  Warehouse as WarehouseIcon, 
   FileText, 
-  Package, 
-  Layers, 
-  Tag, 
-  User, 
   ChevronLeft, 
   ChevronRight, 
   Eye, 
   X, 
   TrendingUp, 
   TrendingDown, 
-  Clock, 
-  CheckCircle2, 
   AlertCircle
 } from 'lucide-react';
 import { getInventoryTransactions, exportInventoryTransactions, getWarehouses } from '../../../services/api';
@@ -136,7 +127,7 @@ export default function InventoryTransactions() {
   }, [page, limit, warehouseId, direction, referenceType, debouncedSearch, fromDate, toDate]);
 
   useEffect(() => {
-    fetchTransactions();
+    Promise.resolve().then(() => fetchTransactions());
   }, [fetchTransactions]);
 
   // Export Excel

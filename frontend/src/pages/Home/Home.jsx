@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,12 +28,14 @@ const Home = ({ user }) => {
     }
   })();
 
-  const todayFormatted = new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date());
+  const [todayFormatted] = useState(() =>
+    new Intl.DateTimeFormat('vi-VN', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(new Date()),
+  );
 
   const canSales = hasPermission(currentUser, 'sales_orders:view');
   const canPO = hasPermission(currentUser, 'purchase_orders:view');

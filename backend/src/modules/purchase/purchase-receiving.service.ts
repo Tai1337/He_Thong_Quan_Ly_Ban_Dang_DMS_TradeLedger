@@ -4,9 +4,6 @@ import prisma from '../../prisma/prisma.client';
 import {
   PurchaseReceivingRepository,
   InboundTripsFilters,
-  findInboundDeliveryTrips,
-  findInboundTripById,
-  findInboundTripForReceiving,
 } from './purchase-receiving.repository';
 import { ReceiveTripGoodsDto } from './dto/receive-purchase.dto';
 import {

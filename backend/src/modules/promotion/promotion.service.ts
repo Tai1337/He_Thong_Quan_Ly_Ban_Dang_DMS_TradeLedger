@@ -1226,6 +1226,104 @@ export class PromotionService {
   }
 
   /**
+   * Phân bổ tiền chiết khấu (theo SKU + hóa đơn) từ kết quả evaluateOrderPromotions xuống từng dòng hàng
+   */
+  allocateDiscountsToOrderLines(
+    promoResult: any,
+    lines: Array<{ key: string; productId: string | number | bigint; quantity: number; unitPrice: number }>,
+  ) {
+    const lineTotals = lines.map((line) => ({
+      ...line,
+      productIdStr: String(line.productId),
+      lineTotal: Math.max(0, Number(line.quantity || 0) * Number(line.unitPrice || 0)),
+    }));
+
+    const itemDiscountRemaining = new Map<string, { remaining: number; promotionId: string | null }>();
+    for (const d of promoResult?.itemDiscounts || []) {
+      itemDiscountRemaining.set(String(d.productId), {
+        remaining: Math.max(0, Number(d.discountAmount || 0)),
+        promotionId: d.promotionId ? String(d.promotionId) : null,
+      });
+    }
+
+    const totalLineValueByProduct = new Map<string, number>();
+    for (const line of lineTotals) {
+      totalLineValueByProduct.set(
+        line.productIdStr,
+        (totalLineValueByProduct.get(line.productIdStr) || 0) + line.lineTotal,
+      );
+    }
+
+    const afterItemLines = lineTotals.map((line) => {
+      const entry = itemDiscountRemaining.get(line.productIdStr);
+      let specificItemDiscount = 0;
+      let itemPromotionId: string | null = null;
+
+      if (entry && entry.remaining > 0 && line.lineTotal > 0) {
+        const totalForProd = totalLineValueByProduct.get(line.productIdStr) || line.lineTotal;
+        const share =
+          totalForProd > 0
+            ? Math.min(entry.remaining, Math.round((line.lineTotal / totalForProd) * entry.remaining))
+            : entry.remaining;
+        specificItemDiscount = Math.min(line.lineTotal, share);
+        entry.remaining = Math.max(0, entry.remaining - specificItemDiscount);
+        itemPromotionId = entry.promotionId;
+      }
+
+      return {
+        ...line,
+        specificItemDiscount,
+        itemPromotionId,
+        remainingLineTotal: Math.max(0, line.lineTotal - specificItemDiscount),
+      };
+    });
+
+    const subtotalAfterItemDiscounts = afterItemLines.reduce((s, l) => s + l.remainingLineTotal, 0);
+    const totalInvoiceDiscount = Math.max(0, Number(promoResult?.invoiceDiscount?.discountAmount || 0));
+    const invoicePromoId = promoResult?.invoiceDiscount?.promotionId
+      ? String(promoResult.invoiceDiscount.promotionId)
+      : null;
+
+    let distributedInvoiceSum = 0;
+    const activeInvoiceLineIndexes = afterItemLines
+      .map((l, idx) => (l.remainingLineTotal > 0 ? idx : -1))
+      .filter((idx) => idx >= 0);
+    const lastActiveIdx = activeInvoiceLineIndexes[activeInvoiceLineIndexes.length - 1] ?? -1;
+
+    return afterItemLines.map((line, idx) => {
+      let invoiceShare = 0;
+      if (totalInvoiceDiscount > 0 && subtotalAfterItemDiscounts > 0 && line.remainingLineTotal > 0) {
+        if (idx === lastActiveIdx) {
+          invoiceShare = Math.min(
+            line.remainingLineTotal,
+            Math.max(0, totalInvoiceDiscount - distributedInvoiceSum),
+          );
+        } else {
+          invoiceShare = Math.min(
+            line.remainingLineTotal,
+            Math.round((line.remainingLineTotal / subtotalAfterItemDiscounts) * totalInvoiceDiscount),
+          );
+          distributedInvoiceSum += invoiceShare;
+        }
+      }
+
+      const discountAmount = Math.min(line.lineTotal, line.specificItemDiscount + invoiceShare);
+      const appliedPromotionId =
+        line.specificItemDiscount > 0 && line.itemPromotionId
+          ? line.itemPromotionId
+          : invoiceShare > 0 && invoicePromoId
+            ? invoicePromoId
+            : null;
+
+      return {
+        key: line.key,
+        discountAmount,
+        appliedPromotionId,
+      };
+    });
+  }
+
+  /**
    * Wrapper cho Giỏ hàng Portal (dùng chung 1 Engine với evaluateOrderPromotions)
    */
   async evaluateCartPromotions(distributorId: any = 1, cartData: any) {
