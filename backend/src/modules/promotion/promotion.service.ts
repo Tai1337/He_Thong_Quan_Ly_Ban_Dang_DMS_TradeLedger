@@ -536,7 +536,7 @@ export class PromotionService {
       const discPct = Number(discountPercent || 10);
       if (!inputEndDate) endDate.setDate(startDate.getDate() + 30);
 
-      let prodNames = '';
+      let prodNames: string;
       let validProductIds = productIds;
       if (productIds.length > 0) {
         const prods = await this.prisma.product.findMany({
@@ -574,7 +574,7 @@ export class PromotionService {
       if (!inputEndDate) endDate.setDate(startDate.getDate() + 14);
 
       let targetProductIds = productIds;
-      let prodNames = '';
+      let prodNames: string;
       if (!targetProductIds || targetProductIds.length === 0) {
         const candidates = await this.getClearanceCandidates(distributorId);
         targetProductIds = candidates.slice(0, 3).map((c: any) => c.product.id);

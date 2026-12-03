@@ -85,8 +85,8 @@ export class ReportController {
 
     if (isExport) {
       const dimension = query.dimension || 'product';
-      let title = 'RPT057 - BÁO CÁO DOANH SỐ VÀ SẢN LƯỢNG';
-      let headers: any[] = [];
+      let title: string;
+      let headers: any[];
 
       if (dimension === 'retailer') {
         title = 'RPT057 - BÁO CÁO DOANH SỐ THEO ĐẠI LÝ / ĐIỂM BÁN';

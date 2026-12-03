@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (Backend & Frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter dms-npp-backend exec prisma generate
+
+      - name: Build Backend
+        run: pnpm --filter dms-npp-backend run build
+
+      - name: Build Frontend
+        run: pnpm --filter dms-npp-frontend run build
+
+  lint:
+    name: Lint (ESLint & Oxlint)
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint Backend
+        run: pnpm --filter dms-npp-backend run lint
+
+      - name: Lint Frontend
+        run: pnpm --filter dms-npp-frontend run lint
+
+  test:
+    name: Test & Coverage (MySQL Service)
+    runs-on: ubuntu-latest
+    needs: [build]
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: dms_npp_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DATABASE_URL: mysql://root@127.0.0.1:3306/dms_npp_test
+      JWT_SECRET: ci-only-value
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter dms-npp-backend exec prisma generate
+
+      - name: Sync Prisma Schema to Test MySQL
+        run: pnpm --filter dms-npp-backend exec prisma db push --skip-generate
+
+      - name: Run Unit Tests with Coverage
+        run: pnpm --filter dms-npp-backend run test:cov
+
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage
+
+  security:
+    name: Security (Secrets & Audit)
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan secrets with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Verify tracked files secret hygiene
+        run: node .agents/skills/safe-git-commit/scripts/check-secrets.mjs --all
+
+      - name: Dependency audit (block critical CVEs)
+        run: pnpm audit --audit-level=critical
+
+      - name: Export dependency audit report (high & critical)
+        run: pnpm audit --audit-level=high --json > pnpm-audit-report.json || true
+
+      - name: Upload Security Audit Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnpm-audit-report
+          path: pnpm-audit-report.json

@@ -39,6 +39,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
+pnpm-audit-report.json
 *.local
 
 # Editor directories and files

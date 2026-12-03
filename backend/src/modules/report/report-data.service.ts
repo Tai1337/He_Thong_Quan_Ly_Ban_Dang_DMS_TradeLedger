@@ -343,7 +343,7 @@ export class ReportDataService {
         totalVolume += qty;
         uniqueProductSet.add(pId);
 
-        let key = '';
+        let key: string;
         if (dimension === 'product') {
           key = pId;
           if (!groupMap[key]) {
@@ -707,7 +707,6 @@ export class ReportDataService {
     }
 
     let totalGrossRevenue = 0;
-    let totalSalesRevenue = 0;
     let totalSalesCogs = 0;
     let totalPromoCogs = 0;
     let totalDiscounts = 0;
@@ -762,7 +761,6 @@ export class ReportDataService {
 
       totalGrossRevenue += orderGrossRevenue;
       totalDiscounts += orderDiscount;
-      totalSalesRevenue += orderNetRevenue;
       totalSalesCogs += orderSalesCogs;
       totalPromoCogs += orderPromoCogs;
 
@@ -798,7 +796,7 @@ export class ReportDataService {
     };
 
     const periodicity = filters.periodicity || 'Theo Quý';
-    let chartData: any[] = [];
+    let chartData: any[];
 
     if (periodicity === 'Theo Tháng') {
       chartData = Object.keys(monthlyData).map((mStr) => {

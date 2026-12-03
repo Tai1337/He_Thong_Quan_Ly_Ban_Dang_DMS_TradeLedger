@@ -221,7 +221,7 @@ export class PurchaseOrderRepository {
   ) {
     const distId = BigInt(distributorId || 1);
 
-    let targetWarehouse = null;
+    let targetWarehouse: any;
     if (warehouseId) {
       targetWarehouse = await this.prisma.warehouse.findFirst({
         where: { id: BigInt(warehouseId), distributorId: distId },
