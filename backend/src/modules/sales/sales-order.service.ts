@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
 import {
   SalesOrderRepository,
   SalesOrderFilterParams,
 } from './sales-order.repository';
+import { PromotionService } from '../promotion/promotion.service';
 
 export interface CreateSalesOrderDto {
   retailerId: string | number | bigint;
@@ -39,13 +40,23 @@ export class SalesOrderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly salesOrderRepo: SalesOrderRepository,
+    @Optional() private readonly promotionService?: PromotionService,
   ) {}
 
   /**
    * Lấy danh sách đơn hàng kèm KPIs và kiểm tra tồn kho
    */
   async getSalesOrdersWithKPIs(distributorId: string | number | bigint, filters: SalesOrderFilterParams = {}) {
-    const { orders, total } = await this.salesOrderRepo.findSalesOrdersByDistributor(distributorId, filters);
+    const stockFilter = (filters as any).stockFilter || 'all';
+    const hasStockFilter = stockFilter === 'enough' || stockFilter === 'shortage';
+    const pageNum = parseInt(String(filters.page || 1), 10);
+    const limitNum = parseInt(String(filters.limit || 10), 10);
+
+    const queryFilters = hasStockFilter
+      ? { ...filters, page: 1, limit: 1000 }
+      : filters;
+
+    const { orders, total } = await this.salesOrderRepo.findSalesOrdersByDistributor(distributorId, queryFilters);
 
     let totalAmount = 0;
     let totalDiscount = 0;
@@ -70,17 +81,25 @@ export class SalesOrderService {
         }
 
         if (order.status === 'PENDING' || order.status === 'SUBMITTED') {
+          const requiredByProduct: Record<string, { productId: any; qty: number }> = {};
           for (const item of order.items || []) {
             const qty = Number(item.quantity);
             if (qty <= 0) continue;
             const prodId = item.productId.toString();
-            if (productStockCache[prodId] === undefined) {
-              productStockCache[prodId] = await this.salesOrderRepo.getTotalAvailableStock(
-                item.productId,
+            if (!requiredByProduct[prodId]) {
+              requiredByProduct[prodId] = { productId: item.productId, qty: 0 };
+            }
+            requiredByProduct[prodId].qty += qty;
+          }
+          for (const [prodId, req] of Object.entries(requiredByProduct)) {
+            const cacheKey = `${order.warehouseId}_${prodId}`;
+            if (productStockCache[cacheKey] === undefined) {
+              productStockCache[cacheKey] = await this.salesOrderRepo.getTotalAvailableStock(
+                req.productId,
                 order.warehouseId,
               );
             }
-            if (qty > productStockCache[prodId]) {
+            if (req.qty > productStockCache[cacheKey]) {
               isShortage = true;
             }
           }
@@ -157,14 +176,19 @@ export class SalesOrderService {
     }, 0);
 
     let filteredData = formattedOrders;
-    if ((filters as any).stockFilter === 'enough') {
+    if (stockFilter === 'enough') {
       filteredData = formattedOrders.filter((o) => !o.isShortage);
-    } else if ((filters as any).stockFilter === 'shortage') {
+    } else if (stockFilter === 'shortage') {
       filteredData = formattedOrders.filter((o) => o.isShortage);
     }
 
+    const effectiveTotal = hasStockFilter ? filteredData.length : total;
+    const pagedData = hasStockFilter
+      ? filteredData.slice((pageNum - 1) * limitNum, pageNum * limitNum)
+      : filteredData;
+
     return {
-      data: filteredData,
+      data: pagedData,
       kpis: {
         totalOrders: total,
         totalAmount,
@@ -176,9 +200,9 @@ export class SalesOrderService {
         unclosedOrdersAmount,
       },
       pagination: {
-        total,
-        page: parseInt(String(filters.page || 1), 10),
-        limit: parseInt(String(filters.limit || 10), 10),
+        total: effectiveTotal,
+        page: pageNum,
+        limit: limitNum,
       },
     };
   }
@@ -196,6 +220,12 @@ export class SalesOrderService {
     expectedDate.setDate(expectedDate.getDate() + 1);
 
     let totalAmount = 0;
+    const totalReqByProd = new Map<string, number>();
+    for (const item of order.items || []) {
+      const pid = item.productId.toString();
+      totalReqByProd.set(pid, (totalReqByProd.get(pid) || 0) + Number(item.quantity || 0));
+    }
+
     const items = await Promise.all(
       order.items.map(async (item: any) => {
         const qty = Number(item.quantity);
@@ -204,6 +234,7 @@ export class SalesOrderService {
         totalAmount += lineTotal;
 
         const availableStock = await this.salesOrderRepo.getTotalAvailableStock(item.productId, order.warehouseId);
+        const totalProdQty = totalReqByProd.get(item.productId.toString()) ?? qty;
 
         const allocations = (item.allocations || []).map((alloc: any) => ({
           id: alloc.id.toString(),
@@ -231,7 +262,7 @@ export class SalesOrderService {
           promotionName: item.appliedPromotion?.name || null,
           discountAmount: itemDiscount,
           availableStock,
-          isShortage: qty > availableStock,
+          isShortage: totalProdQty > availableStock || qty > availableStock,
           allocations,
         };
       }),
@@ -327,6 +358,48 @@ export class SalesOrderService {
 
       const now = new Date();
       now.setHours(0, 0, 0, 0);
+
+      // Kiểm tra tổng tồn khả dụng theo từng productId (gộp cả hàng bán & quà tặng) trước khi phân bổ
+      const totalRequiredByProduct = new Map<string, { product: any; requiredQty: number }>();
+      for (const item of order.items) {
+        const qty = Number(item.quantity);
+        if (qty <= 0) continue;
+        const pid = item.productId.toString();
+        const prev = totalRequiredByProduct.get(pid);
+        if (prev) {
+          prev.requiredQty += qty;
+        } else {
+          totalRequiredByProduct.set(pid, { product: item.product, requiredQty: qty });
+        }
+      }
+
+      if (totalRequiredByProduct.size === 0) {
+        throw new Error(
+          'Đơn hàng không có sản phẩm nào có số lượng > 0 để phân bổ lô. Vui lòng thêm sản phẩm hoặc huỷ đơn hàng này.',
+        );
+      }
+
+      for (const [pid, req] of totalRequiredByProduct.entries()) {
+        const lotsForCheck = await tx.stockLot.findMany({
+          where: {
+            productId: BigInt(pid),
+            warehouseId: order.warehouseId,
+            status: 'GOOD',
+            OR: [{ expiryDate: null }, { expiryDate: { gte: now } }],
+          },
+          include: { stockBalance: true },
+        });
+        const totalAvailForProd = lotsForCheck.reduce((sum: number, lot: any) => {
+          const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
+          const reserved = Number(lot.stockBalance?.quantityReserved || 0);
+          return sum + Math.max(0, onHand - reserved);
+        }, 0);
+        if (totalAvailForProd < req.requiredQty) {
+          throw new Error(
+            `Không thể xác nhận đơn hàng: Sản phẩm "${req.product?.name || 'SP'}" (SKU: ${req.product?.sku || ''}) không đủ tồn kho khả dụng (Cần: ${req.requiredQty}, Tồn khả dụng: ${totalAvailForProd}, Thiếu: ${req.requiredQty - totalAvailForProd}).`,
+          );
+        }
+      }
 
       let validItemsToAllocate = 0;
 
@@ -1219,9 +1292,10 @@ export class SalesOrderService {
 
       const existing = await tx.salesOrderItem.findUnique({
         where: {
-          salesOrderId_productId: {
+          salesOrderId_productId_isPromotion: {
             salesOrderId: order.id,
             productId: product.id,
+            isPromotion: Boolean(isPromotion),
           },
         },
       });
@@ -1351,6 +1425,268 @@ export class SalesOrderService {
       return {
         success: true,
         message: 'Xoá sản phẩm khỏi đơn hàng thành công',
+      };
+    });
+  }
+
+  /**
+   * Đồng bộ toàn bộ sản phẩm đặt hàng, đánh giá lại khuyến mãi & quà tặng,
+   * tái phân bổ FEFO (nếu ALLOCATED) và ghi nhận chi tiết vào lịch sử đơn.
+   */
+  async syncOrderItemsAndPromotions(
+    orderId: string | number | bigint,
+    distributorId?: string | number | bigint,
+    changedById?: string | number | bigint,
+    payload: any = {},
+  ) {
+    const rawItems = Array.isArray(payload?.items) ? payload.items : [];
+    const groupedByPid = new Map<string, { productId: string; quantity: number; unitPrice: number }>();
+
+    for (const raw of rawItems) {
+      if (raw?.isPromotion) continue;
+      const pid = raw?.productId ? String(raw.productId) : '';
+      const qty = Number(raw?.quantity || 0);
+      if (!pid || isNaN(qty) || qty <= 0) continue;
+
+      const existing = groupedByPid.get(pid);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        groupedByPid.set(pid, {
+          productId: pid,
+          quantity: qty,
+          unitPrice: Number(raw?.unitPrice || 0),
+        });
+      }
+    }
+
+    if (groupedByPid.size === 0) {
+      throw new Error('Đơn hàng phải có ít nhất 1 sản phẩm hợp lệ.');
+    }
+
+    const promoSvc = this.promotionService || new PromotionService(this.prisma as any);
+
+    const productRecords = await this.prisma.product.findMany({
+      where: { id: { in: [...groupedByPid.keys()].map((pid) => BigInt(pid)) } },
+    });
+    const productMap = new Map(productRecords.map((p: any) => [p.id.toString(), p]));
+
+    const paidLines = [...groupedByPid.values()].map((entry) => {
+      const prod: any = productMap.get(entry.productId);
+      if (!prod) {
+        throw new Error(`Không tìm thấy sản phẩm ID ${entry.productId}`);
+      }
+      const price = entry.unitPrice > 0 ? entry.unitPrice : Number(prod.basePrice || 0);
+      return {
+        key: entry.productId,
+        productId: entry.productId,
+        sku: prod.sku,
+        name: prod.name,
+        quantity: entry.quantity,
+        unitPrice: price,
+      };
+    });
+
+    return this.prisma.$transaction(async (tx: any) => {
+      const order = await tx.salesOrder.findFirst({
+        where: {
+          id: BigInt(orderId),
+          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+        },
+        include: {
+          items: {
+            include: {
+              product: true,
+              allocations: true,
+            },
+          },
+        },
+      });
+
+      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (order.deliveryTripId) {
+        throw new Error('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
+      }
+      if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
+        throw new Error(
+          'Chỉ có thể chỉnh sửa đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
+        );
+      }
+
+      // Đánh giá lại khuyến mãi theo danh sách sản phẩm sau chỉnh sửa
+      const promoResult = await promoSvc.evaluateOrderPromotions(order.distributorId.toString(), {
+        items: paidLines.map((l) => ({
+          productId: l.productId,
+          name: l.name,
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+        })),
+      });
+
+      const allocatedDiscounts = promoSvc.allocateDiscountsToOrderLines(promoResult, paidLines);
+      const discountMap = new Map(allocatedDiscounts.map((d: any) => [String(d.key), d]));
+
+      // Gom hàng tặng FOC (0đ) theo productId để tránh trùng unique [salesOrderId, productId, isPromotion]
+      const freeGiftMap = new Map<
+        string,
+        { productId: bigint; quantity: number; appliedPromotionId: bigint | null; name: string }
+      >();
+      for (const gift of promoResult?.freeItems || []) {
+        const gPid = String(gift.productId);
+        const gQty = Number(gift.quantity || 0);
+        if (!gPid || gQty <= 0) continue;
+        const prev = freeGiftMap.get(gPid);
+        if (prev) {
+          prev.quantity += gQty;
+        } else {
+          freeGiftMap.set(gPid, {
+            productId: BigInt(gPid),
+            quantity: gQty,
+            appliedPromotionId: gift.appliedPromotionId ? BigInt(gift.appliedPromotionId) : null,
+            name: gift.productName || gift.name || `SP #${gPid}`,
+          });
+        }
+      }
+
+      // Nếu đơn đang ALLOCATED, giải phóng giữ chỗ cũ trước khi thay đổi items
+      if (order.status === 'ALLOCATED') {
+        for (const item of order.items) {
+          for (const alloc of item.allocations || []) {
+            await tx.stockBalance.update({
+              where: { lotId: alloc.lotId },
+              data: {
+                quantityReserved: { decrement: alloc.quantity },
+              },
+            });
+          }
+          await tx.salesOrderItemAllocation.deleteMany({
+            where: { salesOrderItemId: item.id },
+          });
+        }
+      }
+
+      // Tính diff để ghi chú rõ vào lịch sử đơn
+      const oldPaidItems = order.items.filter((it: any) => !it.isPromotion);
+      const oldPaidByPid = new Map<string, any>(
+        oldPaidItems.map((it: any) => [it.productId.toString(), it]),
+      );
+      const newPaidByPid = new Map(paidLines.map((l) => [l.productId, l]));
+
+      const changeLogs: string[] = [];
+      for (const line of paidLines) {
+        const oldIt = oldPaidByPid.get(line.productId);
+        if (!oldIt) {
+          changeLogs.push(`Thêm [${line.sku}] ${line.name} (SL: ${line.quantity})`);
+        } else if (Number(oldIt.quantity) !== line.quantity) {
+          changeLogs.push(
+            `Sửa SL [${line.sku}] ${line.name} (${Number(oldIt.quantity)} → ${line.quantity})`,
+          );
+        }
+      }
+      for (const oldIt of oldPaidItems) {
+        if (!newPaidByPid.has(oldIt.productId.toString())) {
+          changeLogs.push(
+            `Xoá [${oldIt.product?.sku || ''}] ${oldIt.product?.name || 'SP'} (SL cũ: ${Number(oldIt.quantity)})`,
+          );
+        }
+      }
+
+      // Xoá toàn bộ dòng quà tặng cũ để tạo lại theo kết quả KM mới
+      await tx.salesOrderItem.deleteMany({
+        where: { salesOrderId: order.id, isPromotion: true },
+      });
+
+      // Xoá các dòng hàng bán không còn trong danh sách mới
+      const removedPaidIds = oldPaidItems
+        .filter((it: any) => !newPaidByPid.has(it.productId.toString()))
+        .map((it: any) => it.id);
+      if (removedPaidIds.length > 0) {
+        await tx.salesOrderItem.deleteMany({
+          where: { id: { in: removedPaidIds } },
+        });
+      }
+
+      // Cập nhật hoặc tạo mới từng dòng hàng bán kèm discount mới
+      for (const line of paidLines) {
+        const discInfo: any = discountMap.get(line.productId) || {};
+        const discAmt = Number(discInfo.discountAmount || 0);
+        const appliedPromoId = discInfo.appliedPromotionId
+          ? BigInt(discInfo.appliedPromotionId)
+          : null;
+        const oldIt = oldPaidByPid.get(line.productId);
+
+        if (oldIt) {
+          await tx.salesOrderItem.update({
+            where: { id: oldIt.id },
+            data: {
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+              discountAmount: discAmt,
+              appliedPromotionId: discAmt > 0 ? appliedPromoId : null,
+            },
+          });
+        } else {
+          await tx.salesOrderItem.create({
+            data: {
+              salesOrderId: order.id,
+              productId: BigInt(line.productId),
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+              isPromotion: false,
+              discountAmount: discAmt,
+              appliedPromotionId: discAmt > 0 ? appliedPromoId : null,
+            },
+          });
+        }
+      }
+
+      // Tạo lại các dòng quà tặng 0đ từ kết quả KM mới
+      for (const gift of freeGiftMap.values()) {
+        await tx.salesOrderItem.create({
+          data: {
+            salesOrderId: order.id,
+            productId: gift.productId,
+            quantity: gift.quantity,
+            unitPrice: 0,
+            isPromotion: true,
+            appliedPromotionId: gift.appliedPromotionId,
+            discountAmount: 0,
+          },
+        });
+      }
+
+      // Nếu đơn đang ở trạng thái ALLOCATED, tái phân bổ FEFO cho cả hàng bán và quà tặng mới
+      if (order.status === 'ALLOCATED') {
+        await this.reallocateLotsForOrder(tx, order.id);
+      }
+
+      const promoNames = (promoResult?.appliedPromotions || []).map((p: any) => p.name).filter(Boolean);
+      const promoSummary =
+        promoNames.length > 0
+          ? `Xác nhận KM: ${promoNames.join(', ')} (Giảm ${Number(promoResult?.totalDiscountAmount || 0).toLocaleString('vi-VN')} đ${freeGiftMap.size > 0 ? `, ${freeGiftMap.size} SP tặng` : ''})`
+          : 'Không có CTKM áp dụng';
+
+      const historyNotes =
+        changeLogs.length > 0
+          ? `Chỉnh sửa đơn hàng: ${changeLogs.join('; ')} | ${promoSummary}`
+          : `Cập nhật khuyến mãi đơn hàng | ${promoSummary}`;
+
+      await tx.orderStatusHistory.create({
+        data: {
+          salesOrderId: order.id,
+          fromStatus: order.status,
+          toStatus: order.status,
+          changedById: changedById ? BigInt(changedById) : null,
+          notes: historyNotes,
+        },
+      });
+
+      return {
+        success: true,
+        message: 'Đã lưu thay đổi sản phẩm và cập nhật khuyến mãi thành công',
+        appliedPromotions: promoResult?.appliedPromotions || [],
+        totalDiscountAmount: Number(promoResult?.totalDiscountAmount || 0),
+        finalAmount: Number(promoResult?.finalAmount || 0),
       };
     });
   }

@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ICatalogRepository } from './catalog.repository.interface';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
 
 @Injectable()
 export class CatalogRepository implements ICatalogRepository {
@@ -105,37 +103,6 @@ export class CatalogRepository implements ICatalogRepository {
     return this.prisma.supplier.findMany({
       where,
       orderBy: { name: 'asc' },
-    });
-  }
-
-  async createProduct(data: CreateProductDto) {
-    return this.prisma.product.create({
-      data: {
-        sku: data.sku,
-        name: data.name,
-        unit: data.unit || 'THÙNG',
-        retailUnit: data.retailUnit,
-        basePrice: data.basePrice ?? 0,
-        conversionRate: data.conversionRate ?? 1,
-        imageUrl: data.imageUrl,
-        retailImageUrl: data.retailImageUrl,
-      },
-    });
-  }
-
-  async updateProduct(id: string, data: UpdateProductDto) {
-    return this.prisma.product.update({
-      where: { id: BigInt(id) },
-      data: {
-        ...(data.sku && { sku: data.sku }),
-        ...(data.name && { name: data.name }),
-        ...(data.unit && { unit: data.unit }),
-        ...(data.retailUnit !== undefined && { retailUnit: data.retailUnit }),
-        ...(data.basePrice !== undefined && { basePrice: data.basePrice }),
-        ...(data.conversionRate !== undefined && { conversionRate: data.conversionRate }),
-        ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
-        ...(data.retailImageUrl !== undefined && { retailImageUrl: data.retailImageUrl }),
-      },
     });
   }
 }

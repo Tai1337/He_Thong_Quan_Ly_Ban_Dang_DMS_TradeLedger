@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   Truck, 
   Package, 
@@ -13,15 +13,12 @@ import {
   ChevronRight,
   RotateCcw
 } from 'lucide-react';
-import { getInboundTripDetail } from '../../../services/api';
 import { useInboundDeliveryTrips } from '../../../hooks/useInboundDeliveryTrips';
-import { useNotification } from '../../../components/Common/NotificationContext';
-import ReceiveTripModal from './ReceiveTripModal';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './PurchaseReceivingList.css';
 
 const PurchaseReceivingList = () => {
-  const { notify } = useNotification();
+  const navigate = useNavigate();
   // Filters
   const [filters, setFilters] = useState({
     search: '',
@@ -32,23 +29,11 @@ const PurchaseReceivingList = () => {
   });
 
   // Custom Hook Pattern
-  const { trips, total, loading, error, refetch } = useInboundDeliveryTrips(filters);
+  const { trips, total, loading, error } = useInboundDeliveryTrips(filters);
 
-  // Modal State
-  const [selectedTripDetail, setSelectedTripDetail] = useState(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
-
-  // Open Receive Modal
-  const handleOpenReceiveModal = async (trip) => {
-    setLoadingDetail(true);
-    try {
-      const detail = await getInboundTripDetail(trip.id);
-      setSelectedTripDetail(detail);
-    } catch (err) {
-      notify.error(err.message || 'Lỗi khi tải chi tiết chuyến xe');
-    } finally {
-      setLoadingDetail(false);
-    }
+  // Điều hướng tới trang Nhập kho chuyến xe (full page thay vì modal cũ)
+  const handleOpenReceivePage = (trip) => {
+    navigate(`/purchase/receiving/${trip.id}`);
   };
 
   const totalPages = Math.ceil(total / (filters.limit || 15)) || 1;
@@ -284,8 +269,7 @@ const PurchaseReceivingList = () => {
                           <button 
                             type="button" 
                             className="btn-action-receive"
-                            onClick={() => handleOpenReceiveModal(trip)}
-                            disabled={loadingDetail}
+                            onClick={() => handleOpenReceivePage(trip)}
                           >
                             <Package size={15} />
                             <span>Tiến hành nhập kho</span>
@@ -294,7 +278,7 @@ const PurchaseReceivingList = () => {
                           <button 
                             type="button" 
                             className="btn-action-viewed"
-                            onClick={() => handleOpenReceiveModal(trip)}
+                            onClick={() => handleOpenReceivePage(trip)}
                           >
                             <span>Xem phiếu nhập</span>
                           </button>
@@ -334,18 +318,6 @@ const PurchaseReceivingList = () => {
           </div>
         </div>
       </DmsSectionPanel>
-
-      {/* Modal Receive Goods */}
-      {selectedTripDetail && (
-        <ReceiveTripModal
-          isOpen={Boolean(selectedTripDetail)}
-          trip={selectedTripDetail}
-          onClose={() => setSelectedTripDetail(null)}
-          onSuccess={() => {
-            refetch();
-          }}
-        />
-      )}
     </div>
   );
 };

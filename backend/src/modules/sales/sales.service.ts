@@ -79,6 +79,10 @@ export class SalesService {
     return this.salesOrderBusinessService.removeOrderItem(id, itemId, distributorId, userId);
   }
 
+  async syncOrderItemsAndPromotions(id: string, distributorId: any, userId: any, body: any) {
+    return this.salesOrderBusinessService.syncOrderItemsAndPromotions(id, distributorId, userId, body);
+  }
+
   async getAvailableDeliveryTrips(distributorId: any, warehouseId: any) {
     return this.salesOrderBusinessService.getAvailableDeliveryTrips(distributorId, warehouseId);
   }

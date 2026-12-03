@@ -187,6 +187,7 @@ const SalesOrderList = () => {
     error, 
     successMessage,
     selectedIds,
+    appliedFilters,
     sortBy,
     sortOrder,
     toggleSort,
@@ -608,7 +609,7 @@ const SalesOrderList = () => {
                 className={`stock-tab ${filterForm.stockFilter === 'all' ? 'active' : ''}`}
                 onClick={() => handleStockFilterClick('all')}
               >
-                Tất cả ({pagination.total || 0})
+                Tất cả ({kpis.totalOrders ?? pagination.total ?? 0})
               </button>
               <button 
                 className={`stock-tab ${filterForm.stockFilter === 'enough' ? 'active' : ''}`}
@@ -668,23 +669,40 @@ const SalesOrderList = () => {
         </div>
         
         {/* Bulk Action Bar (Hiển thị khi có dòng được chọn) */}
-        {selectedIds.length > 0 && (
-          <div className="bulk-action-bar">
-            <span>Đã chọn <strong>{selectedIds.length}</strong> đơn hàng</span>
-            <div className="bulk-buttons">
-              <button 
-                className="btn-bulk-confirm"
-                onClick={handleBulkConfirm}
-                disabled={actionLoading}
-              >
-                <Check size={15} /> Xác nhận hàng loạt (FEFO)
-              </button>
-              <button className="btn-bulk-cancel" onClick={clearSelection}>
-                Huỷ chọn
-              </button>
+        {selectedIds.length > 0 && (() => {
+          const selectedRows = orders.filter((o) => selectedIds.includes(o.id));
+          const shortageSelected = selectedRows.filter((o) => o.isShortage);
+          const hasShortageSelected = shortageSelected.length > 0;
+          return (
+            <div className="bulk-action-bar">
+              <span>
+                Đã chọn <strong>{selectedIds.length}</strong> đơn hàng
+                {hasShortageSelected && (
+                  <strong style={{ color: '#dc2626', marginLeft: '10px' }}>
+                    (Có {shortageSelected.length} đơn thiếu tồn — không thể xác nhận)
+                  </strong>
+                )}
+              </span>
+              <div className="bulk-buttons">
+                <button
+                  className="btn-bulk-confirm"
+                  onClick={handleBulkConfirm}
+                  disabled={actionLoading || hasShortageSelected}
+                  title={
+                    hasShortageSelected
+                      ? `Không thể xác nhận vì thiếu tồn kho: ${shortageSelected.map((o) => o.orderCode).join(', ')}`
+                      : 'Xác nhận và giữ chỗ FEFO cho các đơn đã chọn'
+                  }
+                >
+                  <Check size={15} /> Xác nhận hàng loạt (FEFO)
+                </button>
+                <button className="btn-bulk-cancel" onClick={clearSelection}>
+                  Huỷ chọn
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         <div className="table-controls">
           <span style={{ fontSize: '13px', color: '#64748b' }}>
@@ -856,12 +874,14 @@ const SalesOrderList = () => {
       </DmsSectionPanel>
 
       {/* MODAL 1: RPT005 Báo cáo thiếu tồn & Sửa số lượng */}
-      <Rpt005Modal 
-        isOpen={isRpt005Open}
-        onClose={handleCloseRpt005Modal}
-        appliedFilters={filterForm}
-        onOrderUpdated={refresh}
-      />
+      {isRpt005Open && (
+        <Rpt005Modal 
+          isOpen={isRpt005Open}
+          onClose={handleCloseRpt005Modal}
+          appliedFilters={appliedFilters}
+          onOrderUpdated={refresh}
+        />
+      )}
 
       {/* MODAL 2: Biểu mẫu tạo đơn đặt hàng bán BH_BM1 */}
       <CreateSalesOrderModal

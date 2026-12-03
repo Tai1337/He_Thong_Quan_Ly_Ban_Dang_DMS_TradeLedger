@@ -820,10 +820,7 @@ export class DeliveryTripService {
       });
 
       if (!order) throw new Error('Không tìm thấy đơn hàng trong chuyến xe này');
-      if (order.status === 'SHIPPED') {
-        throw new Error('Đơn hàng đang trong trạng thái vận chuyển (SHIPPED), không thể gỡ khỏi chuyến xe!');
-      }
-      if (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'DELIVERY_FAILED') {
+      if (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'DELIVERY_FAILED' || order.status === 'PAID' || order.status === 'CANCELLED') {
         throw new Error(`Đơn hàng đã hoàn tất (${order.status}), không thể gỡ khỏi chuyến xe`);
       }
 

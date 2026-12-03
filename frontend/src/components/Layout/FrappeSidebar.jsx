@@ -35,7 +35,6 @@ const modulesData = {
     path: '/',
     subItems: [
       { label: 'Bàn làm việc (Dashboard)', path: '/', icon: Home },
-      { label: 'Quản lý sản phẩm & SKU', path: '/catalog/products', icon: Box, requiredPermission: 'master_data:view' },
       { label: 'Đơn hàng cần xử lý (SO)', path: '/sales/sales-orders', icon: FileText, requiredPermission: 'sales_orders:view' },
       { label: 'Đơn đặt hàng mua (PO)', path: '/purchase/purchase-orders', icon: ShoppingCart, requiredPermission: 'purchase_orders:view' },
       { label: 'Kiểm kê kho hàng', path: '/inventory/counts', icon: ClipboardCheck, requiredPermission: 'inventory_counts:view' },
@@ -75,12 +74,11 @@ const modulesData = {
   stock: {
     id: 'stock',
     icon: Box,
-    label: 'Tồn kho & Sản phẩm',
-    desc: 'Inventory & Quản lý SKU',
-    path: '/catalog/products',
-    requiredPermission: ['inventory:view', 'master_data:view', 'inventory_counts:view'],
+    label: 'Kho hàng',
+    desc: 'Quản lý tồn kho & kiểm kê',
+    path: '/inventory/transactions',
+    requiredPermission: ['inventory:view', 'inventory_counts:view'],
     subItems: [
-      { label: 'Quản lý sản phẩm & SKU', path: '/catalog/products', icon: Box, requiredPermission: 'master_data:view' },
       { label: 'Nhật ký giao dịch kho', path: '/inventory/transactions', icon: FileText, requiredPermission: 'inventory:view' },
       { label: 'Kiểm kê kho hàng', path: '/inventory/counts', icon: ClipboardCheck, requiredPermission: 'inventory_counts:view' },
       { label: 'RPT083 - Báo cáo tồn kho NPP', path: '/inventory/rpt083', icon: BarChart3, requiredPermission: 'inventory:view' },

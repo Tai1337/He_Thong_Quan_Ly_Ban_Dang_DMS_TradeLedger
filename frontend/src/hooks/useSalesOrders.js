@@ -132,14 +132,42 @@ export const useSalesOrders = (initialFilters = {}) => {
 
   const handleBulkConfirm = async () => {
     if (selectedIds.length === 0) return;
+
+    const selectedRows = data.filter((o) => selectedIds.includes(o.id));
+    const shortageRows = selectedRows.filter((o) => o.isShortage);
+    if (shortageRows.length > 0) {
+      setError(
+        `Không thể xác nhận đơn hàng đang thiếu tồn kho: ${shortageRows.map((o) => o.orderCode).join(', ')}. Vui lòng kiểm tra RPT005 hoặc sửa số lượng trước khi xác nhận.`,
+      );
+      return false;
+    }
+
+    const nonPendingRows = selectedRows.filter(
+      (o) => o.status !== 'PENDING' && o.status !== 'SUBMITTED',
+    );
+    if (nonPendingRows.length > 0) {
+      setError(
+        `Chỉ có thể xác nhận đơn ở trạng thái Chờ duyệt (PENDING/SUBMITTED). Vui lòng bỏ chọn: ${nonPendingRows.map((o) => o.orderCode).join(', ')}.`,
+      );
+      return false;
+    }
+
     setActionLoading(true);
     setError('');
     try {
       const res = await bulkConfirmSalesOrders({ orderIds: selectedIds });
-      setSuccessMessage(`Đã xử lý: Thành công ${res.successCount}/${res.total} đơn hàng`);
+      if (res.failedCount > 0) {
+        const failedMsg = (res.results?.failed || [])
+          .map((f) => f.error || `Đơn #${f.id} lỗi`)
+          .join(' | ');
+        setError(`Xác nhận thất bại ${res.failedCount}/${res.total} đơn: ${failedMsg}`);
+      }
+      if (res.successCount > 0) {
+        setSuccessMessage(`Đã xác nhận thành công ${res.successCount}/${res.total} đơn hàng`);
+      }
       clearSelection();
       await fetchOrders(appliedFilters, pagination.page, pagination.limit);
-      return true;
+      return res.failedCount === 0;
     } catch (err) {
       setError(err.message);
       return false;
@@ -221,6 +249,7 @@ export const useSalesOrders = (initialFilters = {}) => {
     error,
     successMessage,
     selectedIds,
+    appliedFilters,
     sortBy,
     sortOrder,
     toggleSort,

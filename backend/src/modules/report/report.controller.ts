@@ -41,8 +41,16 @@ export class ReportController {
         { label: 'Trạng thái', key: 'status', width: 14, align: 'center' },
       ];
 
+      const stockLabel =
+        result.stockFilter === 'enough'
+          ? 'ĐƠN ĐỦ TỒN'
+          : result.stockFilter === 'shortage'
+            ? 'ĐƠN THIẾU TỒN'
+            : 'TẤT CẢ ĐƠN';
+      const modeLabel = result.mode === 'missing_only' ? 'CHỈ HÀNG THIẾU' : 'TẤT CẢ DÒNG';
+
       const buffer = await this.reportService.exportReportToExcel({
-        title: `RPT005 - BÁO CÁO ĐƠN HÀNG THIẾU TỒN KHO (${result.mode === 'missing_only' ? 'CHỈ HÀNG THIẾU' : 'TẤT CẢ'})`,
+        title: `RPT005 - BÁO CÁO ĐƠN HÀNG THIẾU TỒN KHO (${stockLabel} • ${modeLabel})`,
         headers,
         data: result.data,
       });

@@ -1,27 +1,38 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  ArrowDownLeft, 
-  ArrowUpRight, 
-  Search, 
-  Download, 
-  RefreshCw, 
-  FileText, 
-  ChevronLeft, 
-  ChevronRight, 
-  Eye, 
-  X, 
-  TrendingUp, 
-  TrendingDown, 
-  AlertCircle
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Search,
+  Download,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  X,
+  AlertCircle,
 } from 'lucide-react';
-import { getInventoryTransactions, exportInventoryTransactions, getWarehouses } from '../../../services/api';
+import {
+  getInventoryTransactions,
+  exportInventoryTransactions,
+  getWarehouses,
+} from '../../../services/api';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './InventoryTransactions.css';
 
+const REFERENCE_LABELS = {
+  PURCHASE_ORDER: 'Nhập mua hàng NCC',
+  SALES_ORDER: 'Xuất kho bán hàng',
+  INVENTORY_COUNT: 'Cân đối kiểm kê',
+  INVENTORY_ADJUSTMENT: 'Điều chỉnh kho',
+  STOCK_TRANSFER: 'Điều chuyển kho',
+  PURCHASE_RETURN: 'Trả hàng NCC',
+};
+
+const getReferenceLabel = (type) => REFERENCE_LABELS[type] || type || 'Thủ công';
+
 export default function InventoryTransactions() {
-  // Master states
   const [warehouses, setWarehouses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({
     totalTransactions: 0,
@@ -31,26 +42,23 @@ export default function InventoryTransactions() {
     totalOutCount: 0,
   });
 
-  // Pagination states
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  // Filter states
   const [warehouseId, setWarehouseId] = useState('');
-  const [direction, setDirection] = useState(''); // '' | 'IN' | 'OUT'
+  const [direction, setDirection] = useState('');
   const [referenceType, setReferenceType] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [datePreset, setDatePreset] = useState('ALL'); // 'ALL' | 'TODAY' | '7DAYS' | 'THIS_MONTH' | 'CUSTOM'
+  const [datePreset, setDatePreset] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [activeDistributorId, setActiveDistributorId] = useState(() => getActiveDistributorId());
 
-  // Transaction detail modal
   const [selectedTxn, setSelectedTxn] = useState(null);
 
-  // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm);
@@ -59,14 +67,22 @@ export default function InventoryTransactions() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Load warehouses
   useEffect(() => {
-    getWarehouses(1)
-      .then((data) => setWarehouses(Array.isArray(data) ? data : data.data || []))
-      .catch((err) => console.error('Lỗi tải danh sách kho:', err));
+    const onDistributorChanged = (event) => {
+      setWarehouseId('');
+      setPage(1);
+      setActiveDistributorId(event?.detail?.distributorId || getActiveDistributorId());
+    };
+    window.addEventListener('dms:distributor-changed', onDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', onDistributorChanged);
   }, []);
 
-  // Handle Date Presets
+  useEffect(() => {
+    getWarehouses(activeDistributorId)
+      .then((data) => setWarehouses(Array.isArray(data) ? data : data.data || []))
+      .catch((err) => console.error('Lỗi tải danh sách kho:', err));
+  }, [activeDistributorId]);
+
   const applyDatePreset = (preset) => {
     setDatePreset(preset);
     setPage(1);
@@ -91,12 +107,12 @@ export default function InventoryTransactions() {
     }
   };
 
-  // Fetch transactions
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await getInventoryTransactions({
-        distributorId: 1,
+        distributorId: activeDistributorId,
         page,
         limit,
         warehouseId: warehouseId || undefined,
@@ -108,32 +124,44 @@ export default function InventoryTransactions() {
       });
 
       setTransactions(res.data || []);
-      setSummary(res.summary || {
-        totalTransactions: 0,
-        totalInQty: 0,
-        totalInCount: 0,
-        totalOutQty: 0,
-        totalOutCount: 0,
-      });
+      setSummary(
+        res.summary || {
+          totalTransactions: 0,
+          totalInQty: 0,
+          totalInCount: 0,
+          totalOutQty: 0,
+          totalOutCount: 0,
+        },
+      );
       if (res.pagination) {
         setTotal(res.pagination.total || 0);
         setTotalPages(res.pagination.totalPages || 1);
       }
     } catch (err) {
       console.error('Lỗi khi tải giao dịch kho:', err);
+      setLoadError(err.message || 'Không thể tải dữ liệu nhật ký giao dịch kho.');
     } finally {
       setLoading(false);
     }
-  }, [page, limit, warehouseId, direction, referenceType, debouncedSearch, fromDate, toDate]);
+  }, [
+    activeDistributorId,
+    page,
+    limit,
+    warehouseId,
+    direction,
+    referenceType,
+    debouncedSearch,
+    fromDate,
+    toDate,
+  ]);
 
   useEffect(() => {
     Promise.resolve().then(() => fetchTransactions());
   }, [fetchTransactions]);
 
-  // Export Excel
   const handleExportExcel = () => {
     exportInventoryTransactions({
-      distributorId: 1,
+      distributorId: activeDistributorId,
       warehouseId: warehouseId || undefined,
       direction: direction || undefined,
       referenceType: referenceType || undefined,
@@ -143,7 +171,6 @@ export default function InventoryTransactions() {
     });
   };
 
-  // Reset filters
   const handleResetFilters = () => {
     setWarehouseId('');
     setDirection('');
@@ -156,54 +183,37 @@ export default function InventoryTransactions() {
     setPage(1);
   };
 
-  const getReferenceLabel = (type) => {
-    switch (type) {
-      case 'PURCHASE_ORDER':
-        return { label: 'Nhập mua hàng NCC', color: '#0284c7', bg: '#f0f9ff' };
-      case 'SALES_ORDER':
-        return { label: 'Xuất kho bán hàng', color: '#ea580c', bg: '#fff7ed' };
-      case 'INVENTORY_COUNT':
-        return { label: 'Cân đối kiểm kê', color: '#7c3aed', bg: '#f5f3ff' };
-      case 'INVENTORY_ADJUSTMENT':
-        return { label: 'Điều chỉnh kho', color: '#d97706', bg: '#fffbeb' };
-      case 'STOCK_TRANSFER':
-        return { label: 'Điều chuyển kho', color: '#059669', bg: '#ecfdf5' };
-      case 'PURCHASE_RETURN':
-        return { label: 'Trả hàng NCC', color: '#dc2626', bg: '#fef2f2' };
-      default:
-        return { label: type || 'Thủ công', color: '#64748b', bg: '#f8fafc' };
-    }
-  };
-
+  const hasActiveFilters = Boolean(
+    warehouseId || direction || referenceType || searchTerm || fromDate || toDate,
+  );
   const netQty = summary.totalInQty - summary.totalOutQty;
 
   return (
     <div className="inventory-transactions-page">
-      {/* 1. Header Toolbar */}
+      {/* 1. Header */}
       <div className="dms-page-title-bar">
         <div>
-          <h2>Sổ Nhật Ký Giao Dịch Xuất Nhập Kho</h2>
+          <h2>Nhật Ký Giao Dịch Kho</h2>
           <p className="dms-page-subtitle">
-            Theo dõi chi tiết toàn bộ dòng luân chuyển hàng hoá (FEFO, Số Lô, Đơn vị tính, Chứng từ gốc PO/SO)
+            Theo dõi lịch sử nhập, xuất, số lô và chứng từ gốc (PO / SO / Kiểm kê)
           </p>
         </div>
 
         <div className="it-header-actions">
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="dms-btn dms-btn-outline"
             onClick={fetchTransactions}
-            title="Tải lại danh sách"
+            disabled={loading}
           >
             <RefreshCw size={14} className={loading ? 'spin-icon' : ''} />
             <span>Làm mới</span>
           </button>
 
-          <button 
-            type="button" 
-            className="dms-btn dms-btn-steel"
+          <button
+            type="button"
+            className="dms-btn dms-btn-primary"
             onClick={handleExportExcel}
-            title="Xuất Excel sổ thẻ kho"
           >
             <Download size={14} />
             <span>Xuất Excel</span>
@@ -211,88 +221,60 @@ export default function InventoryTransactions() {
         </div>
       </div>
 
-      {/* 2. KPI Summary Cards */}
-      <div className="it-kpi-grid">
-        <div className="it-kpi-card">
-          <div className="kpi-icon-wrap neutral">
-            <FileText size={20} color="#0284c7" />
-          </div>
-          <div className="kpi-body">
-            <span className="kpi-label">Tổng giao dịch ghi nhận</span>
-            <div className="kpi-value-row">
-              <strong className="kpi-number">{summary.totalTransactions.toLocaleString('vi-VN')}</strong>
-              <span className="kpi-sub-text">lượt biến động</span>
-            </div>
-          </div>
+      {/* 2. Summary Strip */}
+      <div className="it-summary-strip">
+        <div className="it-summary-item">
+          <span className="it-summary-label">Tổng giao dịch</span>
+          <strong className="it-summary-val">
+            {summary.totalTransactions.toLocaleString('vi-VN')}
+          </strong>
+          <span className="it-summary-note">lượt biến động</span>
         </div>
 
-        <div className="it-kpi-card in-card">
-          <div className="kpi-icon-wrap in">
-            <ArrowDownLeft size={22} color="#059669" />
-          </div>
-          <div className="kpi-body">
-            <span className="kpi-label">Tổng sản lượng NHẬP (IN)</span>
-            <div className="kpi-value-row">
-              <strong className="kpi-number in-text">+{summary.totalInQty.toLocaleString('vi-VN')}</strong>
-              <span className="kpi-unit-tag">thùng/quy cách</span>
-            </div>
-            <span className="kpi-count-note">Ghi nhận từ {summary.totalInCount} lượt nhập</span>
-          </div>
+        <div className="it-summary-item">
+          <span className="it-summary-label">Tổng nhập (IN)</span>
+          <strong className="it-summary-val is-in">
+            +{summary.totalInQty.toLocaleString('vi-VN')}
+          </strong>
+          <span className="it-summary-note">{summary.totalInCount} lượt nhập</span>
         </div>
 
-        <div className="it-kpi-card out-card">
-          <div className="kpi-icon-wrap out">
-            <ArrowUpRight size={22} color="#dc2626" />
-          </div>
-          <div className="kpi-body">
-            <span className="kpi-label">Tổng sản lượng XUẤT (OUT)</span>
-            <div className="kpi-value-row">
-              <strong className="kpi-number out-text">-{summary.totalOutQty.toLocaleString('vi-VN')}</strong>
-              <span className="kpi-unit-tag">thùng/quy cách</span>
-            </div>
-            <span className="kpi-count-note">Ghi nhận từ {summary.totalOutCount} lượt xuất</span>
-          </div>
+        <div className="it-summary-item">
+          <span className="it-summary-label">Tổng xuất (OUT)</span>
+          <strong className="it-summary-val is-out">
+            -{summary.totalOutQty.toLocaleString('vi-VN')}
+          </strong>
+          <span className="it-summary-note">{summary.totalOutCount} lượt xuất</span>
         </div>
 
-        <div className="it-kpi-card net-card">
-          <div className="kpi-icon-wrap net">
-            {netQty >= 0 ? (
-              <TrendingUp size={22} color="#059669" />
-            ) : (
-              <TrendingDown size={22} color="#ea580c" />
-            )}
-          </div>
-          <div className="kpi-body">
-            <span className="kpi-label">Biến động ròng (Tăng / Giảm kho)</span>
-            <div className="kpi-value-row">
-              <strong className={`kpi-number ${netQty >= 0 ? 'in-text' : 'out-text'}`}>
-                {netQty > 0 ? `+${netQty.toLocaleString('vi-VN')}` : netQty.toLocaleString('vi-VN')}
-              </strong>
-              <span className="kpi-unit-tag">thùng</span>
-            </div>
-            <span className="kpi-count-note">
-              {netQty >= 0 ? 'Tồn kho ròng tăng trong kỳ' : 'Tồn kho ròng giảm trong kỳ'}
-            </span>
-          </div>
+        <div className="it-summary-item">
+          <span className="it-summary-label">Biến động ròng</span>
+          <strong className={`it-summary-val ${netQty >= 0 ? 'is-in' : 'is-out'}`}>
+            {netQty > 0 ? `+${netQty.toLocaleString('vi-VN')}` : netQty.toLocaleString('vi-VN')}
+          </strong>
+          <span className="it-summary-note">
+            {netQty >= 0 ? 'Tăng tồn kho kỳ' : 'Giảm tồn kho kỳ'}
+          </span>
         </div>
       </div>
 
       {/* 3. Filter Section */}
-      <DmsSectionPanel title="Tìm kiếm giao dịch kho">
+      <DmsSectionPanel title="Bộ lọc tìm kiếm">
         <div className="it-filter-top-row">
           <div className="it-search-box">
-            <Search size={16} color="#94a3b8" />
-            <input 
+            <Search size={15} className="it-search-icon" />
+            <input
               type="text"
-              placeholder="Tìm theo Mã GD (TXN-...), Tên sản phẩm, Mã SKU hoặc Số Lô (Lot)..."
+              placeholder="Tìm mã GD, tên sản phẩm, mã SKU hoặc số lô..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             {searchTerm && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="it-search-clear"
                 onClick={() => setSearchTerm('')}
+                title="Xoá từ khoá"
               >
                 <X size={14} />
               </button>
@@ -300,13 +282,15 @@ export default function InventoryTransactions() {
           </div>
 
           <div className="it-filter-dropdowns">
-            {/* Warehouse select */}
             <select
               value={warehouseId}
-              onChange={(e) => { setWarehouseId(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setWarehouseId(e.target.value);
+                setPage(1);
+              }}
               className="it-select"
             >
-              <option value="">Tất cả kho hàng</option>
+              <option value="">Tất cả kho</option>
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name} ({w.code})
@@ -314,73 +298,59 @@ export default function InventoryTransactions() {
               ))}
             </select>
 
-            {/* Direction select */}
             <select
               value={direction}
-              onChange={(e) => { setDirection(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setDirection(e.target.value);
+                setPage(1);
+              }}
               className="it-select"
             >
-              <option value="">Chiều giao dịch: Tất cả</option>
-              <option value="IN">🟢 Nhập kho (IN)</option>
-              <option value="OUT">🔴 Xuất kho (OUT)</option>
+              <option value="">Tất cả chiều</option>
+              <option value="IN">Nhập kho (IN)</option>
+              <option value="OUT">Xuất kho (OUT)</option>
             </select>
 
-            {/* Reference Type select */}
             <select
               value={referenceType}
-              onChange={(e) => { setReferenceType(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setReferenceType(e.target.value);
+                setPage(1);
+              }}
               className="it-select"
             >
-              <option value="">Tất cả loại nghiệp vụ</option>
+              <option value="">Tất cả nghiệp vụ</option>
               <option value="PURCHASE_ORDER">Nhập mua hàng NCC (PO)</option>
               <option value="SALES_ORDER">Xuất kho bán hàng (SO)</option>
-              <option value="INVENTORY_COUNT">Cân đối kiểm kê kho</option>
-              <option value="INVENTORY_ADJUSTMENT">Điều chỉnh tồn kho</option>
+              <option value="INVENTORY_COUNT">Cân đối kiểm kê</option>
+              <option value="INVENTORY_ADJUSTMENT">Điều chỉnh kho</option>
               <option value="STOCK_TRANSFER">Điều chuyển kho</option>
               <option value="PURCHASE_RETURN">Trả hàng NCC</option>
             </select>
           </div>
         </div>
 
-        {/* Date presets row */}
         <div className="it-filter-date-row">
           <div className="it-preset-chips">
             <span className="it-preset-label">Thời gian:</span>
-            <button
-              type="button"
-              className={`it-date-chip ${datePreset === 'ALL' ? 'active' : ''}`}
-              onClick={() => applyDatePreset('ALL')}
-            >
-              Tất cả thời gian
-            </button>
-            <button
-              type="button"
-              className={`it-date-chip ${datePreset === 'TODAY' ? 'active' : ''}`}
-              onClick={() => applyDatePreset('TODAY')}
-            >
-              Hôm nay
-            </button>
-            <button
-              type="button"
-              className={`it-date-chip ${datePreset === '7DAYS' ? 'active' : ''}`}
-              onClick={() => applyDatePreset('7DAYS')}
-            >
-              7 ngày qua
-            </button>
-            <button
-              type="button"
-              className={`it-date-chip ${datePreset === 'THIS_MONTH' ? 'active' : ''}`}
-              onClick={() => applyDatePreset('THIS_MONTH')}
-            >
-              Tháng này
-            </button>
-            <button
-              type="button"
-              className={`it-date-chip ${datePreset === 'CUSTOM' ? 'active' : ''}`}
-              onClick={() => setDatePreset('CUSTOM')}
-            >
-              Tùy chọn ngày
-            </button>
+            {[
+              { key: 'ALL', label: 'Tất cả' },
+              { key: 'TODAY', label: 'Hôm nay' },
+              { key: '7DAYS', label: '7 ngày qua' },
+              { key: 'THIS_MONTH', label: 'Tháng này' },
+              { key: 'CUSTOM', label: 'Tuỳ chọn' },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`it-date-chip ${datePreset === item.key ? 'active' : ''}`}
+                onClick={() =>
+                  item.key === 'CUSTOM' ? setDatePreset('CUSTOM') : applyDatePreset(item.key)
+                }
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
           {datePreset === 'CUSTOM' && (
@@ -388,166 +358,162 @@ export default function InventoryTransactions() {
               <input
                 type="date"
                 value={fromDate}
-                onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(1);
+                }}
                 className="it-date-input"
               />
               <span className="it-date-dash">đến</span>
               <input
                 type="date"
                 value={toDate}
-                onChange={(e) => { setToDate(e.target.value); setPage(1); }}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(1);
+                }}
                 className="it-date-input"
               />
             </div>
           )}
 
-          {(warehouseId || direction || referenceType || searchTerm || fromDate || toDate) && (
+          {hasActiveFilters && (
             <button
               type="button"
-              className="it-reset-btn"
+              className="dms-btn dms-btn-outline it-reset-btn"
               onClick={handleResetFilters}
             >
               <X size={13} />
-              <span>Đặt lại bộ lọc</span>
+              <span>Đặt lại</span>
             </button>
           )}
         </div>
       </DmsSectionPanel>
 
-      {/* 4. Transactions Data Table */}
-      <DmsSectionPanel title="Danh sách giao dịch xuất nhập kho" count={total} noPadding>
+      {/* 4. Data Table */}
+      <DmsSectionPanel title="Danh sách giao dịch" count={total} noPadding>
+        {loadError && (
+          <div className="it-error-banner">
+            <AlertCircle size={16} />
+            <span>{loadError}</span>
+          </div>
+        )}
+
         <div className="dms-ledger-table-wrap" style={{ border: 'none' }}>
           <table className="dms-ledger-table it-table">
             <thead>
               <tr>
-                <th style={{ width: '50px', textAlign: 'center' }}>STT</th>
-                <th style={{ width: '135px' }}>Thời gian</th>
-                <th style={{ width: '150px' }}>Mã giao dịch</th>
-                <th style={{ width: '120px', textAlign: 'center' }}>Chiều GD</th>
-                <th style={{ width: '170px' }}>Loại nghiệp vụ</th>
-                <th style={{ width: '140px' }}>Chứng từ gốc</th>
-                <th style={{ minWidth: '220px' }}>Sản phẩm & Quy cách</th>
-                <th style={{ width: '130px' }}>Số Lô (Lot)</th>
-                <th style={{ width: '110px' }}>Hạn dùng</th>
-                <th style={{ width: '130px', textAlign: 'right' }}>Số lượng</th>
-                <th style={{ width: '140px' }}>Kho bãi</th>
-                <th style={{ width: '130px' }}>Người tạo</th>
-                <th style={{ width: '60px', textAlign: 'center' }}>Xem</th>
+                <th className="text-center" style={{ width: '46px' }}>STT</th>
+                <th style={{ width: '108px' }}>Thời gian</th>
+                <th style={{ width: '138px' }}>Mã GD</th>
+                <th style={{ width: '175px' }}>Nghiệp vụ & Chứng từ</th>
+                <th style={{ minWidth: '220px' }}>Sản phẩm</th>
+                <th style={{ width: '142px' }}>Số lô & HSD</th>
+                <th style={{ width: '125px' }}>Kho</th>
+                <th className="text-right" style={{ width: '122px' }}>Số lượng</th>
+                <th style={{ width: '118px' }}>Người tạo</th>
+                <th className="text-center" style={{ width: '50px' }}>Xem</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="13" className="it-table-loading">
-                    <RefreshCw size={24} className="spin-icon" color="#059669" />
-                    <span>Đang tải dữ liệu giao dịch kho...</span>
+                  <td colSpan={10} className="it-table-state">
+                    Đang tải dữ liệu giao dịch kho...
                   </td>
                 </tr>
               ) : transactions.length === 0 ? (
                 <tr>
-                  <td colSpan="13" className="it-table-empty">
-                    <AlertCircle size={32} color="#94a3b8" />
-                    <strong>Chưa có giao dịch xuất nhập kho nào phù hợp</strong>
-                    <p>Hãy thử thay đổi điều kiện lọc hoặc thời gian tìm kiếm.</p>
+                  <td colSpan={10} className="it-table-state">
+                    Chưa có giao dịch kho nào phù hợp với bộ lọc hiện tại.
                   </td>
                 </tr>
               ) : (
                 transactions.map((t, index) => {
                   const isIN = t.direction === 'IN';
-                  const refMeta = getReferenceLabel(t.referenceType);
                   const d = t.createdAt ? new Date(t.createdAt) : null;
                   const expDate = t.stockLot?.expiryDate ? new Date(t.stockLot.expiryDate) : null;
 
                   return (
                     <tr key={t.id} className="it-row" onClick={() => setSelectedTxn(t)}>
-                      <td style={{ textAlign: 'center' }} className="it-cell-stt">
+                      <td className="text-center it-cell-muted">
                         {(page - 1) * limit + index + 1}
                       </td>
 
                       <td className="it-cell-time">
                         {d ? (
                           <>
-                            <strong>{d.toLocaleDateString('vi-VN')}</strong>
-                            <small>{d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small>
+                            <span>{d.toLocaleDateString('vi-VN')}</span>
+                            <small>
+                              {d.toLocaleTimeString('vi-VN', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </small>
                           </>
-                        ) : '—'}
-                      </td>
-
-                      <td className="it-cell-code">
-                        <span className="txn-code-pill">{t.transactionCode}</span>
-                      </td>
-
-                      <td style={{ textAlign: 'center' }}>
-                        <span className={`direction-badge ${isIN ? 'in' : 'out'}`}>
-                          {isIN ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}
-                          {isIN ? 'NHẬP' : 'XUẤT'}
-                        </span>
-                      </td>
-
-                      <td>
-                        <span 
-                          className="ref-type-pill" 
-                          style={{ color: refMeta.color, backgroundColor: refMeta.bg }}
-                        >
-                          {refMeta.label}
-                        </span>
-                      </td>
-
-                      <td>
-                        {t.referenceCode ? (
-                          <span className="ref-code-link" title={`Chứng từ tham chiếu: ${t.referenceCode}`}>
-                            {t.referenceCode}
-                          </span>
                         ) : (
-                          <span className="text-muted">—</span>
+                          '—'
                         )}
                       </td>
 
-                      <td className="it-cell-product">
-                        <div className="product-title-line">
-                          <strong className="sku-tag">{t.product.sku}</strong>
-                          <span className="prod-name" title={t.product.name}>{t.product.name}</span>
+                      <td>
+                        <code className="it-mono-code">{t.transactionCode}</code>
+                      </td>
+
+                      <td>
+                        <div className="it-ref-title">{getReferenceLabel(t.referenceType)}</div>
+                        <div className="it-ref-sub">
+                          {t.referenceCode || '—'}
                         </div>
-                        <span className="prod-unit-meta">
-                          Quy cách: {t.product.unit || 'Thùng'} 
-                          {t.product.conversionRate > 1 && ` (${t.product.conversionRate} ${t.product.retailUnit || 'lẻ'})`}
-                        </span>
                       </td>
 
                       <td>
-                        <span className="lot-number-pill">{t.stockLot.lotNumber || 'MẶC ĐỊNH'}</span>
-                      </td>
-
-                      <td className="it-cell-exp">
-                        {expDate ? expDate.toLocaleDateString('vi-VN') : '—'}
-                      </td>
-
-                      <td style={{ textAlign: 'right' }} className="it-cell-qty">
-                        <strong className={`qty-val ${isIN ? 'qty-in' : 'qty-out'}`}>
-                          {isIN ? `+${t.quantity.toLocaleString('vi-VN')}` : `-${t.quantity.toLocaleString('vi-VN')}`}
-                        </strong>
-                        <span className="qty-unit">{t.product.unit || 'thùng'}</span>
-                      </td>
-
-                      <td>
-                        <span className="warehouse-name-tag">{t.warehouse.name}</span>
+                        <div className="it-prod-line">
+                          <code className="it-sku-code">{t.product?.sku}</code>
+                          <span className="it-prod-name" title={t.product?.name}>
+                            {t.product?.name}
+                          </span>
+                        </div>
+                        <div className="it-sub-meta">
+                          ĐVT: {t.product?.unit || 'Thùng'}
+                          {t.product?.conversionRate > 1 &&
+                            ` (${t.product.conversionRate} ${t.product.retailUnit || 'lẻ'})`}
+                        </div>
                       </td>
 
                       <td>
-                        <span className="created-by-name">{t.createdBy.fullName || 'Hệ thống'}</span>
+                        <code className="it-lot-code">{t.stockLot?.lotNumber || 'MẶC ĐỊNH'}</code>
+                        <div className="it-sub-meta">
+                          HSD: {expDate ? expDate.toLocaleDateString('vi-VN') : '—'}
+                        </div>
                       </td>
 
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="it-cell-plain">{t.warehouse?.name || '—'}</td>
+
+                      <td className="text-right">
+                        <div className={`it-qty-val ${isIN ? 'is-in' : 'is-out'}`}>
+                          {isIN
+                            ? `+${Number(t.quantity || 0).toLocaleString('vi-VN')}`
+                            : `-${Number(t.quantity || 0).toLocaleString('vi-VN')}`}
+                        </div>
+                        <div className="it-sub-meta">
+                          {isIN ? 'Nhập' : 'Xuất'} • {t.product?.unit || 'thùng'}
+                        </div>
+                      </td>
+
+                      <td className="it-cell-muted">{t.createdBy?.fullName || 'Hệ thống'}</td>
+
+                      <td className="text-center">
                         <button
                           type="button"
-                          className="it-action-icon-btn"
+                          className="it-action-btn"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedTxn(t);
                           }}
-                          title="Xem chi tiết giao dịch"
+                          title="Xem chi tiết"
                         >
-                          <Eye size={15} />
+                          <Eye size={14} />
                         </button>
                       </td>
                     </tr>
@@ -558,33 +524,36 @@ export default function InventoryTransactions() {
           </table>
         </div>
 
-        {/* 5. Pagination Bar */}
         <div className="it-pagination-bar">
           <div className="it-pagination-info">
-            <span>Hiển thị <strong>{transactions.length}</strong> / <strong>{total}</strong> giao dịch</span>
-            <div className="it-limit-selector">
+            <span>
+              Hiển thị <strong>{transactions.length}</strong> / <strong>{total}</strong> giao dịch
+            </span>
+            <label className="it-limit-selector">
               <span>Mỗi trang:</span>
               <select
                 value={limit}
-                onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
                 <option value={50}>50</option>
                 <option value={100}>100</option>
               </select>
-            </div>
+            </label>
           </div>
 
           <div className="it-pagination-controls">
             <button
               type="button"
-              className="it-page-btn"
+              className="dms-btn dms-btn-outline"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
-              <ChevronLeft size={16} />
-              <span>Trước</span>
+              <ChevronLeft size={14} /> Trước
             </button>
 
             <span className="it-page-display">
@@ -593,99 +562,103 @@ export default function InventoryTransactions() {
 
             <button
               type="button"
-              className="it-page-btn"
+              className="dms-btn dms-btn-outline"
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
             >
-              <span>Sau</span>
-              <ChevronRight size={16} />
+              Sau <ChevronRight size={14} />
             </button>
           </div>
         </div>
       </DmsSectionPanel>
 
-      {/* 6. Transaction Detail Modal */}
+      {/* 5. Detail Modal */}
       {selectedTxn && (
         <div className="it-modal-overlay" onClick={() => setSelectedTxn(null)}>
           <div className="it-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="it-modal-header">
-              <div className="it-modal-title-cluster">
-                <span className={`direction-badge large ${selectedTxn.direction === 'IN' ? 'in' : 'out'}`}>
-                  {selectedTxn.direction === 'IN' ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}
-                  {selectedTxn.direction === 'IN' ? 'GIAO DỊCH NHẬP KHO' : 'GIAO DỊCH XUẤT KHO'}
+              <div>
+                <h3 className="it-modal-title">Chi tiết giao dịch • {selectedTxn.transactionCode}</h3>
+                <span className="it-modal-sub">
+                  {selectedTxn.direction === 'IN' ? 'Nhập kho (IN)' : 'Xuất kho (OUT)'} •{' '}
+                  {getReferenceLabel(selectedTxn.referenceType)}
                 </span>
-                <h3 className="it-modal-title">{selectedTxn.transactionCode}</h3>
               </div>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="it-modal-close"
                 onClick={() => setSelectedTxn(null)}
+                title="Đóng"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="it-modal-body">
-              <div className="modal-info-grid">
-                <div className="info-block">
-                  <span className="info-lbl">Thời gian thực hiện</span>
-                  <strong className="info-val">
-                    {new Date(selectedTxn.createdAt).toLocaleDateString('vi-VN')} {new Date(selectedTxn.createdAt).toLocaleTimeString('vi-VN')}
+              <div className="it-detail-grid">
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Thời gian</span>
+                  <strong className="it-detail-val">
+                    {new Date(selectedTxn.createdAt).toLocaleDateString('vi-VN')}{' '}
+                    {new Date(selectedTxn.createdAt).toLocaleTimeString('vi-VN')}
                   </strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Loại nghiệp vụ</span>
-                  <span 
-                    className="ref-type-pill" 
-                    style={getReferenceLabel(selectedTxn.referenceType)}
-                  >
-                    {getReferenceLabel(selectedTxn.referenceType).label}
-                  </span>
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Chứng từ gốc</span>
+                  <strong className="it-detail-val">{selectedTxn.referenceCode || '—'}</strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Mã chứng từ tham chiếu</span>
-                  <strong className="info-val text-primary">{selectedTxn.referenceCode || '—'}</strong>
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Kho bãi</span>
+                  <strong className="it-detail-val">
+                    {selectedTxn.warehouse?.name} ({selectedTxn.warehouse?.code})
+                  </strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Kho bãi phát sinh</span>
-                  <strong className="info-val">{selectedTxn.warehouse.name} ({selectedTxn.warehouse.code})</strong>
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Người thực hiện</span>
+                  <strong className="it-detail-val">
+                    {selectedTxn.createdBy?.fullName || 'Hệ thống'}
+                    {selectedTxn.createdBy?.email ? ` (${selectedTxn.createdBy.email})` : ''}
+                  </strong>
                 </div>
 
-                <div className="info-block full-col">
-                  <span className="info-lbl">Sản phẩm</span>
-                  <div className="modal-product-box">
-                    <strong className="mp-name">[{selectedTxn.product.sku}] {selectedTxn.product.name}</strong>
-                    <span className="mp-cat">Ngành hàng: {selectedTxn.product.categoryName || 'Tiêu dùng'}</span>
-                  </div>
+                <div className="it-detail-item full-col">
+                  <span className="it-detail-lbl">Sản phẩm</span>
+                  <strong className="it-detail-val">
+                    [{selectedTxn.product?.sku}] {selectedTxn.product?.name}
+                  </strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Số Lô (Lot Number)</span>
-                  <strong className="info-val lot-highlight">{selectedTxn.stockLot.lotNumber || 'MẶC ĐỊNH'}</strong>
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Số lô (Batch)</span>
+                  <strong className="it-detail-val">
+                    {selectedTxn.stockLot?.lotNumber || 'MẶC ĐỊNH'}
+                  </strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Hạn sử dụng (Exp Date)</span>
-                  <strong className="info-val">
-                    {selectedTxn.stockLot.expiryDate 
-                      ? new Date(selectedTxn.stockLot.expiryDate).toLocaleDateString('vi-VN') 
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Hạn sử dụng</span>
+                  <strong className="it-detail-val">
+                    {selectedTxn.stockLot?.expiryDate
+                      ? new Date(selectedTxn.stockLot.expiryDate).toLocaleDateString('vi-VN')
                       : 'Không xác định'}
                   </strong>
                 </div>
 
-                <div className="info-block">
-                  <span className="info-lbl">Số lượng biến động</span>
-                  <strong className={`info-val qty-val large ${selectedTxn.direction === 'IN' ? 'qty-in' : 'qty-out'}`}>
-                    {selectedTxn.direction === 'IN' ? `+${selectedTxn.quantity}` : `-${selectedTxn.quantity}`} {selectedTxn.product.unit || 'thùng'}
+                <div className="it-detail-item">
+                  <span className="it-detail-lbl">Số lượng biến động</span>
+                  <strong
+                    className={`it-detail-val it-detail-qty ${
+                      selectedTxn.direction === 'IN' ? 'is-in' : 'is-out'
+                    }`}
+                  >
+                    {selectedTxn.direction === 'IN'
+                      ? `+${Number(selectedTxn.quantity || 0).toLocaleString('vi-VN')}`
+                      : `-${Number(selectedTxn.quantity || 0).toLocaleString('vi-VN')}`}{' '}
+                    {selectedTxn.product?.unit || 'thùng'}
                   </strong>
-                </div>
-
-                <div className="info-block">
-                  <span className="info-lbl">Người thực hiện</span>
-                  <strong className="info-val">{selectedTxn.createdBy.fullName || 'Hệ thống'} ({selectedTxn.createdBy.email || 'N/A'})</strong>
                 </div>
               </div>
             </div>
@@ -693,7 +666,7 @@ export default function InventoryTransactions() {
             <div className="it-modal-footer">
               <button
                 type="button"
-                className="it-btn outline"
+                className="dms-btn dms-btn-outline"
                 onClick={() => setSelectedTxn(null)}
               >
                 Đóng
@@ -705,4 +678,3 @@ export default function InventoryTransactions() {
     </div>
   );
 }
-

@@ -15,25 +15,28 @@ import { CreateInventoryCountDto } from './dto/create-inventory-count.dto';
 import { UpdateCountItemsDto } from './dto/update-count-items.dto';
 import { QueryCountDto } from './dto/query-count.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @Controller('inventory/counts')
 export class InventoryCountController {
   constructor(private readonly countService: InventoryCountService) {}
 
-  private resolveDistributorId(user: any, fallback?: string | number) {
-    return user?.distributorId || fallback || 1;
+  private resolveDistributorId(user: any, fallback?: string | number, allowAll = false) {
+    if (user?.distributorId) return user.distributorId;
+    if (fallback && String(fallback).toUpperCase() !== 'ALL') return fallback;
+    return allowAll && String(fallback || '').toUpperCase() === 'ALL' ? 'ALL' : 1;
   }
 
   @Get()
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @RequirePermissions('inventory_counts:view')
   async getCounts(@Query() query: QueryCountDto, @CurrentUser() user: any) {
-    const distributorId = this.resolveDistributorId(user, query.distributorId);
+    const distributorId = this.resolveDistributorId(user, query.distributorId, true);
     return this.countService.getCounts(distributorId, query);
   }
 
   @Get('warehouse-skus')
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @RequirePermissions('inventory_counts:view')
   async getWarehouseSkus(
     @Query('warehouseId') warehouseId: string,
     @Query('distributorId') distributorIdQuery: string,
@@ -44,7 +47,7 @@ export class InventoryCountController {
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @RequirePermissions('inventory_counts:view')
   async getCountById(
     @Param('id') id: string,
     @Query('distributorId') distributorIdQuery: string,
@@ -55,7 +58,7 @@ export class InventoryCountController {
   }
 
   @Post()
-  @Roles('ADMIN')
+  @RequirePermissions('inventory_counts:create')
   async createCount(
     @Body() dto: CreateInventoryCountDto,
     @Query('distributorId') distributorIdQuery: string,
@@ -69,7 +72,7 @@ export class InventoryCountController {
   }
 
   @Put(':id/items')
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @Roles('ADMIN', 'WAREHOUSE_KEEPER', 'ACCOUNTANT')
   async updateCountItems(
     @Param('id') id: string,
     @Body() dto: UpdateCountItemsDto,
@@ -81,7 +84,7 @@ export class InventoryCountController {
   }
 
   @Patch(':id/submit')
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @RequirePermissions('inventory_counts:submit')
   async submitCount(
     @Param('id') id: string,
     @Query('distributorId') distributorIdQuery: string,
@@ -117,7 +120,7 @@ export class InventoryCountController {
   }
 
   @Patch(':id/cancel')
-  @Roles('ADMIN')
+  @Roles('ADMIN', 'ACCOUNTANT')
   async cancelCount(
     @Param('id') id: string,
     @Query('distributorId') distributorIdQuery: string,
@@ -128,7 +131,7 @@ export class InventoryCountController {
   }
 
   @Get(':id/export')
-  @Roles('ADMIN', 'WAREHOUSE_KEEPER')
+  @Roles('ADMIN', 'WAREHOUSE_KEEPER', 'ACCOUNTANT')
   async exportCountExcel(
     @Param('id') id: string,
     @Query('distributorId') distributorIdQuery: string,

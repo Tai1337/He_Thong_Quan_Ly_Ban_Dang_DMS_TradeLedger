@@ -10,6 +10,16 @@ const getAuthHeaders = (extra = {}) => {
   };
 };
 
+const getCurrentUserId = () => {
+  try {
+    const saved = localStorage.getItem('current_user');
+    const parsed = saved ? JSON.parse(saved) : null;
+    return parsed?.id || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const login = async (email, password) => {
   const response = await fetch(`${API_URL}/login`, {
     method: 'POST',
@@ -62,10 +72,16 @@ export const createSalesOrder = async (payload) => {
 
 
 export const confirmSalesOrder = async (id, payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
   const response = await fetch(`${API_URL}/sales-orders/${id}/confirm`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -75,10 +91,16 @@ export const confirmSalesOrder = async (id, payload = {}) => {
 };
 
 export const bulkConfirmSalesOrders = async (payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
   const response = await fetch(`${API_URL}/sales-orders/bulk-confirm`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -140,10 +162,16 @@ export const closeSalesOrder = async (id, payload = {}) => {
 };
 
 export const updateSalesOrderItemQty = async (orderId, itemId, payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
   const response = await fetch(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -153,10 +181,16 @@ export const updateSalesOrderItemQty = async (orderId, itemId, payload) => {
 };
 
 export const addSalesOrderItem = async (orderId, payload) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
   const response = await fetch(`${API_URL}/sales-orders/${orderId}/items`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -166,14 +200,39 @@ export const addSalesOrderItem = async (orderId, payload) => {
 };
 
 export const removeSalesOrderItem = async (orderId, itemId, payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
   const response = await fetch(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
   });
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || 'Lỗi khi xoá sản phẩm khỏi đơn hàng');
+  }
+  return data;
+};
+
+export const syncSalesOrderItems = async (orderId, payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
+  const response = await fetch(`${API_URL}/sales-orders/${orderId}/sync-items`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+      ...(changedById ? { changedById } : {}),
+    })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Lỗi khi lưu thay đổi đơn hàng');
   }
   return data;
 };
@@ -1058,114 +1117,6 @@ export const exportInventoryCountExcel = async (id, distributorId = getActiveDis
   a.click();
   a.remove();
   window.URL.revokeObjectURL(url);
-};
-
-// ==========================================
-// --- ADMIN CATALOG & SAMPLING WORKFLOW ---
-// ==========================================
-
-export const getAdminProducts = async (filters = {}) => {
-  const clean = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      clean[k] = filters[k];
-    }
-  });
-  const query = new URLSearchParams(clean).toString();
-  const response = await fetch(`${API_URL}/catalog/admin/products?${query}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách sản phẩm');
-  }
-  return data;
-};
-
-export const getCatalogCategories = async () => {
-  const response = await fetch(`${API_URL}/catalog/categories`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh mục sản phẩm');
-  }
-  return data;
-};
-
-export const getCatalogRetailers = async (distributorId = getActiveDistributorId(), search = '') => {
-  const params = new URLSearchParams();
-  if (distributorId) params.append('distributorId', distributorId);
-  if (search) params.append('search', search);
-  const response = await fetch(`${API_URL}/catalog/retailers?${params.toString()}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách cửa hàng');
-  }
-  return data;
-};
-
-export const createAdminProduct = async (payload) => {
-  const response = await fetch(`${API_URL}/catalog/admin/products`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || 'Lỗi khi tạo sản phẩm mới');
-  }
-  return data;
-};
-
-export const allocateSampleToStores = async (productId, allocations) => {
-  const response = await fetch(`${API_URL}/catalog/admin/products/${productId}/sample-allocations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ allocations }),
-  });
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || 'Lỗi khi phân bổ hàng mẫu về cửa hàng');
-  }
-  return data;
-};
-
-export const updateSampleFeedback = async (allocationId, payload) => {
-  const response = await fetch(
-    `${API_URL}/catalog/admin/products/sample-allocations/${allocationId}/feedback`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    },
-  );
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || 'Lỗi khi cập nhật phản hồi dùng thử');
-  }
-  return data;
-};
-
-export const approveSampleToCommercial = async (productId) => {
-  const response = await fetch(`${API_URL}/catalog/admin/products/${productId}/approve-commercial`, {
-    method: 'PATCH',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-  });
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || data.message || 'Lỗi khi duyệt mở bán chính thức');
-  }
-  return data;
-};
-
-export const rejectSample = async (productId, reason = '') => {
-  const response = await fetch(`${API_URL}/catalog/admin/products/${productId}/reject-sample`, {
-    method: 'PATCH',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ reason }),
-  });
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || data.message || 'Lỗi khi từ chối mẫu');
-  }
-  return data;
 };
 
 // --- ROLES & PERMISSIONS RBAC ---

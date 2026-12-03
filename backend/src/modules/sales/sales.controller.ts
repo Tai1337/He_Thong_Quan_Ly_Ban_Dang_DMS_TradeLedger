@@ -232,6 +232,17 @@ export class SalesController {
     return this.salesService.closeOrder(id, distributorId, userId);
   }
 
+  @Put(':id/sync-items')
+  async syncOrderItems(
+    @Param('id') id: string,
+    @Body() body: any,
+    @Query('distributorId') qDistId?: any,
+  ) {
+    const distributorId = qDistId || body?.distributorId || 1;
+    const userId = body?.changedById || 1;
+    return this.salesService.syncOrderItemsAndPromotions(id, distributorId, userId, body);
+  }
+
   @Post(':id/items')
   async addOrderItem(
     @Param('id') id: string,

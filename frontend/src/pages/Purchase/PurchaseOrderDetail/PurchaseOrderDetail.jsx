@@ -23,7 +23,6 @@ import {
   sendPurchaseOrderToSupplier,
   approvePurchaseOrder,
 } from '../../../services/api';
-import ReceiveGoodsModal from '../PurchaseOrderList/ReceiveGoodsModal';
 import CancelCloseModal from '../PurchaseOrderList/CancelCloseModal';
 import PrintPurchaseOrderModal from '../PurchaseOrderList/PrintPurchaseOrderModal';
 import { useNotification } from '../../../components/Common/NotificationContext';
@@ -59,7 +58,6 @@ const PurchaseOrderDetail = () => {
   const [isFavorite, setIsFavorite] = useState(false);
 
   // Modals
-  const [isReceiveModalOpen, setIsReceiveModalOpen] = useState(false);
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [reasonActionType, setReasonActionType] = useState('CANCEL');
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
@@ -326,7 +324,7 @@ const PurchaseOrderDetail = () => {
                 <button 
                   type="button" 
                   className="erp-btn-primary success"
-                  onClick={() => setIsReceiveModalOpen(true)}
+                  onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
                 >
                   <PackageCheck size={15} />
                   <span>Nhận hàng nhập kho</span>
@@ -349,7 +347,7 @@ const PurchaseOrderDetail = () => {
                 <button 
                   type="button" 
                   className="erp-btn-primary success"
-                  onClick={() => setIsReceiveModalOpen(true)}
+                  onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
                 >
                   <PackageCheck size={15} />
                   <span>Tiếp tục nhận đợt tiếp</span>
@@ -925,15 +923,6 @@ const PurchaseOrderDetail = () => {
       </div>
 
       {/* Submodals */}
-      {isReceiveModalOpen && (
-        <ReceiveGoodsModal
-          isOpen={isReceiveModalOpen}
-          order={order}
-          onClose={() => setIsReceiveModalOpen(false)}
-          onSuccess={() => fetchOrderDetail()}
-        />
-      )}
-
       {isReasonModalOpen && (
         <CancelCloseModal
           isOpen={isReasonModalOpen}

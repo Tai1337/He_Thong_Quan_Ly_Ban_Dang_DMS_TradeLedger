@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Plus, 
   Download, 
-  AlertTriangle, 
   CheckCircle2, 
   Clock, 
   Ban, 
@@ -29,9 +28,7 @@ import {
   exportPurchaseOrdersExcel 
 } from '../../../services/api';
 import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
-import ReceiveGoodsModal from './ReceiveGoodsModal';
 import CancelCloseModal from './CancelCloseModal';
-import DiscrepancyModal from './DiscrepancyModal';
 import PrintPurchaseOrderModal from './PrintPurchaseOrderModal';
 import { useNotification } from '../../../components/Common/NotificationContext';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
@@ -78,14 +75,9 @@ const PurchaseOrderList = () => {
   const [suppliers, setSuppliers] = useState([]);
 
   // Modals state
-  const [isReceiveModalOpen, setIsReceiveModalOpen] = useState(false);
-  const [receivingOrder, setReceivingOrder] = useState(null);
-
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [reasonActionType, setReasonActionType] = useState('CANCEL'); // 'CANCEL' | 'CLOSE'
   const [reasonOrder, setReasonOrder] = useState(null);
-
-  const [isDiscrepancyModalOpen, setIsDiscrepancyModalOpen] = useState(false);
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [printingOrder, setPrintingOrder] = useState(null);
@@ -194,10 +186,9 @@ const PurchaseOrderList = () => {
     setIsReasonModalOpen(true);
   };
 
-  // Quick Action: Mở modal nhận hàng
+  // Điều hướng tới trang Nhận hàng nhập kho PO
   const handleOpenReceiveModal = (order) => {
-    setReceivingOrder(order);
-    setIsReceiveModalOpen(true);
+    navigate(`/purchase/purchase-orders/${order.id}/receive`);
   };
 
   // Quick Action: Mở modal huỷ đơn
@@ -236,15 +227,6 @@ const PurchaseOrderList = () => {
         </div>
 
         <div className="po-header-actions">
-          <button 
-            type="button" 
-            className="dms-btn dms-btn-outline"
-            onClick={() => setIsDiscrepancyModalOpen(true)}
-          >
-            <AlertTriangle size={15} color="#d97706" />
-            <span>Báo cáo chênh lệch nhận</span>
-          </button>
-
           <button 
             type="button" 
             className="dms-btn dms-btn-outline"
@@ -804,20 +786,6 @@ const PurchaseOrderList = () => {
       </DmsSectionPanel>
 
       {/* 6. Modals */}
-      {isReceiveModalOpen && receivingOrder && (
-        <ReceiveGoodsModal
-          isOpen={isReceiveModalOpen}
-          order={receivingOrder}
-          onClose={() => {
-            setIsReceiveModalOpen(false);
-            setReceivingOrder(null);
-          }}
-          onSuccess={() => {
-            refetch();
-          }}
-        />
-      )}
-
       {isReasonModalOpen && reasonOrder && (
         <CancelCloseModal
           isOpen={isReasonModalOpen}
@@ -830,13 +798,6 @@ const PurchaseOrderList = () => {
           onSuccess={() => {
             refetch();
           }}
-        />
-      )}
-
-      {isDiscrepancyModalOpen && (
-        <DiscrepancyModal
-          isOpen={isDiscrepancyModalOpen}
-          onClose={() => setIsDiscrepancyModalOpen(false)}
         />
       )}
 

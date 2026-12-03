@@ -8,7 +8,6 @@ import {
   Truck,
   FileText,
   BarChart3,
-  Box,
   ShieldCheck,
   Calendar,
   DollarSign,
@@ -42,7 +41,6 @@ const Home = ({ user }) => {
   const canReceiving = hasPermission(currentUser, 'purchase_orders:receive');
   const canPnL = hasPermission(currentUser, 'reports_finance:view');
   const canInventoryCounts = hasPermission(currentUser, 'inventory_counts:view');
-  const canMasterData = hasPermission(currentUser, 'master_data:view');
   const canCreateSO = hasPermission(currentUser, 'sales_orders:create');
   const canCreatePO = hasPermission(currentUser, 'purchase_orders:create');
   const canViewReports = hasPermission(currentUser, 'reports_finance:view');
@@ -243,18 +241,6 @@ const Home = ({ user }) => {
               <div>
                 <div className="dms-quick-name">Kiểm kê kho hàng</div>
                 <div className="dms-quick-desc">Mở đợt kiểm kho, giải trình chênh lệch & cân kho</div>
-              </div>
-            </Link>
-          )}
-
-          {canMasterData && (
-            <Link to="/catalog/products" className="dms-quick-tile">
-              <span className="dms-quick-icon navy">
-                <Box size={18} />
-              </span>
-              <div>
-                <div className="dms-quick-name">Quản lý sản phẩm & SKU</div>
-                <div className="dms-quick-desc">Thêm mới sản phẩm, cấu hình đơn vị sỉ / lẻ và giá bán</div>
               </div>
             </Link>
           )}

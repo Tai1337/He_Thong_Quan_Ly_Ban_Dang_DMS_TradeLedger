@@ -7,9 +7,21 @@ import {
   createSalesOrder,
   evaluateOrderPromotions 
 } from '../../../services/api';
+import InlineSkuProductPicker from './InlineSkuProductPicker';
 import './CreateSalesOrderModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
+
+const createEmptyRow = () => ({
+  rowKey: `row-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  productId: '',
+  sku: '',
+  name: '',
+  unit: '',
+  quantity: 1,
+  unitPrice: 0,
+  isPromotion: false,
+});
 
 const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
   const [retailers, setRetailers] = useState([]);
@@ -28,9 +40,9 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
   const [notes, setNotes] = useState('');
 
   // Line Items
-  const [items, setItems] = useState([
-    { productId: '', sku: '', name: '', unit: '', quantity: 1, unitPrice: 0, isPromotion: false }
-  ]);
+  const [items, setItems] = useState(() => [createEmptyRow()]);
+  const [editingProductRowKey, setEditingProductRowKey] = useState(null);
+  const [autoOpenRowKey, setAutoOpenRowKey] = useState(null);
 
   // Promotion calculation state
   const [promoData, setPromoData] = useState({
@@ -52,7 +64,9 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       setLoading(true);
       setError('');
       // Reset khi mở lại modal
-      setItems([{ productId: '', sku: '', name: '', unit: '', quantity: 1, unitPrice: 0, isPromotion: false }]);
+      setItems([createEmptyRow()]);
+      setEditingProductRowKey(null);
+      setAutoOpenRowKey(null);
       setPromoData({ subtotal: 0, freeItems: [], invoiceDiscount: null, appliedPromotions: [], upsellHints: [], totalDiscountAmount: 0, finalAmount: 0 });
       setNotes('');
       Promise.all([
@@ -112,10 +126,10 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
 
   // Thêm dòng sản phẩm
   const handleAddItem = () => {
-    setItems(prev => [
-      ...prev,
-      { productId: '', sku: '', name: '', unit: '', quantity: 1, unitPrice: 0, isPromotion: false }
-    ]);
+    const newRow = createEmptyRow();
+    setItems(prev => [...prev, newRow]);
+    setEditingProductRowKey(null);
+    setAutoOpenRowKey(newRow.rowKey);
   };
 
   // Xoá dòng sản phẩm
@@ -124,22 +138,24 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       setError('Đơn hàng phải có ít nhất 1 sản phẩm');
       return;
     }
+    const targetKey = items[index]?.rowKey;
     setItems(prev => prev.filter((_, i) => i !== index));
+    if (editingProductRowKey === targetKey) setEditingProductRowKey(null);
+    if (autoOpenRowKey === targetKey) setAutoOpenRowKey(null);
   };
 
-  // Thay đổi sản phẩm trong dòng
-  const handleProductChange = (index, prodId) => {
-    const p = products.find(prod => String(prod.id) === String(prodId));
+  // Chọn sản phẩm từ ô tìm theo mã SP (SKU) / Tên SP
+  const handleSelectProduct = (index, prod) => {
     setItems(prev => {
       const copy = [...prev];
-      if (p) {
+      if (prod) {
         copy[index] = {
           ...copy[index],
-          productId: p.id,
-          sku: p.sku,
-          name: p.name,
-          unit: p.unit || 'THÙNG',
-          unitPrice: p.basePrice || 0
+          productId: prod.id,
+          sku: prod.sku || '',
+          name: prod.name || '',
+          unit: prod.unit || 'THÙNG',
+          unitPrice: Number(prod.basePrice || prod.price || 0)
         };
       } else {
         copy[index] = {
@@ -153,6 +169,8 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       }
       return copy;
     });
+    setEditingProductRowKey(null);
+    setAutoOpenRowKey(null);
   };
 
   // Thay đổi số lượng hoặc giá
@@ -429,22 +447,37 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
                   {/* User items */}
                   {items.map((row, idx) => {
                     const lineTotal = row.isPromotion ? 0 : (Number(row.quantity) || 0) * (Number(row.unitPrice) || 0);
+                    const isPicking = !row.productId || editingProductRowKey === row.rowKey;
                     return (
-                      <tr key={idx}>
+                      <tr key={row.rowKey}>
                         <td>
-                          <select 
-                            className="item-select"
-                            value={row.productId}
-                            onChange={(e) => handleProductChange(idx, e.target.value)}
-                            required
-                          >
-                            <option value="">-- Chọn sản phẩm --</option>
-                            {products.map(p => (
-                              <option key={p.id} value={p.id}>
-                                [{p.sku}] {p.name}
-                              </option>
-                            ))}
-                          </select>
+                          {isPicking ? (
+                            <InlineSkuProductPicker
+                              products={products}
+                              existingItems={items}
+                              currentRowId={row.rowKey}
+                              initialQuery={editingProductRowKey === row.rowKey ? row.sku : ''}
+                              autoOpen={editingProductRowKey === row.rowKey || autoOpenRowKey === row.rowKey}
+                              placeholder="Tìm theo mã SP (SKU) hoặc tên sản phẩm..."
+                              onSelect={(prod) => handleSelectProduct(idx, prod)}
+                              onCancelChange={
+                                editingProductRowKey === row.rowKey
+                                  ? () => setEditingProductRowKey(null)
+                                  : undefined
+                              }
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              className="create-selected-product-btn"
+                              onClick={() => setEditingProductRowKey(row.rowKey)}
+                              title="Nhấn để tìm và đổi sản phẩm theo mã SP"
+                            >
+                              <code className="create-selected-sku">{row.sku}</code>
+                              <span className="create-selected-name">{row.name}</span>
+                              <span className="create-change-sku-hint">Đổi</span>
+                            </button>
+                          )}
                         </td>
                         <td>
                           <input 

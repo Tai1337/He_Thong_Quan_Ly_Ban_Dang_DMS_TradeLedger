@@ -172,10 +172,13 @@ export class ReportDataService {
 
   /**
    * Lấy dữ liệu cho RPT005: Báo cáo đơn hàng thiếu tồn kho
-   * Hỗ trợ 2 chế độ: mode='missing_only' | 'all'
+   * Đồng bộ logic kiểm tra Đủ tồn / Thiếu tồn với danh sách đơn bán hàng (stockFilter: 'all' | 'enough' | 'shortage')
+   * Hỗ trợ 2 chế độ hiển thị dòng: mode='missing_only' | 'all'
    */
   async getRpt005Data(distributorId: string | number | bigint, filters: any = {}) {
-    const mode = filters.mode || 'missing_only';
+    const stockFilter = filters.stockFilter || 'all';
+    const mode = filters.mode || (stockFilter === 'enough' ? 'all' : 'missing_only');
+
     // Lấy toàn bộ đơn hàng phù hợp filter (bỏ giới hạn pagination cho báo cáo)
     const { orders } = await findSalesOrdersByDistributor(distributorId, {
       ...filters,
@@ -187,22 +190,52 @@ export class ReportDataService {
     const reportRows: any[] = [];
 
     for (const order of orders) {
-      for (const item of order.items || []) {
+      const items = order.items || [];
+      const requiredByProduct: Record<string, number> = {};
+      for (const item of items) {
+        const qty = Number(item.quantity);
+        if (qty <= 0) continue;
+        const pid = item.productId.toString();
+        requiredByProduct[pid] = (requiredByProduct[pid] || 0) + qty;
+      }
+
+      const orderRows: any[] = [];
+      let orderIsShortage = false;
+
+      for (const item of items) {
         const prodId = item.productId.toString();
-        if (productStockCache[prodId] === undefined) {
-          productStockCache[prodId] = await getTotalAvailableStock(item.productId, order.warehouseId);
+        const cacheKey = `${order.warehouseId}_${prodId}`;
+        if (productStockCache[cacheKey] === undefined) {
+          productStockCache[cacheKey] = await getTotalAvailableStock(item.productId, order.warehouseId);
         }
 
         const orderQty = Number(item.quantity);
-        const availableQty = productStockCache[prodId];
-        const shortageQty = Math.max(0, orderQty - availableQty);
-        const isShortage = shortageQty > 0;
+        const availableQty = productStockCache[cacheKey];
+        let shortageQty = 0;
+        let isShortage = false;
 
-        if (mode === 'missing_only' && !isShortage) {
-          continue; // Bỏ qua nếu đủ tồn
+        if (order.status === 'PENDING' || order.status === 'SUBMITTED') {
+          const totalOrderProdQty = requiredByProduct[prodId] || orderQty;
+          if (orderQty > 0 && totalOrderProdQty > availableQty) {
+            shortageQty = Math.max(0, totalOrderProdQty - availableQty);
+            isShortage = shortageQty > 0;
+          }
+        } else if (order.status === 'ALLOCATED') {
+          const allocatedQty = (item.allocations || []).reduce(
+            (s: number, a: any) => s + Number(a.quantity),
+            0,
+          );
+          if (orderQty > 0 && allocatedQty < orderQty) {
+            shortageQty = Math.max(0, orderQty - allocatedQty);
+            isShortage = shortageQty > 0;
+          }
         }
 
-        reportRows.push({
+        if (isShortage) {
+          orderIsShortage = true;
+        }
+
+        orderRows.push({
           orderId: order.id.toString(),
           orderCode: order.orderCode,
           orderDate: new Date(order.createdAt).toLocaleDateString('vi-VN'),
@@ -212,7 +245,7 @@ export class ReportDataService {
           retailerName: order.retailer?.name || '',
           warehouseName: order.warehouse?.name || '',
           itemId: item.id.toString(),
-          productId: item.productId.toString(),
+          productId: prodId,
           sku: item.product?.sku || '',
           productName: item.product?.name || '',
           unit: item.product?.unit || 'THÙNG',
@@ -225,10 +258,26 @@ export class ReportDataService {
           status: order.status,
         });
       }
+
+      // Lọc đơn theo đúng danh sách Đủ tồn / Thiếu tồn bên dưới
+      if (stockFilter === 'enough' && orderIsShortage) {
+        continue;
+      }
+      if (stockFilter === 'shortage' && !orderIsShortage) {
+        continue;
+      }
+
+      for (const row of orderRows) {
+        if (mode === 'missing_only' && !row.isShortage) {
+          continue;
+        }
+        reportRows.push(row);
+      }
     }
 
     return {
       mode,
+      stockFilter,
       totalRecords: reportRows.length,
       shortageCount: reportRows.filter((r) => r.isShortage).length,
       data: reportRows,

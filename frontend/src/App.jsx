@@ -18,7 +18,9 @@ import SalesOrderDetail from './pages/Sales/SalesOrderList/SalesOrderDetail';
 import PurchaseOrderList from './pages/Purchase/PurchaseOrderList/PurchaseOrderList';
 import PurchaseOrderDetail from './pages/Purchase/PurchaseOrderDetail/PurchaseOrderDetail';
 import PurchaseOrderFormPage from './pages/Purchase/PurchaseOrderForm/PurchaseOrderFormPage';
+import PurchaseOrderReceivePage from './pages/Purchase/PurchaseOrderReceive/PurchaseOrderReceivePage';
 import PurchaseReceivingList from './pages/Purchase/PurchaseReceiving/PurchaseReceivingList';
+import PurchaseTripReceivePage from './pages/Purchase/PurchaseReceiving/PurchaseTripReceivePage';
 import ProfitLossStatement from './pages/Accounting/ProfitLossStatement/ProfitLossStatement';
 import JobCardCalendar from './pages/Operations/JobCardCalendar/JobCardCalendar';
 import TaskGantt from './pages/Operations/TaskGantt/TaskGantt';
@@ -27,7 +29,6 @@ import DeliveryTripList from './pages/Logistics/DeliveryTripList';
 import DeliveryTripDetail from './pages/Logistics/DeliveryTripDetail';
 import ShopHome from './pages/Shop/ShopHome';
 import ShopProductDetail from './pages/Shop/ShopProductDetail';
-import ProductManagement from './pages/Catalog/ProductManagement/ProductManagement';
 import RolesPermissions from './pages/Admin/RolesPermissions/RolesPermissions';
 import UserManagement from './pages/Admin/UserManagement/UserManagement';
 import DistributorManagement from './pages/Admin/DistributorManagement/DistributorManagement';
@@ -137,18 +138,6 @@ function App() {
                   <Home user={user} />
                 </Layout>
               )
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/catalog/products" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <ProductManagement />
-              </Layout>
             ) : (
               <Navigate to="/login" />
             )
@@ -281,11 +270,35 @@ function App() {
           } 
         />
         <Route 
+          path="/purchase/purchase-orders/:id/receive" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <PurchaseOrderReceivePage />
+              </Layout>
+            ) : (
+              <Navigate to="/login" />
+            )
+          } 
+        />
+        <Route 
           path="/purchase/purchase-orders/:id" 
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
                 <PurchaseOrderDetail />
+              </Layout>
+            ) : (
+              <Navigate to="/login" />
+            )
+          } 
+        />
+        <Route 
+          path="/purchase/receiving/:tripId" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <PurchaseTripReceivePage />
               </Layout>
             ) : (
               <Navigate to="/login" />

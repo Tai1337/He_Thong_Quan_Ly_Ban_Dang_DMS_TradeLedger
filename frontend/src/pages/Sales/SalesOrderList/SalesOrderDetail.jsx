@@ -17,19 +17,22 @@ import {
   AlertCircle,
   Plus,
   Trash2,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Gift,
+  Sparkles
 } from 'lucide-react';
 import { 
   getSalesOrderById, 
   confirmSalesOrder, 
   cancelSalesOrder, 
   assignTripSalesOrder, 
+  removeOrderFromTrip,
   confirmDeliverySalesOrder, 
   closeSalesOrder,
   getDeliveryTrips,
   updateSalesOrderItemQty,
-  addSalesOrderItem,
-  removeSalesOrderItem,
+  syncSalesOrderItems,
+  evaluateOrderPromotions,
   getProducts
 } from '../../../services/api';
 import { MiniDeliveryMap } from '../../../components/Map/DeliveryMap';
@@ -39,17 +42,49 @@ import TripReportPrintModal from '../../Logistics/TripReportPrintModal';
 import { useNotification } from '../../../components/Common/NotificationContext';
 import DmsDocumentShell from '../../../components/DmsUi/DmsDocumentShell';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
+import InlineSkuProductPicker from './InlineSkuProductPicker';
 import './SalesOrderDetail.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
 
 const STATUS_LABELS = {
   PENDING: 'Đã gửi đơn',
+  SUBMITTED: 'Đã trình duyệt',
   ALLOCATED: 'Chờ giao',
   SHIPPED: 'Đang giao',
   DELIVERED: 'Đã giao',
+  DELIVERY_FAILED: 'Giao thất bại',
+  INVOICED: 'Đã xuất HĐ',
   PAID: 'Đã đóng',
   CANCELLED: 'Đã huỷ'
+};
+
+const getHistoryActionTitle = (h) => {
+  const toLabel = STATUS_LABELS[h.toStatus] || h.toStatus;
+  if (!h.fromStatus) {
+    return `Khởi tạo đơn hàng (${toLabel})`;
+  }
+  if (h.fromStatus !== h.toStatus) {
+    const fromLabel = STATUS_LABELS[h.fromStatus] || h.fromStatus;
+    return `${fromLabel} → ${toLabel}`;
+  }
+  const note = h.notes || '';
+  if (note.startsWith('Chỉnh sửa đơn hàng')) {
+    return `Chỉnh sửa đơn & Khuyến mãi (${toLabel})`;
+  }
+  if (note.startsWith('Cập nhật khuyến mãi')) {
+    return `Cập nhật khuyến mãi đơn (${toLabel})`;
+  }
+  if (note.startsWith('Thêm sản phẩm')) {
+    return `Thêm sản phẩm vào đơn (${toLabel})`;
+  }
+  if (note.startsWith('Điều chỉnh số lượng')) {
+    return `Điều chỉnh số lượng sản phẩm (${toLabel})`;
+  }
+  if (note.startsWith('Xoá sản phẩm')) {
+    return `Xoá sản phẩm khỏi đơn (${toLabel})`;
+  }
+  return `Cập nhật đơn hàng (${toLabel})`;
 };
 
 const SalesOrderDetail = () => {
@@ -84,14 +119,14 @@ const SalesOrderDetail = () => {
   const [editReason, setEditReason] = useState('');
   const [savingItem, setSavingItem] = useState(false);
 
-  // Chế độ chỉnh sửa đơn hàng toàn diện (PENDING / SUBMITTED)
+  // Chế độ chỉnh sửa đơn hàng toàn diện (PENDING / SUBMITTED / ALLOCATED chưa gán xe)
   const [isEditingOrder, setIsEditingOrder] = useState(false);
   const [editItems, setEditItems] = useState([]);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [evaluatingPromo, setEvaluatingPromo] = useState(false);
+  const [promoConfirmModal, setPromoConfirmModal] = useState(null);
   const [availableProducts, setAvailableProducts] = useState([]);
-  const [showAddProductModal, setShowAddProductModal] = useState(false);
-  const [selectedProductToAdd, setSelectedProductToAdd] = useState('');
-  const [addProductQty, setAddProductQty] = useState(1);
+  const [editingSkuRowId, setEditingSkuRowId] = useState(null);
 
   const loadOrderDetail = useCallback(async () => {
     setLoading(true);
@@ -118,11 +153,51 @@ const SalesOrderDetail = () => {
     }
   }, [successMsg]);
 
+  // Tính danh sách sản phẩm thiếu tồn kho theo tổng nhu cầu từng productId (gồm cả hàng bán + quà tặng)
+  const shortageItems = (() => {
+    if (!order?.items) return [];
+    const byProd = new Map();
+    for (const it of order.items) {
+      const qty = Number(it.quantity || 0);
+      if (qty <= 0) continue;
+      const pid = String(it.productId);
+      const prev = byProd.get(pid);
+      if (prev) {
+        prev.requiredQty += qty;
+      } else {
+        byProd.set(pid, {
+          productId: pid,
+          sku: it.productSku,
+          name: it.productName,
+          unit: it.unit || 'Thu',
+          requiredQty: qty,
+          availableStock: Number(it.availableStock || 0),
+        });
+      }
+    }
+    return [...byProd.values()]
+      .filter((p) => p.requiredQty > p.availableStock)
+      .map((p) => ({ ...p, shortageQty: p.requiredQty - p.availableStock }));
+  })();
+
+  const hasInventoryShortage =
+    Boolean(order) &&
+    (order.status === 'PENDING' || order.status === 'SUBMITTED') &&
+    shortageItems.length > 0;
+
   // Lifecycle Actions
   const handleConfirmAction = async () => {
+    if (hasInventoryShortage) {
+      alert(
+        `Không thể xác nhận đơn hàng vì đang thiếu tồn kho:\n${shortageItems
+          .map((s) => `- [${s.sku}] ${s.name}: cần ${s.requiredQty}, tồn khả dụng ${s.availableStock} (thiếu ${s.shortageQty})`)
+          .join('\n')}`,
+      );
+      return;
+    }
     setActionLoading(true);
     try {
-      const res = await confirmSalesOrder(id);
+      const res = await confirmSalesOrder(id, { distributorId: order?.distributorId });
       setSuccessMsg(res.message || 'Xác nhận đơn hàng và phân bổ lô FEFO thành công');
       await loadOrderDetail();
     } catch (err) {
@@ -196,14 +271,33 @@ const SalesOrderDetail = () => {
     }
   };
 
-  // --- Chế độ chỉnh sửa đơn hàng (cho PENDING, SUBMITTED hoặc ALLOCATED chưa gán chuyến xe) ---
-  const canEditOrder = order && 
+  // --- Chế độ chỉnh sửa đơn hàng (chỉ cho PENDING, SUBMITTED hoặc ALLOCATED khi CHƯA gán chuyến xe) ---
+  const hasAssignedTrip = Boolean(order?.deliveryTrip || order?.deliveryTripId);
+  const canRemoveFromTrip =
+    hasAssignedTrip &&
+    ['WAITING_CONFIRM', 'WAITING_SHIP'].includes(order?.deliveryTrip?.status);
+  const canEditOrder =
+    order &&
     (order.status === 'PENDING' || order.status === 'SUBMITTED' || order.status === 'ALLOCATED') &&
-    !order.deliveryTrip &&
-    !order.deliveryTripId;
+    !hasAssignedTrip;
+
+  const ensureProductsLoaded = async () => {
+    if (availableProducts.length > 0) return;
+    try {
+      const prodRes = await getProducts();
+      setAvailableProducts(prodRes.data || prodRes || []);
+    } catch (err) {
+      console.error('Lỗi tải danh mục sản phẩm:', err);
+    }
+  };
 
   const handleStartEditOrder = async () => {
+    if (hasAssignedTrip) {
+      alert('Đơn hàng đã được gán vào chuyến xe. Không thể chỉnh sửa — chỉ chỉnh sửa được sau khi xoá khỏi chuyến xe!');
+      return;
+    }
     setIsEditingOrder(true);
+    setEditingSkuRowId(null);
     setEditItems(
       (order.items || []).map((it) => ({
         id: it.id,
@@ -215,6 +309,9 @@ const SalesOrderDetail = () => {
         originalQuantity: Number(it.quantity),
         unitPrice: Number(it.unitPrice),
         totalAmount: Number(it.totalAmount),
+        discountAmount: Number(it.discountAmount || 0),
+        isPromotion: Boolean(it.isPromotion),
+        promotionName: it.promotionName || '',
         allocations: it.allocations || [],
         isShortage: it.isShortage,
         availableStock: it.availableStock,
@@ -223,20 +320,14 @@ const SalesOrderDetail = () => {
       }))
     );
 
-    if (availableProducts.length === 0) {
-      try {
-        const prodRes = await getProducts();
-        setAvailableProducts(prodRes.data || prodRes || []);
-      } catch (err) {
-        console.error('Lỗi tải danh mục sản phẩm:', err);
-      }
-    }
+    await ensureProductsLoaded();
   };
 
   const handleCancelEditOrder = () => {
     setIsEditingOrder(false);
     setEditItems([]);
-    setShowAddProductModal(false);
+    setEditingSkuRowId(null);
+    setPromoConfirmModal(null);
   };
 
   const handleItemQtyChange = (idx, newQtyStr) => {
@@ -258,114 +349,205 @@ const SalesOrderDetail = () => {
       const updated = [...prev];
       const item = { ...updated[idx] };
       if (item.isNew) {
+        if (editingSkuRowId === item.id) setEditingSkuRowId(null);
         return updated.filter((_, i) => i !== idx);
-      } else {
-        item.quantity = 0;
-        item.isDeleted = true;
-        item.totalAmount = 0;
-        updated[idx] = item;
-        return updated;
       }
+      item.quantity = 0;
+      item.isDeleted = true;
+      item.totalAmount = 0;
+      updated[idx] = item;
+      return updated;
     });
   };
 
-  const handleAddProduct = () => {
-    if (!selectedProductToAdd) {
-      alert('Vui lòng chọn sản phẩm cần thêm');
+  const handleAddInlineProductRow = () => {
+    if (hasAssignedTrip) {
+      alert('Đơn hàng đã được gán vào chuyến xe, không thể thêm sản phẩm!');
       return;
     }
-    const qty = Number(addProductQty);
-    if (isNaN(qty) || qty <= 0) {
-      alert('Số lượng sản phẩm phải lớn hơn 0');
-      return;
-    }
+    const newRowId = `temp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setEditItems((prev) => [
+      ...prev,
+      {
+        id: newRowId,
+        productId: '',
+        productSku: '',
+        productName: '',
+        unit: 'Thu',
+        quantity: 1,
+        originalQuantity: 0,
+        unitPrice: 0,
+        totalAmount: 0,
+        discountAmount: 0,
+        isPromotion: false,
+        promotionName: '',
+        allocations: [],
+        isShortage: false,
+        availableStock: 0,
+        isNew: true,
+        isDeleted: false
+      }
+    ]);
+    setEditingSkuRowId(newRowId);
+    ensureProductsLoaded();
+  };
 
-    const prod = availableProducts.find(p => p.id?.toString() === selectedProductToAdd.toString());
-    if (!prod) {
-      alert('Không tìm thấy thông tin sản phẩm đã chọn');
-      return;
-    }
+  const handleSelectInlineProduct = (rowIdx, prod) => {
+    if (!prod) return;
+    const currentRow = editItems[rowIdx];
+    const currentQty = Math.max(1, Number(currentRow?.quantity) || 1);
 
-    const existingIdx = editItems.findIndex(it => 
-      !it.isDeleted && (it.productId?.toString() === prod.id?.toString() || it.productSku === prod.sku)
+    const existingIdx = editItems.findIndex(
+      (it, idx) =>
+        idx !== rowIdx &&
+        !it.isDeleted &&
+        !it.isPromotion &&
+        (it.productId?.toString() === prod.id?.toString() || it.productSku === prod.sku),
     );
 
     if (existingIdx !== -1) {
-      setEditItems(prev => {
-        const updated = [...prev];
-        updated[existingIdx].quantity += qty;
-        updated[existingIdx].totalAmount = updated[existingIdx].quantity * updated[existingIdx].unitPrice;
-        updated[existingIdx].isDeleted = false;
-        return updated;
-      });
+      setEditItems((prev) =>
+        prev
+          .map((it, idx) => {
+            if (idx !== existingIdx) return it;
+            const mergedQty = Number(it.quantity || 0) + currentQty;
+            return {
+              ...it,
+              quantity: mergedQty,
+              totalAmount: mergedQty * Number(it.unitPrice || 0),
+              isDeleted: false,
+            };
+          })
+          .filter((_, idx) => idx !== rowIdx),
+      );
+      setSuccessMsg(`Đã cộng thêm ${currentQty} ${prod.unit || 'Thu'} vào mã [${prod.sku}] đang có trong đơn.`);
     } else {
       const price = Number(prod.basePrice || prod.price || 0);
-      setEditItems(prev => [
-        ...prev,
-        {
-          id: `temp_${Date.now()}`,
-          productId: prod.id,
-          productSku: prod.sku,
-          productName: prod.name,
-          unit: prod.unit || 'Thùng',
-          quantity: qty,
-          originalQuantity: 0,
-          unitPrice: price,
-          totalAmount: qty * price,
-          allocations: [],
-          isShortage: false,
-          availableStock: 0,
-          isNew: true,
-          isDeleted: false
-        }
-      ]);
+      setEditItems((prev) =>
+        prev.map((it, idx) => {
+          if (idx !== rowIdx) return it;
+          return {
+            ...it,
+            productId: prod.id,
+            productSku: prod.sku,
+            productName: prod.name,
+            unit: prod.unit || 'Thu',
+            quantity: currentQty,
+            unitPrice: price,
+            totalAmount: currentQty * price,
+            isDeleted: false,
+          };
+        }),
+      );
     }
 
-    setShowAddProductModal(false);
-    setSelectedProductToAdd('');
-    setAddProductQty(1);
+    setEditingSkuRowId(null);
   };
 
   const handleSaveOrderChanges = async () => {
-    const activeItems = editItems.filter(it => !it.isDeleted && it.quantity > 0);
-    if (activeItems.length === 0) {
-      alert('Đơn hàng phải có ít nhất 1 sản phẩm. Không thể xoá tất cả sản phẩm khỏi đơn!');
+    if (hasAssignedTrip) {
+      alert('Đơn hàng đã được gán vào chuyến xe. Chỉ chỉnh sửa được sau khi xoá khỏi chuyến xe!');
+      setIsEditingOrder(false);
+      return;
+    }
+    const unselectedNewRows = editItems.filter((it) => it.isNew && !it.isDeleted && !it.productId);
+    if (unselectedNewRows.length > 0) {
+      alert('Có dòng mới chưa chọn sản phẩm. Vui lòng nhập mã SP để chọn sản phẩm hoặc xoá dòng trống trước khi lưu!');
       return;
     }
 
+    const activePaidItems = editItems.filter(
+      (it) => !it.isDeleted && !it.isPromotion && it.productId && Number(it.quantity) > 0,
+    );
+    if (activePaidItems.length === 0) {
+      alert('Đơn hàng phải có ít nhất 1 sản phẩm đặt mua. Không thể xoá tất cả sản phẩm khỏi đơn!');
+      return;
+    }
+
+    const paidItemsPayload = activePaidItems.map((it) => ({
+      productId: it.productId,
+      name: it.productName,
+      quantity: Number(it.quantity),
+      unitPrice: Number(it.unitPrice),
+    }));
+
+    // Tổng hợp danh sách thay đổi so với đơn ban đầu để hiển thị ở bước xác nhận khuyến mãi
+    const oldPaidItems = (order.items || []).filter((it) => !it.isPromotion);
+    const oldByPid = new Map(oldPaidItems.map((it) => [String(it.productId), it]));
+    const newByPid = new Map(activePaidItems.map((it) => [String(it.productId), it]));
+    const changesSummary = [];
+
+    for (const it of activePaidItems) {
+      const oldIt = oldByPid.get(String(it.productId));
+      if (!oldIt) {
+        changesSummary.push({
+          type: 'ADD',
+          label: `Thêm [${it.productSku}] ${it.productName} (SL: ${it.quantity})`,
+        });
+      } else if (Number(oldIt.quantity) !== Number(it.quantity)) {
+        changesSummary.push({
+          type: 'UPDATE',
+          label: `Sửa SL [${it.productSku}] ${it.productName}: ${Number(oldIt.quantity)} → ${Number(it.quantity)}`,
+        });
+      }
+    }
+    for (const oldIt of oldPaidItems) {
+      if (!newByPid.has(String(oldIt.productId))) {
+        changesSummary.push({
+          type: 'REMOVE',
+          label: `Xoá [${oldIt.productSku}] ${oldIt.productName} (SL cũ: ${Number(oldIt.quantity)})`,
+        });
+      }
+    }
+
+    setEvaluatingPromo(true);
+    try {
+      const evalResult = await evaluateOrderPromotions({
+        distributorId: order?.distributorId,
+        items: paidItemsPayload,
+      });
+
+      const oldSubtotal = oldPaidItems.reduce(
+        (sum, it) => sum + Number(it.quantity || 0) * Number(it.unitPrice || 0),
+        0,
+      );
+      const oldDiscount = Number(order.totalDiscountAmount || 0);
+      const oldGifts = (order.items || []).filter((it) => it.isPromotion);
+
+      setPromoConfirmModal({
+        evalResult,
+        paidItemsPayload,
+        changesSummary,
+        oldSubtotal,
+        oldDiscount,
+        oldGifts,
+      });
+    } catch (err) {
+      alert(err.message || 'Lỗi khi kiểm tra khuyến mãi trước khi lưu');
+    } finally {
+      setEvaluatingPromo(false);
+    }
+  };
+
+  const handleConfirmSaveWithPromotions = async () => {
+    if (!promoConfirmModal) return;
+    if (hasAssignedTrip) {
+      alert('Đơn hàng đã được gán vào chuyến xe. Không thể lưu chỉnh sửa!');
+      setPromoConfirmModal(null);
+      setIsEditingOrder(false);
+      return;
+    }
     setSavingOrder(true);
     try {
-      // 1. Thêm các sản phẩm mới trước
-      for (const it of editItems) {
-        if (it.isNew && !it.isDeleted && it.quantity > 0) {
-          await addSalesOrderItem(id, {
-            productId: it.productId,
-            quantity: it.quantity,
-            unitPrice: it.unitPrice
-          });
-        }
-      }
-
-      // 2. Cập nhật số lượng các sản phẩm cũ có thay đổi
-      for (const it of editItems) {
-        if (!it.isNew && !it.isDeleted && it.quantity !== it.originalQuantity) {
-          await updateSalesOrderItemQty(id, it.id, {
-            newQuantity: it.quantity,
-            reason: 'Chỉnh sửa đơn hàng từ giao diện chi tiết'
-          });
-        }
-      }
-
-      // 3. Xoá các sản phẩm bị đánh dấu xoá hoặc SL về 0
-      for (const it of editItems) {
-        if (!it.isNew && it.isDeleted) {
-          await removeSalesOrderItem(id, it.id);
-        }
-      }
-
-      setSuccessMsg('Đã lưu tất cả thay đổi đơn hàng thành công!');
+      const res = await syncSalesOrderItems(id, {
+        items: promoConfirmModal.paidItemsPayload,
+        distributorId: order?.distributorId,
+      });
+      setPromoConfirmModal(null);
+      setSuccessMsg(res.message || 'Đã lưu thay đổi đơn hàng và cập nhật khuyến mãi thành công!');
       setIsEditingOrder(false);
       setEditItems([]);
+      setEditingSkuRowId(null);
       await loadOrderDetail();
     } catch (err) {
       alert(err.message || 'Lỗi khi lưu thay đổi đơn hàng');
@@ -387,6 +569,33 @@ const SalesOrderDetail = () => {
       await loadOrderDetail();
     } catch (err) {
       alert(err.message || 'Lỗi khi gán xe');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRemoveOrderFromTrip = async () => {
+    if (!order?.deliveryTrip?.id) return;
+    const ok = await confirm({
+      title: 'Xoá đơn khỏi chuyến xe',
+      message: `Xác nhận xoá đơn [${order.orderCode}] khỏi chuyến xe [${order.deliveryTrip.tripCode}]? Sau khi xoá, đơn sẽ quay về trạng thái Chờ giao (ALLOCATED) và có thể chỉnh sửa lại sản phẩm.`,
+      confirmText: 'Xoá khỏi chuyến xe',
+      variant: 'danger',
+    });
+    if (!ok) return;
+
+    setActionLoading(true);
+    try {
+      const res = await removeOrderFromTrip(
+        order.deliveryTrip.id,
+        order.id,
+        'Xoá khỏi chuyến xe để chỉnh sửa đơn hàng',
+        order.distributorId,
+      );
+      setSuccessMsg(res.message || `Đã xoá đơn ${order.orderCode} khỏi chuyến xe. Bạn có thể bấm "Sửa đơn hàng" ngay bây giờ.`);
+      await loadOrderDetail();
+    } catch (err) {
+      alert(err.message || 'Không thể xoá đơn khỏi chuyến xe');
     } finally {
       setActionLoading(false);
     }
@@ -435,8 +644,22 @@ const SalesOrderDetail = () => {
     );
   }
 
-  const finalPayableAmount =
-    order.finalAmount != null
+  const activeEditDiscount = editItems
+    .filter((it) => !it.isDeleted)
+    .reduce((sum, it) => sum + Number(it.discountAmount || 0), 0);
+  const displayTotalAmount = isEditingOrder
+    ? editItems
+        .filter((it) => !it.isDeleted && !it.isPromotion && it.productId)
+        .reduce((sum, it) => sum + Number(it.totalAmount || 0), 0)
+    : Number(order.totalAmount || 0);
+  const displayDiscountAmount = isEditingOrder
+    ? activeEditDiscount > 0
+      ? activeEditDiscount
+      : Number(order.totalDiscountAmount || 0)
+    : Number(order.totalDiscountAmount || 0);
+  const finalPayableAmount = isEditingOrder
+    ? Math.max(0, displayTotalAmount - displayDiscountAmount)
+    : order.finalAmount != null
       ? Number(order.finalAmount)
       : Math.max(0, Number(order.totalAmount || 0) - Number(order.totalDiscountAmount || 0));
 
@@ -548,7 +771,8 @@ const SalesOrderDetail = () => {
                 <button
                   type="button"
                   className="dms-btn dms-btn-outline"
-                  onClick={() => setShowAddProductModal(true)}
+                  onClick={handleAddInlineProductRow}
+                  disabled={savingOrder}
                 >
                   <Plus size={14} /> Thêm sản phẩm
                 </button>
@@ -556,9 +780,14 @@ const SalesOrderDetail = () => {
                   type="button"
                   className="dms-btn dms-btn-green"
                   onClick={handleSaveOrderChanges}
-                  disabled={savingOrder}
+                  disabled={savingOrder || evaluatingPromo}
                 >
-                  <Save size={14} /> {savingOrder ? 'Đang lưu...' : 'Lưu thay đổi'}
+                  <Save size={14} />{' '}
+                  {evaluatingPromo
+                    ? 'Đang kiểm tra KM...'
+                    : savingOrder
+                      ? 'Đang lưu...'
+                      : 'Lưu thay đổi'}
                 </button>
                 <button
                   type="button"
@@ -571,15 +800,21 @@ const SalesOrderDetail = () => {
               </>
             )}
 
-            {order.status === 'PENDING' && !isEditingOrder && (
+            {(order.status === 'PENDING' || order.status === 'SUBMITTED') && !isEditingOrder && (
               <>
                 <button
                   type="button"
                   className="dms-btn dms-btn-navy"
                   onClick={handleConfirmAction}
-                  disabled={actionLoading}
+                  disabled={actionLoading || hasInventoryShortage}
+                  title={
+                    hasInventoryShortage
+                      ? 'Không thể xác nhận: đơn hàng đang có sản phẩm thiếu tồn kho'
+                      : 'Duyệt đơn và tự động phân bổ giữ chỗ theo FEFO'
+                  }
                 >
-                  <Check size={14} /> Duyệt & Xác nhận (FEFO)
+                  <Check size={14} />{' '}
+                  {hasInventoryShortage ? 'Không thể xác nhận (Thiếu tồn)' : 'Duyệt & Xác nhận (FEFO)'}
                 </button>
                 <button
                   type="button"
@@ -592,7 +827,7 @@ const SalesOrderDetail = () => {
               </>
             )}
 
-            {order.status === 'ALLOCATED' && (
+            {order.status === 'ALLOCATED' && !hasAssignedTrip && (
               <>
                 <button
                   type="button"
@@ -611,6 +846,17 @@ const SalesOrderDetail = () => {
                   <Ban size={14} /> Huỷ đơn
                 </button>
               </>
+            )}
+
+            {canRemoveFromTrip && !isEditingOrder && (
+              <button
+                type="button"
+                className="dms-btn dms-btn-danger"
+                onClick={handleRemoveOrderFromTrip}
+                disabled={actionLoading}
+              >
+                <Trash2 size={14} /> Xoá khỏi chuyến xe
+              </button>
             )}
 
             {order.status === 'SHIPPED' && (
@@ -648,9 +894,44 @@ const SalesOrderDetail = () => {
         <div className="dms-doc-split-grid">
           {/* Left: Product Line Items & Summary (with Bằng chữ) */}
           <div className="so-doc-left-pane">
-            <h4 className="dms-doc-subhead">
-              Danh sách sản phẩm đặt hàng ({order.items.length} dòng)
-            </h4>
+            <div className="so-section-head-row">
+              <h4 className="dms-doc-subhead">
+                Danh sách sản phẩm đặt hàng ({(isEditingOrder ? editItems.filter((it) => !it.isDeleted) : order.items).length} dòng)
+              </h4>
+              {isEditingOrder && canEditOrder && (
+                <button
+                  type="button"
+                  className="so-btn-inline-add"
+                  onClick={handleAddInlineProductRow}
+                  disabled={savingOrder}
+                >
+                  <Plus size={13} /> Thêm sản phẩm
+                </button>
+              )}
+            </div>
+            {hasAssignedTrip && (
+              <div className="so-trip-lock-banner">
+                <div className="so-trip-lock-text">
+                  <AlertCircle size={15} />
+                  <span>
+                    Đơn đã gán chuyến xe <strong>{order.deliveryTrip?.tripCode}</strong> — không thể chỉnh sửa sản phẩm.{' '}
+                    {canRemoveFromTrip
+                      ? 'Chỉ chỉnh sửa được sau khi xoá đơn khỏi chuyến xe.'
+                      : 'Chuyến xe đang vận chuyển hoặc đã hoàn tất nên không thể chỉnh sửa.'}
+                  </span>
+                </div>
+                {canRemoveFromTrip && (
+                  <button
+                    type="button"
+                    className="so-btn-unlock-trip"
+                    onClick={handleRemoveOrderFromTrip}
+                    disabled={actionLoading}
+                  >
+                    <Trash2 size={13} /> Xoá khỏi chuyến xe để sửa
+                  </button>
+                )}
+              </div>
+            )}
             <div className="dms-ledger-table-wrap">
               <table className="dms-ledger-table">
                 <thead>
@@ -668,125 +949,175 @@ const SalesOrderDetail = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(isEditingOrder ? editItems : order.items).map((item, idx) => (
-                    <tr
-                      key={item.id || idx}
-                      className={`${item.isDeleted ? 'row-will-delete' : ''} ${item.isPromotion ? 'promo-row-highlight' : ''}`}
-                    >
-                      <td className="text-center">{idx + 1}</td>
-                      <td>
-                        <code>{item.productSku}</code>
-                        {item.isNew && (
-                          <span className="so-badge-new">Mới</span>
-                        )}
-                      </td>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>
-                          <span style={item.isDeleted ? { textDecoration: 'line-through', color: '#dc2626' } : {}}>
-                            {item.productName}
-                          </span>
-                        </div>
-                        {item.isPromotion && (
-                          <div className="so-inline-promo">
-                            🎁 Hàng tặng 0đ{item.promotionName ? `: ${item.promotionName}` : ''}
-                          </div>
-                        )}
-                      </td>
-                      <td className="text-center">{item.unit}</td>
-                      <td className="text-right" style={{ fontWeight: 600 }}>
-                        {isEditingOrder ? (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <input
-                              type="number"
-                              min="0"
-                              className={`edit-order-qty-input ${item.isDeleted ? 'deleted' : ''}`}
-                              value={item.quantity}
-                              onChange={(e) => handleItemQtyChange(idx, e.target.value)}
-                            />
-                            {item.isDeleted && <span className="badge-will-delete">Xoá</span>}
-                          </div>
-                        ) : editingItemId === item.id ? (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <input
-                              type="number"
-                              min="0"
-                              className="dms-input"
-                              style={{ width: '64px', textAlign: 'right' }}
-                              value={editQty}
-                              onChange={(e) => setEditQty(e.target.value)}
-                              autoFocus
-                            />
-                            <button
-                              type="button"
-                              className="dms-btn dms-btn-green"
-                              style={{ padding: '4px 6px' }}
-                              onClick={() => handleSaveEditItem(item)}
-                              disabled={savingItem}
-                            >
-                              <Check size={12} />
-                            </button>
-                            <button
-                              type="button"
-                              className="dms-btn dms-btn-outline"
-                              style={{ padding: '4px 6px' }}
-                              onClick={handleCancelEditItem}
-                              disabled={savingItem}
-                            >
-                              <X size={12} />
-                            </button>
-                          </div>
+                  {(isEditingOrder ? editItems : order.items).map((item, idx) => {
+                    const showInlinePicker =
+                      isEditingOrder &&
+                      item.isNew &&
+                      (!item.productId || editingSkuRowId === item.id);
+
+                    return (
+                      <tr
+                        key={item.id || idx}
+                        className={`${item.isDeleted ? 'row-will-delete' : ''} ${item.isPromotion ? 'promo-row-highlight' : ''} ${item.isNew ? 'so-row-new' : ''}`}
+                      >
+                        <td className="text-center">{idx + 1}</td>
+                        {showInlinePicker ? (
+                          <td colSpan={2}>
+                            <div className="so-inline-picker-cell">
+                              <InlineSkuProductPicker
+                                products={availableProducts}
+                                existingItems={editItems}
+                                currentRowId={item.id}
+                                initialQuery={item.productSku || ''}
+                                autoOpen
+                                onSelect={(prod) => handleSelectInlineProduct(idx, prod)}
+                                onCancelChange={() => setEditingSkuRowId(null)}
+                              />
+                              {!item.productId && (
+                                <span className="so-badge-new">Mới</span>
+                              )}
+                            </div>
+                          </td>
                         ) : (
-                          <span style={Number(item.quantity) === 0 ? { color: '#dc2626', textDecoration: 'line-through' } : {}}>
-                            {item.quantity}
-                          </span>
-                        )}
-                      </td>
-                      <td className="text-right">
-                        {item.isPromotion ? '0' : formatCurrency(item.unitPrice)}
-                      </td>
-                      <td className="text-right" style={{ fontWeight: 600 }}>
-                        {item.isPromotion ? '0' : formatCurrency(item.totalAmount)}
-                      </td>
-                      <td className="text-right" style={{ color: Number(item.discountAmount) > 0 ? '#7c3aed' : undefined }}>
-                        {Number(item.discountAmount) > 0 ? formatCurrency(item.discountAmount) : '0'}
-                      </td>
-                      <td>
-                        {isEditingOrder ? (
-                          <span className="so-muted-italic">Tự phân bổ lại khi lưu</span>
-                        ) : (
-                          <div className="so-lot-stack">
-                            {item.allocations && item.allocations.length > 0 ? (
-                              item.allocations.map((a) => (
-                                <span key={a.id} className="lot-badge">
-                                  {a.lotNumber} ({a.quantity})
-                                  {a.expiryDate && ` · ${new Date(a.expiryDate).toLocaleDateString('vi-VN')}`}
+                          <>
+                            <td>
+                              <div className="so-sku-cell">
+                                <code>{item.productSku}</code>
+                                {item.isNew && (
+                                  <>
+                                    <span className="so-badge-new">Mới</span>
+                                    {isEditingOrder && (
+                                      <button
+                                        type="button"
+                                        className="so-btn-change-sku"
+                                        onClick={() => setEditingSkuRowId(item.id)}
+                                        title="Đổi mã sản phẩm"
+                                      >
+                                        Đổi
+                                      </button>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 600 }}>
+                                <span style={item.isDeleted ? { textDecoration: 'line-through', color: '#dc2626' } : {}}>
+                                  {item.productName}
                                 </span>
-                              ))
-                            ) : (
-                              <span className="so-muted-italic">
-                                {order.status === 'PENDING' ? 'FEFO khi duyệt' : 'Chưa phân bổ'}
-                              </span>
-                            )}
-                            <span className={`item-stock-tag ${item.isShortage ? 'shortage' : 'enough'}`}>
-                              {item.isShortage ? `Thiếu (${item.availableStock})` : `Đủ (${item.availableStock})`}
-                            </span>
-                          </div>
+                              </div>
+                              {item.isPromotion && (
+                                <div className="so-inline-promo">
+                                  🎁 Hàng tặng 0đ{item.promotionName ? `: ${item.promotionName}` : ''}
+                                </div>
+                              )}
+                            </td>
+                          </>
                         )}
-                      </td>
-                      {isEditingOrder && (
-                        <td className="text-center">
-                          <button
-                            type="button"
-                            className="btn-remove-row-item"
-                            onClick={() => handleItemRemove(idx)}
-                            title={item.isDeleted ? 'Đã đánh dấu xoá' : 'Xoá sản phẩm'}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                        <td className="text-center">{item.unit}</td>
+                        <td className="text-right" style={{ fontWeight: 600 }}>
+                          {isEditingOrder ? (
+                            item.isPromotion ? (
+                              <span className="so-muted-italic">{item.quantity} (tự tính lại)</span>
+                            ) : (
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <input
+                                  type="number"
+                                  min={item.isNew ? 1 : 0}
+                                  className={`edit-order-qty-input ${item.isDeleted ? 'deleted' : ''}`}
+                                  value={item.quantity}
+                                  onChange={(e) => handleItemQtyChange(idx, e.target.value)}
+                                />
+                                {item.isDeleted && <span className="badge-will-delete">Xoá</span>}
+                              </div>
+                            )
+                          ) : editingItemId === item.id ? (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <input
+                                type="number"
+                                min="0"
+                                className="dms-input"
+                                style={{ width: '64px', textAlign: 'right' }}
+                                value={editQty}
+                                onChange={(e) => setEditQty(e.target.value)}
+                                autoFocus
+                              />
+                              <button
+                                type="button"
+                                className="dms-btn dms-btn-green"
+                                style={{ padding: '4px 6px' }}
+                                onClick={() => handleSaveEditItem(item)}
+                                disabled={savingItem}
+                              >
+                                <Check size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                className="dms-btn dms-btn-outline"
+                                style={{ padding: '4px 6px' }}
+                                onClick={handleCancelEditItem}
+                                disabled={savingItem}
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={Number(item.quantity) === 0 ? { color: '#dc2626', textDecoration: 'line-through' } : {}}>
+                              {item.quantity}
+                            </span>
+                          )}
                         </td>
-                      )}
-                    </tr>
-                  ))}
+                        <td className="text-right">
+                          {item.isPromotion ? '0' : item.productId ? formatCurrency(item.unitPrice) : '—'}
+                        </td>
+                        <td className="text-right" style={{ fontWeight: 600 }}>
+                          {item.isPromotion ? '0' : item.productId ? formatCurrency(item.totalAmount) : '—'}
+                        </td>
+                        <td className="text-right" style={{ color: Number(item.discountAmount) > 0 ? '#7c3aed' : undefined }}>
+                          {Number(item.discountAmount) > 0 ? formatCurrency(item.discountAmount) : '0'}
+                        </td>
+                        <td>
+                          {isEditingOrder ? (
+                            <span className="so-muted-italic">Tự phân bổ lại khi lưu</span>
+                          ) : (
+                            <div className="so-lot-stack">
+                              {item.allocations && item.allocations.length > 0 ? (
+                                item.allocations.map((a) => (
+                                  <span key={a.id} className="lot-badge">
+                                    {a.lotNumber} ({a.quantity})
+                                    {a.expiryDate && ` · ${new Date(a.expiryDate).toLocaleDateString('vi-VN')}`}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="so-muted-italic">
+                                  {order.status === 'PENDING' ? 'FEFO khi duyệt' : 'Chưa phân bổ'}
+                                </span>
+                              )}
+                              <span className={`item-stock-tag ${item.isShortage ? 'shortage' : 'enough'}`}>
+                                {item.isShortage ? `Thiếu (${item.availableStock})` : `Đủ (${item.availableStock})`}
+                              </span>
+                            </div>
+                          )}
+                        </td>
+                        {isEditingOrder && (
+                          <td className="text-center">
+                            {item.isPromotion ? (
+                              <span className="so-muted-italic">—</span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn-remove-row-item"
+                                onClick={() => handleItemRemove(idx)}
+                                title={item.isDeleted ? 'Đã đánh dấu xoá' : 'Xoá sản phẩm'}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
                 </tbody>
                 <tfoot>
                   <tr>
@@ -794,10 +1125,10 @@ const SalesOrderDetail = () => {
                       Tổng cộng (1):
                     </td>
                     <td className="text-right" style={{ color: '#0f172a' }}>
-                      {formatCurrency(order.totalAmount)} đ
+                      {formatCurrency(displayTotalAmount)} đ
                     </td>
                     <td className="text-right" style={{ color: '#7c3aed' }}>
-                      {formatCurrency(order.totalDiscountAmount || 0)} đ
+                      {formatCurrency(displayDiscountAmount)} đ
                     </td>
                     <td colSpan={isEditingOrder ? 2 : 1} />
                   </tr>
@@ -896,106 +1227,212 @@ const SalesOrderDetail = () => {
         </div>
       </DmsDocumentShell>
 
-      {/* Modal Thêm sản phẩm khi chỉnh sửa */}
-      {showAddProductModal && (
-        <div className="modal-backdrop-trip" onClick={() => setShowAddProductModal(false)}>
-          <div className="modal-trip-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '520px' }}>
-            <div className="modal-trip-header">
-              <div className="modal-trip-header-title">
-                <Plus size={20} color="#2563eb" />
-                <h3>Thêm sản phẩm vào đơn hàng</h3>
+      {/* Status History Timeline (Audit Trail) */}
+      <div id="order-history" className="detail-table-card">
+        <div className="card-title-bar">
+          <h3>Lịch sử đơn hàng & chuyển trạng thái ({(order.statusHistory || []).length})</h3>
+        </div>
+        <div className="timeline-container">
+          {(!order.statusHistory || order.statusHistory.length === 0) ? (
+            <div className="so-muted-italic">Chưa có bản ghi lịch sử nào cho đơn hàng này.</div>
+          ) : (
+            order.statusHistory.map((h) => (
+              <div key={h.id} className="timeline-step">
+                <div className="timeline-marker"></div>
+                <div className="timeline-content">
+                  <div className="timeline-header">
+                    <span className="timeline-status">
+                      {getHistoryActionTitle(h)}
+                    </span>
+                    <span className="timeline-time">
+                      <Clock size={12} /> {new Date(h.changedAt).toLocaleString('vi-VN')}
+                    </span>
+                  </div>
+                  <div className="timeline-user">
+                    Thực hiện bởi: <strong>{h.changedBy}</strong>
+                  </div>
+                  {h.reason && (
+                    <div className="timeline-reason">
+                      <strong>Lý do:</strong> {h.reason}
+                    </div>
+                  )}
+                  {h.notes && (
+                    <div className="timeline-notes">
+                      {h.notes}
+                    </div>
+                  )}
+                </div>
               </div>
-              <button type="button" className="btn-close-trip-modal" onClick={() => setShowAddProductModal(false)}>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Modal Xác nhận Khuyến mãi trước khi lưu thay đổi đơn hàng */}
+      {promoConfirmModal && (
+        <div
+          className="modal-overlay"
+          onClick={() => !savingOrder && setPromoConfirmModal(null)}
+        >
+          <div
+            className="action-modal-container so-promo-confirm-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div className="so-promo-confirm-title">
+                <Sparkles size={18} color="#0066da" />
+                <h3>Xác nhận khuyến mãi trước khi lưu • {order.orderCode}</h3>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                disabled={savingOrder}
+                onClick={() => setPromoConfirmModal(null)}
+              >
                 <X size={18} />
               </button>
             </div>
-            <div className="modal-trip-body" style={{ padding: '20px' }}>
-              <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                  Chọn sản phẩm <span style={{ color: 'red' }}>*</span>
-                </label>
-                <select 
-                  value={selectedProductToAdd}
-                  onChange={(e) => setSelectedProductToAdd(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none' }}
-                >
-                  <option value="">-- Chọn sản phẩm --</option>
-                  {availableProducts.map(p => (
-                    <option key={p.id} value={p.id}>
-                      [{p.sku}] {p.name} - {formatCurrency(p.basePrice || p.price)} đ ({p.unit || 'Thu'})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                  Số lượng đặt <span style={{ color: 'red' }}>*</span>
-                </label>
-                <input 
-                  type="number"
-                  min="1"
-                  value={addProductQty}
-                  onChange={(e) => setAddProductQty(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none' }}
-                />
-              </div>
+
+            <div className="modal-body so-promo-confirm-body">
+              {promoConfirmModal.changesSummary.length > 0 && (
+                <div className="so-promo-block">
+                  <div className="so-promo-block-title">Thay đổi sản phẩm vừa chỉnh sửa</div>
+                  <ul className="so-promo-changes-list">
+                    {promoConfirmModal.changesSummary.map((ch, i) => (
+                      <li key={i} className={`ch-${ch.type.toLowerCase()}`}>
+                        {ch.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(() => {
+                const res = promoConfirmModal.evalResult || {};
+                const newSubtotal = Number(res.subtotal ?? displayTotalAmount);
+                const newDiscount = Number(res.totalDiscountAmount || 0);
+                const newFinal = Number(res.finalAmount ?? Math.max(0, newSubtotal - newDiscount));
+                const newGifts = res.freeItems || [];
+                const appliedPromos = res.appliedPromotions || [];
+                const upsellHints = res.upsellHints || [];
+                const lostDiscount = promoConfirmModal.oldDiscount > 0 && newDiscount < promoConfirmModal.oldDiscount;
+                const lostGifts = promoConfirmModal.oldGifts.length > 0 && newGifts.length < promoConfirmModal.oldGifts.length;
+
+                return (
+                  <>
+                    {(lostDiscount || lostGifts) && (
+                      <div className="so-promo-warning-box">
+                        <AlertTriangle size={16} />
+                        <div>
+                          <strong>Lưu ý thay đổi quyền lợi khuyến mãi:</strong>
+                          <span>
+                            {lostDiscount &&
+                              ` Chiết khấu giảm từ ${formatCurrency(promoConfirmModal.oldDiscount)} đ xuống ${formatCurrency(newDiscount)} đ.`}
+                            {lostGifts &&
+                              ` Quà tặng thay đổi từ ${promoConfirmModal.oldGifts.length} dòng xuống ${newGifts.length} dòng do thay đổi điều kiện đơn hàng.`}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="so-promo-summary-grid">
+                      <div className="so-promo-metric">
+                        <span>Tổng tiền hàng mới</span>
+                        <strong>{formatCurrency(newSubtotal)} đ</strong>
+                      </div>
+                      <div className="so-promo-metric is-discount">
+                        <span>Chiết khấu KM mới (trước: {formatCurrency(promoConfirmModal.oldDiscount)} đ)</span>
+                        <strong>- {formatCurrency(newDiscount)} đ</strong>
+                      </div>
+                      <div className="so-promo-metric is-final">
+                        <span>Phải thanh toán sau KM</span>
+                        <strong>{formatCurrency(newFinal)} đ</strong>
+                      </div>
+                    </div>
+
+                    <div className="so-promo-block">
+                      <div className="so-promo-block-title">
+                        Chương trình khuyến mãi đạt điều kiện ({appliedPromos.length})
+                      </div>
+                      {appliedPromos.length === 0 ? (
+                        <div className="so-promo-empty">
+                          Đơn hàng sau chỉnh sửa hiện chưa đủ điều kiện áp dụng chương trình khuyến mãi nào.
+                        </div>
+                      ) : (
+                        <div className="so-promo-applied-list">
+                          {appliedPromos.map((p, idx) => (
+                            <div key={p.id || idx} className="so-promo-applied-item">
+                              <div>
+                                <div className="so-promo-name">{p.name}</div>
+                                {p.description && (
+                                  <div className="so-promo-desc">{p.description}</div>
+                                )}
+                              </div>
+                              <div className="so-promo-val">
+                                {Number(p.discountAmount) > 0
+                                  ? `- ${formatCurrency(p.discountAmount)} đ`
+                                  : 'Tặng hàng'}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {newGifts.length > 0 && (
+                      <div className="so-promo-block">
+                        <div className="so-promo-block-title">
+                          <Gift size={14} /> Quà tặng 0đ đi kèm sau chỉnh sửa ({newGifts.length} dòng)
+                        </div>
+                        <div className="so-promo-gifts-list">
+                          {newGifts.map((g, idx) => (
+                            <div key={idx} className="so-promo-gift-row">
+                              <span>
+                                <code>{g.sku || `SP #${g.productId}`}</code> {g.productName || g.name}
+                              </span>
+                              <strong>+ {g.quantity} {g.unit || 'Thu'} (0 đ)</strong>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {upsellHints.length > 0 && (
+                      <div className="so-promo-upsell-box">
+                        <div className="so-promo-upsell-title">Gợi ý để nhận thêm ưu đãi:</div>
+                        <ul>
+                          {upsellHints.map((hint, idx) => (
+                            <li key={idx}>{hint.message || hint.description || hint}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', padding: '12px 20px', borderTop: '1px solid #e2e8f0', background: '#f8fafc' }}>
-              <button 
-                type="button" 
-                onClick={() => setShowAddProductModal(false)}
-                style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: 'white', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}
+
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="dms-btn dms-btn-outline"
+                disabled={savingOrder}
+                onClick={() => setPromoConfirmModal(null)}
               >
-                Huỷ
+                Quay lại sửa tiếp
               </button>
-              <button 
-                type="button" 
-                onClick={handleAddProduct}
-                style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#2563eb', color: 'white', fontWeight: 600, cursor: 'pointer', fontSize: '13px' }}
+              <button
+                type="button"
+                className="dms-btn dms-btn-green"
+                disabled={savingOrder}
+                onClick={handleConfirmSaveWithPromotions}
               >
-                Thêm vào đơn
+                <Check size={14} /> {savingOrder ? 'Đang lưu...' : 'Xác nhận KM & Lưu đơn hàng'}
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Status History Timeline (Audit Trail) */}
-      <div id="order-history" className="detail-table-card">
-        <div className="card-title-bar">
-          <h3>Lịch sử chuyển trạng thái (Audit Trail)</h3>
-        </div>
-        <div className="timeline-container">
-          {order.statusHistory.map((h) => (
-            <div key={h.id} className="timeline-step">
-              <div className="timeline-marker"></div>
-              <div className="timeline-content">
-                <div className="timeline-header">
-                  <span className="timeline-status">
-                    {STATUS_LABELS[h.toStatus] || h.toStatus}
-                  </span>
-                  <span className="timeline-time">
-                    <Clock size={12} /> {new Date(h.changedAt).toLocaleString('vi-VN')}
-                  </span>
-                </div>
-                <div className="timeline-user">
-                  Thực hiện bởi: <strong>{h.changedBy}</strong>
-                </div>
-                {h.reason && (
-                  <div className="timeline-reason">
-                    <strong>Lý do:</strong> {h.reason}
-                  </div>
-                )}
-                {h.notes && (
-                  <div className="timeline-notes">
-                    {h.notes}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Modal Huỷ đơn */}
       {cancelModalOpen && (

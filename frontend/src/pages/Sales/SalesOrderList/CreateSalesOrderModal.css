@@ -135,6 +135,57 @@
   background: white;
 }
 
+.create-selected-product-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.create-selected-product-btn:hover {
+  border-color: #0066da;
+  background: #f8fafc;
+}
+
+.create-selected-sku {
+  background: #eff6ff;
+  color: #0066da;
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.create-selected-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.create-change-sku-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.create-selected-product-btn:hover .create-change-sku-hint {
+  color: #0066da;
+}
+
 .item-readonly-input {
   width: 100%;
   padding: 6px 8px;

@@ -1,6 +1,3 @@
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-
 export const CATALOG_REPOSITORY = 'CATALOG_REPOSITORY';
 
 export abstract class ICatalogRepository {
@@ -10,6 +7,4 @@ export abstract class ICatalogRepository {
   abstract findSalesReps(distributorId?: string): Promise<any[]>;
   abstract findProducts(search?: string): Promise<any[]>;
   abstract findSuppliers(search?: string): Promise<any[]>;
-  abstract createProduct(data: CreateProductDto): Promise<any>;
-  abstract updateProduct(id: string, data: UpdateProductDto): Promise<any>;
 }

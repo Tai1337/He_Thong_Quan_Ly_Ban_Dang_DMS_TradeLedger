@@ -21,7 +21,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Home,
-  Box,
   FileText,
   PlusCircle,
   ClipboardCheck,
@@ -76,14 +75,6 @@ const TOP_NAV_GROUPS = [
       { label: 'Quản lý NPP trực thuộc', path: '/admin/distributors', icon: Building2, requiredPermission: 'users_roles:manage' },
       { label: 'Quản lý Người dùng', path: '/admin/users', icon: Settings, requiredPermission: 'users_roles:manage' },
       { label: 'Ma trận Phân quyền (Roles)', path: '/admin/roles-permissions', icon: Shield, requiredPermission: 'users_roles:manage' },
-    ],
-  },
-  {
-    id: 'catalog',
-    label: 'Danh mục',
-    requiredPermission: 'master_data:view',
-    items: [
-      { label: 'Quản lý Sản phẩm & SKU', path: '/catalog/products', icon: Box, requiredPermission: 'master_data:view' },
     ],
   },
   {
@@ -162,7 +153,6 @@ const QUICK_LINKS = [
   { label: 'Thu hồi Khuyến mãi', sub: 'Khuyến mãi • Bù trừ đơn PO ngày 1-10', path: '/promotions/claims', type: 'Khuyến mãi' },
   { label: 'Nhật ký giao dịch kho', sub: 'Kho bãi • Sổ giao dịch xuất nhập', path: '/inventory/transactions', type: 'Kho' },
   { label: 'Kiểm kê kho hàng', sub: 'Kho bãi • Đếm tồn thực tế', path: '/inventory/counts', type: 'Kho' },
-  { label: 'Quản lý sản phẩm & SKU', sub: 'Danh mục • Giá bán lẻ/thùng', path: '/catalog/products', type: 'Danh mục' },
   { label: 'RPT083 - Báo cáo tồn kho NPP', sub: 'Tồn kho • Hạn dùng FEFO', path: '/inventory/rpt083', type: 'Báo cáo' },
   { label: 'RPT057 - Doanh số & Sản lượng', sub: 'Báo cáo • Theo SKU / Đại lý / VNBH', path: '/reports/rpt057', type: 'Báo cáo' },
   { label: 'RPT061 - Chi tiết dòng hàng bán', sub: 'Báo cáo • Bảng kê Line Item', path: '/reports/rpt061', type: 'Báo cáo' },

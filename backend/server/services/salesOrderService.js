@@ -1083,9 +1083,10 @@ export const addOrderItem = async (orderId, distributorId, changedById, itemData
     // Kiểm tra xem sản phẩm đã có trong đơn chưa
     const existing = await tx.salesOrderItem.findUnique({
       where: {
-        salesOrderId_productId: {
+        salesOrderId_productId_isPromotion: {
           salesOrderId: order.id,
-          productId: product.id
+          productId: product.id,
+          isPromotion: Boolean(isPromotion)
         }
       }
     });

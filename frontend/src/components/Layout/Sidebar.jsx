@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Home, 
   ShoppingCart, 
-  Package, 
   TrendingUp, 
   Calendar, 
   Box,
@@ -13,10 +12,6 @@ import {
   ChevronUp
 } from 'lucide-react';
 import './Layout.css';
-
-const catalogSubMenu = [
-  { id: 'cat-products', label: 'Quản lý sản phẩm & SKU', path: '/catalog/products' },
-];
 
 const buyingSubMenu = [
   { id: 'buy-po', label: 'Đơn đặt hàng mua (PO)', path: '/purchase/purchase-orders' },
@@ -53,7 +48,6 @@ const adminSubMenu = [
 
 const menuItems = [
   { id: 'home', icon: Home, label: 'Trang chủ', path: '/' },
-  { id: 'catalog', icon: Package, label: 'Sản phẩm & SKU', hasSub: true, subItems: catalogSubMenu },
   { id: 'buying', icon: ShoppingCart, label: 'Mua hàng (PO)', hasSub: true, subItems: buyingSubMenu },
   { id: 'sales', icon: TrendingUp, label: 'Bán hàng (SO)', hasSub: true, subItems: salesSubMenu },
   { id: 'inventory', icon: Box, label: 'Quản lý tồn kho', hasSub: true, subItems: inventorySubMenu },
@@ -63,7 +57,7 @@ const menuItems = [
 ];
 
 const Sidebar = () => {
-  const [expandedMenus, setExpandedMenus] = useState({ 'catalog': true, 'sales': false });
+  const [expandedMenus, setExpandedMenus] = useState({ 'sales': false });
   const navigate = useNavigate();
   const location = useLocation();
 

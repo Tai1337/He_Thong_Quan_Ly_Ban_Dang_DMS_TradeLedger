@@ -612,6 +612,16 @@ export class ShopPortalService {
         },
       });
 
+      await tx.orderStatusHistory.create({
+        data: {
+          salesOrderId: order.id,
+          fromStatus: null,
+          toStatus: 'PENDING',
+          changedById: null,
+          notes: `Đặt hàng trực tuyến từ Web Shop (${customer.accountType === 'STORE' ? customer.storeName || customer.fullName : customer.fullName})${fullNotes ? `. ${fullNotes}` : ''}`,
+        },
+      });
+
       const totalAmount = order.items.reduce((sum: number, it: any) => {
         return sum + Number(it.quantity) * Number(it.unitPrice);
       }, 0);
