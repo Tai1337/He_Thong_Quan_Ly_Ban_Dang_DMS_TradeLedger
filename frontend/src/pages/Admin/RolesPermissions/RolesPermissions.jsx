@@ -4,7 +4,6 @@ import {
   Save,
   CheckCircle2,
   AlertCircle,
-  Users,
   ShoppingCart,
   TrendingUp,
   Box,

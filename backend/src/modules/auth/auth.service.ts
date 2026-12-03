@@ -21,8 +21,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private readonly eventsGateway: EventsGateway,
   ) {
-    this.jwtSecret =
-      this.configService.get<string>('JWT_SECRET') || 'YOUR_PASSWORD';
+    this.jwtSecret = this.configService.getOrThrow<string>('JWT_SECRET');
   }
 
   /**

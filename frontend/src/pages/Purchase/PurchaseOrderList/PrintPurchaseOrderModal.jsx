@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Printer, X, Download, FileText, CheckCircle2, Clock, Truck, Ban, AlertCircle } from 'lucide-react';
+import { Printer, X, FileText, Clock, AlertCircle } from 'lucide-react';
 import { getPurchaseOrderById } from '../../../services/api';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './PrintPurchaseOrderModal.css';
@@ -20,6 +20,7 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
   const [poData, setPoData] = useState(order || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -253,7 +254,7 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
 
               {/* 6. Chân trang in */}
               <div className="po-print-footer">
-                <p>Chứng từ xuất bản tự động từ Hệ thống DMS-TradeLedger | Ngày in: {new Date().toLocaleString('vi-VN')} | Đơn mua có giá trị đối chiếu khi nhập kho</p>
+                <p>Chứng từ xuất bản tự động từ Hệ thống DMS-TradeLedger | Ngày in: {printDate} | Đơn mua có giá trị đối chiếu khi nhập kho</p>
               </div>
             </div>
           ) : null}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './ReportsPrint.css';
 
 const formatMoney = (val) =>
@@ -9,7 +10,7 @@ const formatNumber = (val) =>
 export default function RPT004PrintView({ trip = {}, orders = [] }) {
   // Chuẩn hóa danh sách đơn
   const orderList = orders && orders.length > 0 ? orders : (trip.orders || trip.salesOrders || []);
-  const printDate = new Date().toLocaleString('vi-VN');
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
   return (
     <div className="rpt-print-document rpt-004-document">

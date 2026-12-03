@@ -17,7 +17,7 @@ import {
   updateSalesRoute,
   deleteSalesRoute,
 } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './JobCardCalendar.css';
 
 const WEEKDAY_LABELS = {
@@ -151,10 +151,7 @@ const JobCardCalendar = () => {
     [weekStart]
   );
 
-  // weekday (1..7) ứng với cột trong tuần đang xem
-  const weekdayOfColumn = (colIdx) => (colIdx === 6 ? 7 : colIdx + 1);
-
-  const todayStr = new Date().toDateString();
+  const [todayStr] = useState(() => new Date().toDateString());
 
   const shiftWeek = (delta) => {
     setWeekStart((prev) => {

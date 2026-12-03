@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Download, RotateCw } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -43,7 +43,7 @@ const PurchasePromoReport = () => {
       .catch(() => {});
   }, []);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -59,11 +59,11 @@ const PurchasePromoReport = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [dateFrom, dateTo, supplierId, status]);
 
   useEffect(() => {
-    loadData();
-  }, [dateFrom, dateTo, supplierId, status]);
+    Promise.resolve().then(() => loadData());
+  }, [loadData]);
 
   const summary = data?.summary || {};
   const bySupplier = data?.bySupplier || [];

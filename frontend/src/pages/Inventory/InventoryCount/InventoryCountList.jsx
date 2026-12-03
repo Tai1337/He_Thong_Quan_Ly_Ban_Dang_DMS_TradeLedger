@@ -1,20 +1,13 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileSpreadsheet,
   Printer,
   Plus,
   Search,
-  MoreVertical,
-  CheckCircle2,
   AlertTriangle,
-  Clock,
-  ArrowRight,
   Eye,
-  FileDown,
   Trash2,
-  Send,
-  Boxes,
 } from 'lucide-react';
 import {
   getInventoryCounts,
@@ -26,7 +19,6 @@ import {
 
 // UI & Shared ERP Components
 import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
 import { Card } from '../../../components/ui/card';
 import {
   Dialog,
@@ -61,7 +53,7 @@ const InventoryCountList = () => {
   const [counts, setCounts] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   const [warehouses, setWarehouses] = useState([]);
 
   // Checkbox selection
@@ -121,12 +113,26 @@ const InventoryCountList = () => {
     setSyncTime(`${hours}:${minutes} ${ampm}`);
   };
 
+  const searchRef = useRef(filters.search);
+  useEffect(() => {
+    searchRef.current = filters.search;
+  }, [filters.search]);
+
   // Fetch danh sách phiếu kiểm kê
-  const fetchCounts = async () => {
+  const fetchCounts = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const queryParams = { ...filters };
+      const queryParams = {
+        search: searchRef.current,
+        warehouseId: filters.warehouseId,
+        status: filters.status,
+        countType: filters.countType,
+        fromDate: filters.fromDate,
+        toDate: filters.toDate,
+        page: filters.page,
+        limit: filters.limit,
+      };
 
       // Áp dụng bộ lọc tab
       if (activeTab === 'variance') {
@@ -148,10 +154,6 @@ const InventoryCountList = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchCounts();
   }, [
     filters.page,
     filters.limit,
@@ -163,24 +165,37 @@ const InventoryCountList = () => {
     activeTab,
   ]);
 
+  useEffect(() => {
+    Promise.resolve().then(() => fetchCounts());
+  }, [fetchCounts]);
+
   // Load danh sách SKU của kho được chọn khi kiểm kê đột xuất
   useEffect(() => {
-    if (showCreateModal && createForm.countType === 'BY_SKU' && createForm.warehouseId) {
-      setLoadingSkus(true);
-      setSelectedSkuIds([]);
-      getWarehouseSkus(createForm.warehouseId, 1)
-        .then((skus) => {
-          setWarehouseSkus(skus || []);
-        })
-        .catch((err) => {
-          console.error('Lỗi tải SKU kho:', err);
-          setWarehouseSkus([]);
-        })
-        .finally(() => setLoadingSkus(false));
-    } else {
-      setWarehouseSkus([]);
-      setSelectedSkuIds([]);
-    }
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (showCreateModal && createForm.countType === 'BY_SKU' && createForm.warehouseId) {
+        setLoadingSkus(true);
+        setSelectedSkuIds([]);
+        getWarehouseSkus(createForm.warehouseId, 1)
+          .then((skus) => {
+            if (active) setWarehouseSkus(skus || []);
+          })
+          .catch((err) => {
+            console.error('Lỗi tải SKU kho:', err);
+            if (active) setWarehouseSkus([]);
+          })
+          .finally(() => {
+            if (active) setLoadingSkus(false);
+          });
+      } else {
+        setWarehouseSkus([]);
+        setSelectedSkuIds([]);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [showCreateModal, createForm.countType, createForm.warehouseId]);
 
   // Lọc SKU theo thanh tìm kiếm trong modal

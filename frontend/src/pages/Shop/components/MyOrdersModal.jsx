@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Package, 
   Clock, 
@@ -18,24 +18,26 @@ export default function MyOrdersModal({ isOpen, onClose, customer }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [expandedId, setExpandedId] = useState(null);
 
-  useEffect(() => {
-    if (isOpen && customer?.id) {
-      loadOrders();
-    }
-  }, [isOpen, customer]);
-
-  const loadOrders = async () => {
+  const customerId = customer?.id;
+  const loadOrders = useCallback(async () => {
+    if (!customerId) return;
     try {
       setLoading(true);
       setErrorMsg('');
-      const res = await getCustomerOrders(customer.id);
+      const res = await getCustomerOrders(customerId);
       setOrders(res.data || []);
     } catch (err) {
       setErrorMsg(err.message || 'Lỗi khi tải danh sách đơn hàng');
     } finally {
       setLoading(false);
     }
-  };
+  }, [customerId]);
+
+  useEffect(() => {
+    if (isOpen && customerId) {
+      Promise.resolve().then(() => loadOrders());
+    }
+  }, [isOpen, customerId, loadOrders]);
 
   if (!isOpen) return null;
 

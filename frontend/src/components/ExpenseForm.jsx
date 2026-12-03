@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react';
 export default function ExpenseForm({ onAddExpense }) {
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState(CATEGORIES[0].id);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [note, setNote] = useState('');
 
   const handleSubmit = (e) => {

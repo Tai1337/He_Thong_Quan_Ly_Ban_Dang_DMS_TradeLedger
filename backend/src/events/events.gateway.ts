@@ -21,7 +21,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private activeSockets: Map<string, string> = new Map();
   private userSocketMap: Map<string, string> = new Map();
 
-  handleConnection(client: Socket) {
+  handleConnection(_client: Socket) {
     // client connected
   }
 

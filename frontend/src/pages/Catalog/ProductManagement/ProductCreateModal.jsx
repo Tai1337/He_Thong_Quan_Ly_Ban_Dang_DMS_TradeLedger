@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Sparkles, AlertCircle, Package, Eye, Tag, DollarSign, Layers } from 'lucide-react';
+import { X, AlertCircle, Package, Eye } from 'lucide-react';
 
 export default function ProductCreateModal({ isOpen, onClose, onCreated, categories = [] }) {
   const [productType, setProductType] = useState('SAMPLE');

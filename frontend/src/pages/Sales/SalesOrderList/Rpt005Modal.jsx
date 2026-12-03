@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { X, Download, AlertTriangle, CheckCircle, Edit2, Check, RefreshCw } from 'lucide-react';
 import { getReportRpt005, updateSalesOrderItemQty, exportReportExcel } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './Rpt005Modal.css';
-
-const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
 
 const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) => {
   const { confirm } = useNotification();

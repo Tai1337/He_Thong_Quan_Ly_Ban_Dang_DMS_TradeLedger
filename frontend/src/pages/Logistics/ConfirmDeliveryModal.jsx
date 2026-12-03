@@ -12,7 +12,7 @@ import {
   Phone
 } from 'lucide-react';
 import { confirmStopDelivery, evaluateOrderPromotions } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../utils/activeDistributor';
 import './ConfirmDeliveryModal.css';
 
@@ -190,7 +190,7 @@ export default function ConfirmDeliveryModal({
       });
 
       notify.success(res.message || `Đã xác nhận kết quả giao đơn ${order.orderCode}`);
-      onDeliveryConfirmed && onDeliveryConfirmed();
+      if (onDeliveryConfirmed) onDeliveryConfirmed();
       onClose();
     } catch (err) {
       setError(err.message || 'Lỗi khi xác nhận giao hàng');

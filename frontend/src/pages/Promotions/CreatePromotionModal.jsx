@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Gift, Percent, Package, Tag, Plus, Trash2, Search, AlertCircle } from 'lucide-react';
 import { getProducts, getDistributors, createPromotion, updatePromotion } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import { getCurrentUser } from '../../utils/activeDistributor';
 import './CreatePromotionModal.css';
 

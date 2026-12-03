@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatCurrency } from '../constants';
 import { Wallet, TrendingDown } from 'lucide-react';
 import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
@@ -7,7 +8,7 @@ export default function DashboardCards({ expenses }) {
   const totalExpense = expenses.reduce((sum, item) => sum + item.amount, 0);
 
   // Calculate current month expense
-  const now = new Date();
+  const [now] = useState(() => new Date());
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
   

@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { createInventoryCount, getOperationsGantt } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './TaskGantt.css';
 

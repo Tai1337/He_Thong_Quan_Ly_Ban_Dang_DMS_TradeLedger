@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Truck,
-  Calendar,
   MapPin,
-  User,
   Phone,
   Scale,
   Package,
@@ -38,7 +36,7 @@ import TripDispatchConsoleModal from './TripDispatchConsoleModal';
 import TripReportPrintModal from './TripReportPrintModal';
 import TripClosingModal from './TripClosingModal';
 import ConfirmDeliveryModal from './ConfirmDeliveryModal';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './DeliveryTripDetail.css';
 
 const TRIP_PIPELINE_STEPS = [

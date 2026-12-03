@@ -7,7 +7,6 @@ import {
   CreditCard,
   Box,
   Layers,
-  Archive,
   Search,
   Calendar,
   ChevronDown,
@@ -18,7 +17,6 @@ import {
   RotateCcw,
   Check,
   Download,
-  Info,
   SlidersHorizontal,
   ChevronUp,
   Plus,
@@ -146,12 +144,19 @@ const SalesOrderList = () => {
 
   // Tự động mở modal nếu có query params (từ Home hoặc Header link)
   useEffect(() => {
-    if (searchParams.get('create') === 'true') {
-      setIsCreateModalOpen(true);
-    }
-    if (searchParams.get('rpt005') === 'true') {
-      setIsRpt005Open(true);
-    }
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (searchParams.get('create') === 'true') {
+        setIsCreateModalOpen(true);
+      }
+      if (searchParams.get('rpt005') === 'true') {
+        setIsRpt005Open(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [searchParams]);
 
   const handleCloseCreateModal = () => {
@@ -203,16 +208,26 @@ const SalesOrderList = () => {
 
   // Lấy gợi ý khách hàng khi gõ
   useEffect(() => {
+    let active = true;
     if (filterForm.retailer && filterForm.retailer.trim().length > 1) {
       const timer = setTimeout(() => {
         getRetailers({ search: filterForm.retailer, distributorId: 1 })
-          .then(setRetailerSuggestions)
+          .then((res) => {
+            if (active) setRetailerSuggestions(res);
+          })
           .catch(console.error);
       }, 250);
-      return () => clearTimeout(timer);
-    } else {
-      setRetailerSuggestions([]);
+      return () => {
+        active = false;
+        clearTimeout(timer);
+      };
     }
+    Promise.resolve().then(() => {
+      if (active) setRetailerSuggestions([]);
+    });
+    return () => {
+      active = false;
+    };
   }, [filterForm.retailer]);
 
   const handleFilterChange = (field, value) => {

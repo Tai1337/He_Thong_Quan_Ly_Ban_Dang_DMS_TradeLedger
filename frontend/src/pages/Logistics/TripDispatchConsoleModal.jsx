@@ -6,21 +6,18 @@ import {
   Package, 
   Layers, 
   CheckCircle2, 
-  Clock, 
   AlertTriangle, 
   ArrowRight, 
-  RotateCcw, 
   Trash2, 
   Printer, 
   MapPin, 
   Phone, 
-  Calendar,
-  Send,
-  CheckCheck,
-  Lock,
-  FileText,
-  Map,
-  List
+  Send, 
+  CheckCheck, 
+  Lock, 
+  FileText, 
+  Map, 
+  List 
 } from 'lucide-react';
 import { 
   getDeliveryTripDetail, 
@@ -34,7 +31,7 @@ import {
 import DeliveryMap from '../../components/Map/DeliveryMap';
 import ConfirmDeliveryModal from './ConfirmDeliveryModal';
 import TripClosingModal from './TripClosingModal';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './TripDispatchConsoleModal.css';
 
 export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRefreshList }) {
@@ -42,7 +39,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
   const [trip, setTrip] = useState(null);
   const [dispatchableOrders, setDispatchableOrders] = useState([]);
   const [manifest, setManifest] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('dispatch'); // 'dispatch', 'manifest', 'stops'
@@ -122,7 +119,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
     try {
       await dispatchOrdersToTrip(tripId, selectedOrderIds, 1);
       await loadTripData();
-      onRefreshList && onRefreshList();
+      if (onRefreshList) onRefreshList();
     } catch (err) {
       setError(err.message || 'Lỗi khi xếp đơn lên xe');
     } finally {
@@ -145,7 +142,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
       await removeOrderFromTrip(tripId, orderId, 'Gỡ điều chuyển');
       notify.success(`Đã gỡ đơn [${orderCode}] khỏi chuyến xe`);
       await loadTripData();
-      onRefreshList && onRefreshList();
+      if (onRefreshList) onRefreshList();
     } catch (err) {
       setError(err.message || 'Lỗi khi gỡ đơn hàng');
     } finally {
@@ -177,7 +174,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
       const res = await updateDeliveryTripStatus(tripId, toStatus);
       notify.success(res.message || `Đã chuyển trạng thái chuyến xe sang ${toStatus}`);
       await loadTripData();
-      onRefreshList && onRefreshList();
+      if (onRefreshList) onRefreshList();
     } catch (err) {
       setError(err.message || 'Lỗi khi cập nhật trạng thái');
       notify.error(err.message || 'Lỗi khi cập nhật trạng thái');
@@ -563,7 +560,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
                           try {
                             const data = await getTripMapData(tripId);
                             setMapData(data);
-                          } catch (err) {
+                          } catch {
                             // ignore
                           } finally {
                             setMapLoading(false);
@@ -623,7 +620,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {manifest.retailerStops.map((stop, index) => {
+                  {manifest.retailerStops.map((stop) => {
                     const matchingOrder = (trip?.orders || []).find(o => o.orderCode === stop.orderCode);
                     const isShipped = stop.status === 'SHIPPED';
                     const isDelivered = stop.status === 'DELIVERED';
@@ -817,7 +814,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
             onClose={() => setSelectedOrderForDelivery(null)}
             onDeliveryConfirmed={async () => {
               await loadTripData();
-              onRefreshList && onRefreshList();
+              if (onRefreshList) onRefreshList();
             }}
           />
         )}
@@ -830,7 +827,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
             onClose={() => setIsClosingModalOpen(false)}
             onTripClosed={async () => {
               await loadTripData();
-              onRefreshList && onRefreshList();
+              if (onRefreshList) onRefreshList();
             }}
           />
         )}

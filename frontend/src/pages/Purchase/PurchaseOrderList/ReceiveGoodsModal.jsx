@@ -9,7 +9,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { receiveGoodsPurchaseOrder } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './ReceiveGoodsModal.css';
 

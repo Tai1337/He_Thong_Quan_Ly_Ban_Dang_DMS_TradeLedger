@@ -1,15 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Truck, 
   Package, 
   Calendar, 
   Search, 
-  Filter, 
   CheckCircle2, 
   Clock, 
   AlertTriangle, 
-  ArrowRight,
   Layers,
   ChevronLeft,
   ChevronRight,
@@ -17,7 +15,7 @@ import {
 } from 'lucide-react';
 import { getInboundTripDetail } from '../../../services/api';
 import { useInboundDeliveryTrips } from '../../../hooks/useInboundDeliveryTrips';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import ReceiveTripModal from './ReceiveTripModal';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './PurchaseReceivingList.css';

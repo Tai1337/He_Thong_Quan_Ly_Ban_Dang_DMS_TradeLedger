@@ -1,8 +1,7 @@
-import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, HelpCircle, X } from 'lucide-react';
+import { NotificationContext } from './NotificationContext';
 import './NotificationProvider.css';
-
-const NotificationContext = createContext(null);
 
 const TYPE_META = {
   success: { title: 'Thành công', Icon: CheckCircle2, duration: 4000 },
@@ -197,12 +196,4 @@ export function NotificationProvider({ children }) {
       )}
     </NotificationContext.Provider>
   );
-}
-
-export function useNotification() {
-  const ctx = useContext(NotificationContext);
-  if (!ctx) {
-    throw new Error('useNotification must be used within NotificationProvider');
-  }
-  return ctx;
 }

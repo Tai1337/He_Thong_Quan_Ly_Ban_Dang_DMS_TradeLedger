@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, CheckCircle2, Truck, AlertCircle, AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { receiveTripGoods } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './ReceiveTripModal.css';
 

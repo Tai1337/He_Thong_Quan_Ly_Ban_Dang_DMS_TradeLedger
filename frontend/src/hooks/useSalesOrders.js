@@ -62,7 +62,7 @@ export const useSalesOrders = (initialFilters = {}) => {
 
   // Fetch khi appliedFilters, page, limit hoặc sort thay đổi
   useEffect(() => {
-    fetchOrders(appliedFilters, pagination.page, pagination.limit);
+    Promise.resolve().then(() => fetchOrders(appliedFilters, pagination.page, pagination.limit));
   }, [fetchOrders, appliedFilters, pagination.page, pagination.limit, sortBy, sortOrder]);
 
   // Auto clear message sau 4s

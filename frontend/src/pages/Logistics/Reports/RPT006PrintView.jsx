@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './ReportsPrint.css';
 
 const formatMoney = (val) =>
@@ -8,7 +9,7 @@ const formatNumber = (val) =>
 
 export default function RPT006PrintView({ trip = {}, accountantName = 'Kế toán công nợ' }) {
   const orders = trip.orders || trip.salesOrders || [];
-  const printDate = new Date().toLocaleString('vi-VN');
+  const [printDate] = useState(() => new Date().toLocaleString('vi-VN'));
 
   const getOrderMetrics = (ord) => {
     const isFailed = ord.status === 'DELIVERY_FAILED';

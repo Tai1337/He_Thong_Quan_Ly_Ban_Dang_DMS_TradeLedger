@@ -4,15 +4,11 @@ import {
   Trash2, 
   X, 
   Package, 
-  ArrowRight, 
-  ShieldCheck, 
+  ArrowRight,
   Sparkles,
   Percent,
   Gift,
-  CheckCircle2,
-  TrendingUp,
-  Tag
-} from 'lucide-react';
+  CheckCircle2,} from 'lucide-react';
 import { evaluateCartPromotions } from '../../../services/api';
 import './CartDrawer.css';
 
@@ -30,9 +26,9 @@ export default function CartDrawer({
     appliedPromotions: [],
     upsellSuggestions: [],
     totalDiscount: 0,
-    finalTotal: 0,
-  });
-  const [evaluating, setEvaluating] = useState(false);
+    finalTotal: 0
+});
+  const [, setEvaluating] = useState(false);
 
   const totalAmount = cartItems.reduce((sum, item) => {
     const price = customer?.accountType === 'STORE' ? item.wholesalePrice : item.basePrice;
@@ -41,17 +37,21 @@ export default function CartDrawer({
 
   // Gọi API đánh giá khuyến mãi và gợi ý mua thêm
   useEffect(() => {
-    if (!isOpen || !cartItems || cartItems.length === 0) {
-      setPromoData({
-        appliedPromotions: [],
-        upsellSuggestions: [],
-        totalDiscount: 0,
-        finalTotal: totalAmount,
-      });
-      return;
-    }
-
     let isMounted = true;
+    if (!isOpen || !cartItems || cartItems.length === 0) {
+      Promise.resolve().then(() => {
+        if (!isMounted) return;
+        setPromoData({
+          appliedPromotions: [],
+          upsellSuggestions: [],
+          totalDiscount: 0,
+          finalTotal: totalAmount,
+        });
+      });
+      return () => {
+        isMounted = false;
+      };
+    }
     const timer = setTimeout(async () => {
       try {
         setEvaluating(true);

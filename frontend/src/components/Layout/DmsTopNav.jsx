@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   Search,
@@ -191,14 +191,15 @@ export default function DmsTopNav({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const currentUser = user || (() => {
+  const currentUser = useMemo(() => {
+    if (user) return user;
     try {
       const saved = localStorage.getItem('current_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  })();
+  }, [user]);
 
   const [openMenuId, setOpenMenuId] = useState(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -274,7 +275,7 @@ export default function DmsTopNav({ user, onLogout }) {
       .filter((group) => group.id === 'home' || group.visibleItems.length > 0);
   }, [currentUser]);
 
-  const fetchTopNotifications = async () => {
+  const fetchTopNotifications = useCallback(async () => {
     if (!currentUser) return;
     try {
       const [listRes, countRes] = await Promise.all([
@@ -286,11 +287,11 @@ export default function DmsTopNav({ user, onLogout }) {
     } catch {
       // ignore polling error
     }
-  };
+  }, [currentUser]);
 
   useEffect(() => {
     if (!currentUser) return;
-    fetchTopNotifications();
+    Promise.resolve().then(() => fetchTopNotifications());
     const timer = setInterval(fetchTopNotifications, 30000);
     const onRealtimeNotif = (e) => {
       const incoming = e.detail;
@@ -306,7 +307,7 @@ export default function DmsTopNav({ user, onLogout }) {
       clearInterval(timer);
       window.removeEventListener('dms:notification', onRealtimeNotif);
     };
-  }, [currentUser?.id]);
+  }, [currentUser, fetchTopNotifications]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {

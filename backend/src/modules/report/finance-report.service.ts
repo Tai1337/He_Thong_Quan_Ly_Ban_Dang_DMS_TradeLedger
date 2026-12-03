@@ -433,9 +433,7 @@ export class FinanceReportService {
         orderBy: { createdAt: 'desc' },
       }),
       this.prisma.promotionClaim.findMany({
-        where: {
-          ...(distId ? { distributorId: distId } : {}),
-        },
+        where: distId ? { distributorId: distId } : {},
         include: {
           items: true,
         },

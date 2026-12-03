@@ -1,28 +1,24 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  ClipboardCheck,
   ArrowLeft,
   Save,
   Send,
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Download,
   Clock,
   Calendar,
   Warehouse as WarehouseIcon,
   User,
   AlertCircle,
   FileSpreadsheet,
-  RotateCcw,
   Sparkles,
   Printer,
   Upload,
   Trash2,
   X,
   FileUp,
-  FileText,
   Search
 } from 'lucide-react';
 import {
@@ -34,7 +30,7 @@ import {
   cancelInventoryCount,
   exportInventoryCountExcel
 } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { printInventoryCount } from '../../../utils/printInventoryCount';
 import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import './InventoryCountDetail.css';
@@ -111,7 +107,7 @@ const InventoryCountDetail = () => {
   const [rejectReason, setRejectReason] = useState('');
 
   // Lấy chi tiết phiếu kiểm kê
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -147,11 +143,11 @@ const InventoryCountDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    fetchDetail();
-  }, [id]);
+    Promise.resolve().then(() => fetchDetail());
+  }, [fetchDetail]);
 
   // Xử lý thay đổi số lượng thực tế đếm được
   const handleActualQtyChange = (lotId, val) => {
@@ -394,8 +390,6 @@ const InventoryCountDetail = () => {
   const totalItems = itemsData.length;
   const countedItems = itemsData.filter((i) => i.actualQuantity !== '' && i.actualQuantity !== null).length;
   const matchedItems = itemsData.filter((i) => i.variance === 0).length;
-  const surplusItems = itemsData.filter((i) => i.variance !== null && i.variance > 0);
-  const deficitItems = itemsData.filter((i) => i.variance !== null && i.variance < 0);
   const varianceItems = itemsData.filter((i) => i.variance !== null && i.variance !== 0);
 
   const isDraft = count?.status === 'DRAFT';

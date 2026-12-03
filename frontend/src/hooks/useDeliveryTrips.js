@@ -14,10 +14,11 @@ export const useDeliveryTrips = (filters) => {
   const filterKey = JSON.stringify(filters);
 
   const fetchTrips = useCallback(async () => {
+    const parsedFilters = JSON.parse(filterKey);
     setLoading(true);
     setError('');
     try {
-      const res = await getDeliveryTripsList(filters);
+      const res = await getDeliveryTripsList(parsedFilters);
       setTrips(res.data || []);
       setTotal(res.total || 0);
     } catch (err) {
@@ -28,7 +29,7 @@ export const useDeliveryTrips = (filters) => {
   }, [filterKey]);
 
   useEffect(() => {
-    fetchTrips();
+    Promise.resolve().then(() => fetchTrips());
   }, [fetchTrips]);
 
   return {

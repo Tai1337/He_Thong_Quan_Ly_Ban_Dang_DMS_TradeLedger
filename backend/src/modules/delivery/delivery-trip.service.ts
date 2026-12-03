@@ -1,17 +1,10 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { PromotionService } from '../promotion/promotion.service';
 import prisma from '../../prisma/prisma.client';
-import {
-  DeliveryTripRepository,
-  findDeliveryTrips,
-  findDeliveryTripById,
-  findAllocatedOrdersForDispatch,
-  createDeliveryTripRecord,
-  updateDeliveryTripRecord,
-} from './delivery-trip.repository';
+import { DeliveryTripRepository } from './delivery-trip.repository';
 
 const DEFAULT_PRODUCT_WEIGHT = 10.0; // Mặc định 10kg/thùng nếu sản phẩm chưa nhập weightKg
 
@@ -412,7 +405,7 @@ export class DeliveryTripService {
   /**
    * Lấy danh sách tài xế kèm trạng thái rảnh/bận, chuyến xe đang chạy và thông số xe/tải trọng
    */
-  async getDriverAvailability(distributorId: any = 1, queryDate?: string) {
+  async getDriverAvailability(distributorId: any = 1, _queryDate?: string) {
     const distId = BigInt(distributorId || 1);
 
     // 1. Tìm role DRIVER
@@ -986,7 +979,7 @@ export class DeliveryTripService {
   /**
    * 7. Cập nhật trạng thái chuyến xe
    */
-  async updateTripStatus({ tripId, distributorId = 1, toStatus, changedById = null, notes = '' }: UpdateTripStatusParams) {
+  async updateTripStatus({ tripId, distributorId = 1, toStatus, changedById = null, notes: _notes = '' }: UpdateTripStatusParams) {
     const result = await this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {

@@ -1,17 +1,15 @@
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { 
   Search, 
   Bell, 
   HelpCircle, 
   ChevronRight, 
   ChevronLeft,
-  Building2,
-  Sparkles
+  Building2
 } from 'lucide-react';
 import './Layout.css';
 
-const ERPNextTopBar = ({ user }) => {
-  const navigate = useNavigate();
+const ERPNextTopBar = ({ user: _user }) => {
   const location = useLocation();
 
   // Tạo breadcrumbs ngữ cảnh dựa vào URL

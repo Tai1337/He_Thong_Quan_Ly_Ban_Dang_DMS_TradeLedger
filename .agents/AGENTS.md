@@ -9,165 +9,64 @@ description: >
 
 ## Quy tắc tuyệt đối (KHÔNG ĐƯỢC vi phạm)
 
-1. **ESM Only:** Luôn dùng `import/export`. KHÔNG BAO GIỜ dùng `require()` hoặc `module.exports`.
-2. **PrismaClient Singleton:** KHÔNG khởi tạo `new PrismaClient()` trong controller hay route. Luôn `import prisma from '../config/prisma.js'`.
-3. **BigInt Serialization:** Mọi trường BigInt từ Prisma phải `.toString()` trước khi gửi JSON response.
-4. **Data Isolation:** Mọi query đọc dữ liệu phải filter theo `distributorId` (trừ ADMIN role).
-5. **API qua services:** KHÔNG gọi `fetch()` trực tiếp trong React component. Phải tạo hàm trong `src/services/api.js`.
-6. **CSS riêng:** Mỗi page/component có file CSS riêng. KHÔNG viết style inline dài hoặc CSS global cho component.
-7. **Công nghệ ngôn ngữ:** Frontend dùng `.jsx` (React SPA). Backend dùng `.ts` (TypeScript với NestJS theo kiến trúc phân lớp).
-8. **Không dùng Tailwind:** KHÔNG dùng class Tailwind. Dùng Vanilla CSS thuần.
+1. **ESM Only:** Luôn dùng `import/export`. KHÔNG BAO GIỜ dùng `require()` hoặc `module.exports` trong mã nguồn ứng dụng (`backend/src`, `frontend/src`).
+2. **PrismaService Singleton:** KHÔNG khởi tạo `new PrismaClient()` trong controller, service hay repository. Backend NestJS luôn inject `PrismaService` từ `backend/src/prisma/prisma.service.ts`.
+3. **BigInt & Decimal Serialization:** Backend đã đăng ký toàn cục `BigIntInterceptor` (`backend/src/common/interceptors/bigint.interceptor.ts`) để tự động chuyển `BigInt -> String` và `Decimal -> Number`. Khi chuyển đổi thủ công hoặc build payload custom (WebSocket/Export), luôn `.toString()` cho `BigInt`.
+4. **Data Isolation:** Mọi query đọc/ghi dữ liệu nghiệp vụ phải lọc theo `distributorId` (chỉ `ADMIN` mới được phép xem toàn hệ thống hoặc chọn NPP cụ thể).
+5. **API qua services:** KHÔNG gọi `fetch()` trực tiếp trong React component. Mọi HTTP request phải đi qua `frontend/src/services/api.js`.
+6. **CSS riêng & Không dùng Tailwind:** Mỗi page/component có file `.css` riêng (`TenTrang.css`). KHÔNG dùng class Tailwind, KHÔNG viết style inline dài hoặc dồn style component vào CSS global.
+7. **Ngôn ngữ & Framework:** Frontend dùng React 19 (`.jsx`, JavaScript). Backend chính dùng NestJS 11 + TypeScript (`.ts`) trong `backend/src/` theo kiến trúc phân lớp (KHÔNG thêm tính năng mới vào legacy `backend/server/`).
+8. **Bảo mật & Git Hygiene:** KHÔNG BAO GIỜ hardcode secret, `JWT_SECRET`, mật khẩu DB hay API key trong code, skill hoặc tài liệu; KHÔNG commit file `.env`. Biến môi trường backend phải đọc qua `ConfigService.getOrThrow(...)` (hoặc throw lỗi nếu thiếu).
 
 ## Quy tắc lập trình
 
-- **Tên file:** camelCase cho JS, PascalCase cho JSX component
-- **Tên component:** PascalCase (VD: `SalesOrderList`)
-- **Tên hàm:** camelCase bắt đầu bằng động từ (VD: `getOrders`, `createOrder`, `handleSubmit`)
-- **Tên route API:** kebab-case (VD: `/api/sales-orders`, `/api/delivery-trips`)
-- **Error handling:** Luôn có `try/catch` trong controller. Luôn hiển thị lỗi rõ ràng cho người dùng.
-- **Console.log:** KHÔNG để lại `console.log` trong code production (chỉ dùng `console.error` khi cần)
+- **Tên file:** `kebab-case` cho NestJS backend (`sales-order.service.ts`), `camelCase` cho JS utils/hooks (`useSalesOrders.js`), `PascalCase` cho JSX component (`SalesOrderList.jsx`).
+- **Tên hàm:** `camelCase` bắt đầu bằng động từ (`getOrders`, `createOrder`, `handleSubmit`).
+- **Tên route API:** `kebab-case` dưới tiền tố `/api` (`GET /api/sales-orders`, `GET /api/delivery-trips`).
+- **Error handling:** Dùng NestJS exceptions (`BadRequestException`, `NotFoundException`, `ForbiddenException`, `UnauthorizedException`) + `HttpExceptionFilter` toàn cục ở backend; hiển thị thông báo rõ ràng qua `useNotification()` / UI state ở frontend.
+- **Console.log:** KHÔNG để lại `console.log` trong code production (chỉ dùng `console.error` hoặc NestJS `Logger` khi cần).
+- **React Hooks & Fast Refresh:** Tách Context/hook ra file `.js` riêng (như `NotificationContext.js` tách khỏi `NotificationProvider.jsx`); tránh gọi `setState` đồng bộ trực tiếp trong body `useEffect`.
 
 ## Thứ tự ưu tiên khi giải quyết vấn đề
 
-1. Đọc KI (Knowledge Items) và Skill files trước khi code
-2. Tuân theo cấu trúc thư mục đã quy định
-3. Tái sử dụng code đã có trước khi viết mới
-4. Giữ nguyên hành vi hiện tại khi refactor
+1. Đọc tài liệu trong `docs/` và các Skill files trong `.agents/skills/` trước khi code
+2. Tuân theo kiến trúc phân lớp NestJS (`Module -> Controller -> Service -> Repository -> PrismaService`) & Frontend (`Page -> Hook -> services/api.js`)
+3. Tái sử dụng service/repository/component đã có trước khi viết mới
+4. Kiểm tra `pnpm --filter dms-npp-backend build`, `pnpm --filter dms-npp-frontend build` và `pnpm --filter dms-npp-frontend lint` sau khi sửa
 
 ---
 
-## Nguyên tắc SOLID (Bắt buộc áp dụng)
+## Nguyên tắc SOLID & Design Patterns
 
-### S – Single Responsibility Principle
-- Mỗi file/module chỉ làm **một việc duy nhất**.
-- Controller chỉ xử lý HTTP request/response. Logic nghiệp vụ phức tạp → tách ra **service layer** riêng.
-- Ví dụ: Nếu `authController.js` phải xử lý cả logic gửi email, tạo JWT thì PHẢI tách ra `authService.js`.
+### 1. Repository Pattern (Backend NestJS)
+Tách query Prisma phức tạp (lọc `distributorId`, `include`, phân trang) ra file `*.repository.ts`:
 
-### O – Open/Closed Principle
-- Code phải **mở để mở rộng, đóng để sửa đổi**.
-- Thêm tính năng mới → thêm file/hàm mới, KHÔNG sửa vào code đang hoạt động tốt.
-- Ví dụ: Thêm loại chứng từ mới → tạo controller/route mới, không sửa vào các controller hiện có.
+```ts
+// backend/src/modules/sales/sales-order.repository.ts
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 
-### L – Liskov Substitution Principle
-- Các hàm xử lý danh sách phải hoạt động nhất quán: cùng kiểu input → cùng kiểu output.
-- Các hàm `getXxx` luôn trả về `{ data, total, page, limit }` – KHÔNG thay đổi shape giữa các API.
+@Injectable()
+export class SalesOrderRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
-### I – Interface Segregation Principle
-- Không truyền object lớn chứa nhiều field không cần thiết vào hàm.
-- Hàm chỉ nhận đúng những param nó cần (destructure rõ ràng).
-- Ví dụ: `createOrder({ distributorId, retailerId, items })` thay vì `createOrder(req.body)`.
-
-### D – Dependency Inversion Principle
-- Controller KHÔNG phụ thuộc trực tiếp vào `prisma` object.
-- Luôn import từ `../config/prisma.js` (singleton). Trong tương lai dễ mock khi test.
-- `src/services/api.js` là lớp trung gian giữa component và server – component KHÔNG gọi fetch trực tiếp.
-
----
-
-## Design Patterns ưu tiên áp dụng
-
-### 1. Repository Pattern (Backend)
-Khi logic query Prisma phức tạp (nhiều include, filter, transform), tách ra file riêng:
-```
-server/
-└── repositories/
-    └── salesOrderRepository.js  ← Chứa tất cả Prisma query cho SalesOrder
-```
-```js
-// server/repositories/salesOrderRepository.js
-import prisma from '../config/prisma.js';
-
-export const findOrdersByDistributor = (distributorId, { page, limit, status }) =>
-  prisma.salesOrder.findMany({
-    where: { distributorId: BigInt(distributorId), ...(status && { status }) },
-    skip: (page - 1) * limit,
-    take: limit,
-    include: { retailer: true, items: true }
-  });
-```
-
-### 2. Service Layer Pattern (Backend)
-Khi 1 action cần nhiều bước (transaction, emit socket, ghi log), tách ra service:
-```
-server/
-└── services/
-    └── salesOrderService.js  ← Orchestrate: gọi repo + emit socket + ...
-```
-```js
-// Controller chỉ gọi service, không biết chi tiết bên trong
-export const createOrder = async (req, res) => {
-  try {
-    const order = await salesOrderService.createNewOrder(req.body);
-    res.status(201).json(order);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
+  findByDistributor(distributorId: bigint, { page, limit, status }: { page: number; limit: number; status?: string }) {
+    return this.prisma.salesOrder.findMany({
+      where: { distributorId, ...(status && { status: status as any }) },
+      skip: (page - 1) * limit,
+      take: limit,
+      include: { retailer: true, items: true },
+    });
   }
-};
+}
 ```
+
+### 2. Service Layer Pattern (Backend NestJS)
+Controller chỉ validate DTO/param và gọi Service; Service xử lý `$transaction`, guard clauses, `EventsGateway` và `NotificationService`.
 
 ### 3. Custom Hook Pattern (Frontend)
-Tách logic fetch + state ra khỏi component UI bằng custom hook:
-```js
-// src/hooks/useSalesOrders.js
-import { useState, useEffect } from 'react';
-import { getSalesOrders } from '../services/api';
+Tách logic `useState`/`useEffect`/gọi `services/api.js` ra custom hook trong `frontend/src/hooks/` (ví dụ `useSalesOrders.js`, `usePurchaseOrders.js`, `useDeliveryTrips.js`) để component chỉ tập trung render UI.
 
-export const useSalesOrders = (filters) => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setLoading(true);
-    getSalesOrders(filters)
-      .then(r => setOrders(r.data))
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [JSON.stringify(filters)]);
-
-  return { orders, loading, error };
-};
-
-// Trong component: chỉ còn UI logic
-const SalesOrders = () => {
-  const { orders, loading, error } = useSalesOrders({ page: 1 });
-  // ...render
-};
-```
-
-### 4. Strategy Pattern (Nghiệp vụ)
-Khi có nhiều loại xử lý khác nhau cho cùng 1 hành động (VD: nhiều loại AdjustmentType), dùng strategy:
-```js
-const adjustmentStrategies = {
-  IMPORT: handleImport,
-  EXPORT: handleExport,
-  STATUS_CHANGE: handleStatusChange,
-  SKU_CHANGE: handleSkuChange,
-};
-
-const strategy = adjustmentStrategies[adjustmentType];
-if (!strategy) throw new Error(`Loại điều chỉnh không hợp lệ: ${adjustmentType}`);
-await strategy(adjustmentData, prisma);
-```
-
-### 5. Guard Clause Pattern
-Tránh if lồng nhau sâu bằng cách return sớm khi điều kiện không hợp lệ:
-```js
-// ✅ Đúng – Guard clauses
-export const createOrder = async (req, res) => {
-  const { items } = req.body;
-  if (!items || items.length === 0)
-    return res.status(400).json({ error: 'Đơn hàng phải có ít nhất 1 sản phẩm' });
-
-  const warehouse = await prisma.warehouse.findUnique({ where: { id: BigInt(warehouseId) } });
-  if (!warehouse)
-    return res.status(404).json({ error: 'Kho hàng không tồn tại' });
-
-  if (!warehouse.status)
-    return res.status(400).json({ error: 'Kho hàng đang bị vô hiệu hóa' });
-
-  // Happy path – không bị lồng sâu
-  const order = await prisma.salesOrder.create({ ... });
-  res.status(201).json(order);
-};
-```
+### 4. Strategy Pattern & Guard Clause Pattern
+- Dùng object mapping cho các nhánh xử lý (loại khuyến mãi `PERCENTAGE | COMBO | BUY_N_GET_M | INVOICE_DISCOUNT`, loại điều chỉnh kho `AdjustmentType`, cấu hình báo cáo Excel).
+- Dùng guard clauses đầu hàm với `BadRequestException` / `NotFoundException` để giữ độ lồng sâu nông và dễ đọc.

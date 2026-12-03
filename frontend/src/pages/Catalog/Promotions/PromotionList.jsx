@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Tag,
   Sparkles,
-  Plus,
   Search,
   Filter,
   RotateCcw,
@@ -27,7 +26,7 @@ import {
   deletePromotion,
   getProducts
 } from '../../../services/api';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './PromotionList.css';
 
 export default function PromotionList() {
@@ -56,10 +55,10 @@ export default function PromotionList() {
   const [autoFreeProductId, setAutoFreeProductId] = useState('');
 
   // Validity Period Picker
-  const todayStr = new Date().toISOString().split('T')[0];
-  const defaultEndStr = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  const [autoStartDate, setAutoStartDate] = useState(todayStr);
-  const [autoEndDate, setAutoEndDate] = useState(defaultEndStr);
+  const [autoStartDate, setAutoStartDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [autoEndDate, setAutoEndDate] = useState(
+    () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+  );
 
   const handleQuickDuration = (days) => {
     const start = autoStartDate ? new Date(autoStartDate) : new Date();
@@ -72,16 +71,11 @@ export default function PromotionList() {
   const [clearanceCandidates, setClearanceCandidates] = useState([]);
   const [generating, setGenerating] = useState(false);
 
-  useEffect(() => {
-    fetchPromotions();
-    loadInitialData();
-  }, []);
-
-  const fetchPromotions = async () => {
+  const fetchPromotions = async (targetFilters = filters) => {
     try {
       setLoading(true);
       setError('');
-      const data = await getPromotions(filters);
+      const data = await getPromotions(targetFilters);
       setPromotions(data || []);
     } catch (err) {
       setError(err.message || 'Không thể tải danh sách khuyến mãi');
@@ -102,6 +96,14 @@ export default function PromotionList() {
       // Ignore background load error
     }
   };
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      fetchPromotions(filters);
+      loadInitialData();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleFilterChange = (key, value) => {
     const updated = { ...filters, [key]: value };

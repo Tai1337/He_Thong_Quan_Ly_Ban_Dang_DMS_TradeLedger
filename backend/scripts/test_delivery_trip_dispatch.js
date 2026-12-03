@@ -8,11 +8,9 @@
  */
 import {
   createDeliveryTripService,
-  getDeliveryTripsService,
   getDeliveryTripDetailService,
   getDispatchableOrdersService,
   dispatchOrdersToTripService,
-  removeOrderFromTripService,
   updateTripStatusService,
   getTripCargoManifestService
 } from '../server/services/deliveryTripService.js';

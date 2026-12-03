@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Plus, Trash2, ShoppingCart, CheckCircle2, Gift, Sparkles } from 'lucide-react';
+import { X, Plus, Trash2, CheckCircle2, Gift, Sparkles } from 'lucide-react';
 import { 
   getRetailers, 
   getWarehouses, 

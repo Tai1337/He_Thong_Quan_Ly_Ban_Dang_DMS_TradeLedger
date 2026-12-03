@@ -4,7 +4,6 @@ import {
   Home, 
   ShoppingCart, 
   Package, 
-  Truck, 
   TrendingUp, 
   Calendar, 
   Box,

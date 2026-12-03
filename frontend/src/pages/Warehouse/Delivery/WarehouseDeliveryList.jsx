@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, PackageCheck } from 'lucide-react';
 import { getDeliveryTripsList } from '../../../services/api';
@@ -39,7 +39,12 @@ const WarehouseDeliveryList = ({ user }) => {
     setSyncTime(`${hours}:${minutes} ${ampm}`);
   };
 
-  const fetchTrips = async () => {
+  const searchRef = useRef(filters.search);
+  useEffect(() => {
+    searchRef.current = filters.search;
+  }, [filters.search]);
+
+  const fetchTrips = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -55,7 +60,7 @@ const WarehouseDeliveryList = ({ user }) => {
       const res = await getDeliveryTripsList({
         distributorId,
         status: statusParam,
-        search: filters.search || undefined,
+        search: searchRef.current || undefined,
         page: filters.page,
         limit: filters.limit,
       });
@@ -67,11 +72,11 @@ const WarehouseDeliveryList = ({ user }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab, filters.page, filters.limit, filters.status, distributorId]);
 
   useEffect(() => {
-    fetchTrips();
-  }, [activeTab, filters.page, filters.limit, filters.status]);
+    Promise.resolve().then(() => fetchTrips());
+  }, [fetchTrips]);
 
   const waitingShipCount = trips.filter((t) => t.status === 'WAITING_SHIP').length;
   const shippingCount = trips.filter((t) => t.status === 'SHIPPING').length;

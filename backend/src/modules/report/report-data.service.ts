@@ -499,7 +499,7 @@ export class ReportDataService {
   /**
    * Xuất Excel chung với style chuẩn Enterprise
    */
-  async exportReportToExcel({ title, headers, data, fileName }: ExcelExportOptions) {
+  async exportReportToExcel({ title, headers, data }: ExcelExportOptions) {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(title || 'Report');
 

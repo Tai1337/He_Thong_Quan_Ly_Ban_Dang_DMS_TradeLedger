@@ -26,7 +26,7 @@ import {
 import ReceiveGoodsModal from '../PurchaseOrderList/ReceiveGoodsModal';
 import CancelCloseModal from '../PurchaseOrderList/CancelCloseModal';
 import PrintPurchaseOrderModal from '../PurchaseOrderList/PrintPurchaseOrderModal';
-import { useNotification } from '../../../components/Common/NotificationProvider';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
 import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import './PurchaseOrderDetail.css';

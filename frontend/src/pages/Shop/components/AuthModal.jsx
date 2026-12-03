@@ -5,7 +5,6 @@ import {
   Phone, 
   User, 
   Store, 
-  MapPin, 
   ShieldCheck, 
   AlertCircle 
 } from 'lucide-react';
@@ -22,7 +21,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
   const [fullName, setFullName] = useState('');
   const [storeName, setStoreName] = useState('');
   const [address, setAddress] = useState('');
-  const [email, setEmail] = useState('');
+  const [email] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');

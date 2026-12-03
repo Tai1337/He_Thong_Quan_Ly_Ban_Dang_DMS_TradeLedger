@@ -1,16 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
 import {
   SalesOrderRepository,
   SalesOrderFilterParams,
-  findSalesOrdersByDistributor,
-  findSalesOrderById,
-  findAvailableLotsByProduct,
-  getTotalAvailableStock,
-  findAvailableDeliveryTrips,
-  findSalesOrderMetaOptions,
-  getSalesSummaryAnalytics,
 } from './sales-order.repository';
 
 export interface CreateSalesOrderDto {

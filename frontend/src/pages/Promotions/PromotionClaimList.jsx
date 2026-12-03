@@ -28,7 +28,7 @@ import {
   getCurrentUser,
   isAdminUser,
 } from '../../utils/activeDistributor';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import './PromotionClaimList.css';
 
 const formatCurrency = (val) =>

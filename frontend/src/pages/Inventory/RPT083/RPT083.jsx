@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  X,
   Search,
   Check,
   Download,

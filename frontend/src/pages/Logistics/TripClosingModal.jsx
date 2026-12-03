@@ -9,12 +9,10 @@ import {
   FileText, 
   Lock, 
   Printer, 
-  ShieldCheck, 
-  Store, 
-  Truck
+  ShieldCheck
 } from 'lucide-react';
 import { getTripReturnSummary, closeDeliveryTrip } from '../../services/api';
-import { useNotification } from '../../components/Common/NotificationProvider';
+import { useNotification } from '../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../utils/activeDistributor';
 import './TripClosingModal.css';
 

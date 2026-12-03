@@ -272,7 +272,6 @@ export class CatalogService {
       productType = 'SAMPLE',
       imageUrl,
       retailImageUrl,
-      rejectionReason,
     } = data;
 
     if (!sku || !sku.trim()) {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Download, RotateCw, Search } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -35,7 +35,12 @@ const ArAgingReport = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const searchRef = useRef(search);
+  useEffect(() => {
+    searchRef.current = search;
+  }, [search]);
+
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -43,7 +48,7 @@ const ArAgingReport = () => {
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
         status,
-        search: search.trim() || undefined,
+        search: searchRef.current.trim() || undefined,
       });
       setData(res);
     } catch (err) {
@@ -51,11 +56,11 @@ const ArAgingReport = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [dateFrom, dateTo, status]);
 
   useEffect(() => {
-    loadData();
-  }, [status, dateFrom, dateTo]);
+    Promise.resolve().then(() => loadData());
+  }, [loadData]);
 
   const summary = data?.summary || {};
   const agingBuckets = data?.agingBuckets || [];

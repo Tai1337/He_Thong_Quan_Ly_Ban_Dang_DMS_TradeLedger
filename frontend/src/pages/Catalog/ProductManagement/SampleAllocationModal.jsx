@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Store, Check, AlertCircle, Search } from 'lucide-react';
+import { X, Store, AlertCircle, Search } from 'lucide-react';
 import { getCatalogRetailers } from '../../../services/api';
 
 export default function SampleAllocationModal({ isOpen, onClose, product, onAllocated }) {

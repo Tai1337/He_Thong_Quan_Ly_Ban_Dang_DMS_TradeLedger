@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, CheckCircle, Ban, TrendingUp, Users, ShoppingCart, AlertCircle, Award, ShieldCheck, ArrowRight } from 'lucide-react';
+import { X, CheckCircle, Ban, AlertCircle, Award, ShieldCheck } from 'lucide-react';
 
 export default function SampleApprovalModal({ isOpen, onClose, product, onApproved, onRejected }) {
   const [rejectMode, setRejectMode] = useState(false);

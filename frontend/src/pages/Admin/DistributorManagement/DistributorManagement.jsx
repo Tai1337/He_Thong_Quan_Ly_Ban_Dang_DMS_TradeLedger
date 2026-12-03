@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -10,7 +10,6 @@ import {
   Warehouse,
   ShoppingCart,
   PackageCheck,
-  Gift,
   Receipt,
   ArrowRightCircle,
   Globe,
@@ -60,11 +59,16 @@ const DistributorManagement = () => {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = async () => {
+  const searchRef = useRef(search);
+  useEffect(() => {
+    searchRef.current = search;
+  }, [search]);
+
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
-      const res = await getDistributors({ search, status: statusFilter });
+      const res = await getDistributors({ search: searchRef.current, status: statusFilter });
       setDistributors(res?.data || []);
       setOverview(res?.overview || null);
     } catch (err) {
@@ -72,11 +76,11 @@ const DistributorManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
-    loadData();
-  }, [statusFilter]);
+    Promise.resolve().then(() => loadData());
+  }, [loadData]);
 
   useEffect(() => {
     const onSwitch = (e) => {
