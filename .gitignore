@@ -26,3 +26,8 @@ __pycache__/
 *.pyc
 *.backup-*
 src.backup-*
+
+# Environment variables
+.env
+.env.*
+!.env.example
