@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
 import { InventoryRepository } from './inventory.repository';
+import { computeExpiryMeta } from './utils/uom.util';
 
 @Injectable()
 export class InventoryService {
@@ -14,6 +15,8 @@ export class InventoryService {
 
     const formattedData = lots.map((lot, index) => {
       const totalSmallQty = lot.stockBalance ? Number(lot.stockBalance.quantityOnHand) : 0;
+      const reservedQty = lot.stockBalance ? Number(lot.stockBalance.quantityReserved || 0) : 0;
+      const availableQty = Math.max(0, totalSmallQty - reservedQty);
       const conversionRate = lot.product.conversionRate || 1;
 
       const qtyBig = Math.floor(totalSmallQty / conversionRate);
@@ -25,6 +28,7 @@ export class InventoryService {
       const mfgDate = lot.manufactureDate
         ? new Date(lot.manufactureDate).toLocaleDateString('en-GB')
         : '';
+      const expMeta = computeExpiryMeta(lot.expiryDate);
 
       return {
         id: lot.id.toString(),
@@ -36,7 +40,10 @@ export class InventoryService {
         qtySmall: qtySmall,
         unitBig: lot.product.unit || 'Thùng',
         unitSmall: lot.product.retailUnit || 'Gói',
+        conversionRate,
         totalSmall: totalSmallQty,
+        quantityReserved: reservedQty,
+        quantityAvailable: availableQty,
         price: price,
         amount: amount,
         actualBig: null,
@@ -44,6 +51,15 @@ export class InventoryService {
         status: lot.status,
         lotNumber: lot.lotNumber,
         mfgDate: mfgDate,
+        expDate: expMeta.expDateStr,
+        expiryDateIso: expMeta.expiryDateIso,
+        daysUntilExpiry: expMeta.daysUntilExpiry,
+        expiryAlertLevel: lot.status === 'EXPIRED' ? 'EXPIRED' : expMeta.alertLevel,
+        locationCode: lot.locationCode || '',
+        locationName: lot.locationName || '',
+        warehouseCode: lot.warehouse?.code || '',
+        warehouseName: lot.warehouse?.name || '',
+        warehouseType: lot.warehouse?.type || 'SALES',
       };
     });
 
@@ -90,7 +106,12 @@ export class InventoryService {
         warehouseCode: lot.warehouse?.code || '',
         warehouseName: lot.warehouse?.name || '',
         region: lot.warehouse?.distributor?.region || '',
-        status: lot.status === 'GOOD' ? 'Good' : 'Defective',
+        status:
+          lot.status === 'GOOD'
+            ? 'Good'
+            : lot.status === 'EXPIRED'
+            ? 'Expired'
+            : 'Defective',
         sku: lot.product.sku,
         productName: lot.product.name,
         lotNumber: lot.lotNumber,
@@ -113,8 +134,10 @@ export class InventoryService {
         locationType:
           lot.warehouse?.type === 'SALES'
             ? 'Kho hàng bán'
-            : lot.warehouse?.type === 'VANSALE'
-            ? 'Kho hàng NVBH'
+            : lot.warehouse?.type === 'PROMO_POSM'
+            ? 'Kho KM / POSM'
+            : lot.warehouse?.type === 'HOLDING'
+            ? 'Kho cách ly'
             : 'Khác',
         locationCode: lot.locationCode || '',
         locationName: lot.locationName || '',

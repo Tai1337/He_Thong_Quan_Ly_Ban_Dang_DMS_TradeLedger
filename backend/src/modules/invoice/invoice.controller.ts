@@ -1,9 +1,7 @@
 import { Controller, Get, Post, Param, Body, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { InvoiceService } from './invoice.service';
-import { Public } from '../../common/decorators/public.decorator';
 
-@Public()
 @Controller('invoices')
 export class InvoiceController {
   constructor(private readonly invoiceService: InvoiceService) {}

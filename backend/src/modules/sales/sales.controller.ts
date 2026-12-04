@@ -13,9 +13,7 @@ import {
 import { Response } from 'express';
 import { SalesService } from './sales.service';
 import { ReportService } from '../report/report.service';
-import { Public } from '../../common/decorators/public.decorator';
 
-@Public()
 @Controller(['sales', 'sales-orders'])
 export class SalesController {
   constructor(

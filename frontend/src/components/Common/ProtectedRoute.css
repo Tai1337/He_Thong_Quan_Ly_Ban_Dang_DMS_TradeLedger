@@ -1,0 +1,79 @@
+.pr-gate-wrap {
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pr-gate-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid #d5dee8;
+  border-radius: 12px;
+  padding: 28px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.pr-gate-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pr-gate-icon.loading {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.pr-gate-icon.forbidden {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.pr-gate-card h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.pr-gate-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.pr-gate-role {
+  font-size: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.pr-gate-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pr-spin {
+  animation: prSpin 1s linear infinite;
+}
+
+@keyframes prSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

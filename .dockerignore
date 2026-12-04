@@ -3,6 +3,7 @@
 .agents
 .vscode
 docs
+vrp-engine
 **/node_modules
 **/dist
 **/coverage

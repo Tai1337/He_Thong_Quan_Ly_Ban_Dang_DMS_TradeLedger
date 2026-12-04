@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import Login from './pages/Login/Login';
@@ -13,6 +13,13 @@ import RPT083 from './pages/Inventory/RPT083/RPT083';
 import InventoryCountList from './pages/Inventory/InventoryCount/InventoryCountList';
 import InventoryCountDetail from './pages/Inventory/InventoryCount/InventoryCountDetail';
 import InventoryTransactions from './pages/Inventory/InventoryTransactions/InventoryTransactions';
+import WarehouseManagement from './pages/Inventory/WarehouseManagement/WarehouseManagement';
+import WarehouseFloorMap from './pages/Inventory/WarehouseFloorMap/WarehouseFloorMap';
+import ExpiryManagement from './pages/Inventory/ExpiryManagement/ExpiryManagement';
+import InventoryAdjustmentList from './pages/Inventory/InventoryAdjustment/InventoryAdjustmentList';
+import StockTransferList from './pages/Inventory/StockTransfer/StockTransferList';
+import SalesReturnList from './pages/Inventory/SalesReturn/SalesReturnList';
+import AutoReplenishment from './pages/Inventory/AutoReplenishment/AutoReplenishment';
 import SalesOrderList from './pages/Sales/SalesOrderList/SalesOrderList';
 import SalesOrderDetail from './pages/Sales/SalesOrderList/SalesOrderDetail';
 import PurchaseOrderList from './pages/Purchase/PurchaseOrderList/PurchaseOrderList';
@@ -44,6 +51,7 @@ import ErrorBoundary from './components/Common/ErrorBoundary';
 import ProtectedRoute from './components/Common/ProtectedRoute';
 import { NotificationProvider } from './components/Common/NotificationProvider';
 import { useNotification } from './components/Common/NotificationContext';
+import { getCurrentUserProfile, logoutSession } from './services/api';
 import WarehouseDashboard from './pages/Warehouse/WarehouseDashboard';
 import WarehouseStocktakeList from './pages/Warehouse/Stocktake/WarehouseStocktakeList';
 import WarehouseStocktakeDetail from './pages/Warehouse/Stocktake/WarehouseStocktakeDetail';
@@ -95,22 +103,103 @@ function RealtimeSocketBridge({ user, onForceLogout }) {
   return null;
 }
 
-function App() {
-  const [user, setUser] = useState(() => {
+const getInitialStoredUser = () => {
+  try {
+    const token = localStorage.getItem('access_token');
     const savedUser = localStorage.getItem('current_user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+    if (!token || !savedUser) return null;
+    return JSON.parse(savedUser);
+  } catch {
+    return null;
+  }
+};
 
-  const handleLogin = (userData) => {
-    setUser(userData);
-    localStorage.setItem('current_user', JSON.stringify(userData));
-  };
+function App() {
+  const [user, setUser] = useState(getInitialStoredUser);
+  const [authChecking, setAuthChecking] = useState(() => Boolean(getInitialStoredUser()));
 
-  const handleLogout = () => {
+  const clearClientSession = useCallback(() => {
     setUser(null);
     localStorage.removeItem('current_user');
     localStorage.removeItem('access_token');
+  }, []);
+
+  // Xác thực lại phiên đăng nhập thật với Backend (/api/auth/me) khi tải trang / dán link trực tiếp
+  // Ngăn chặn trường hợp token hết hạn, tài khoản bị khóa hoặc sửa giả mạo localStorage
+  useEffect(() => {
+    let mounted = true;
+    const token = localStorage.getItem('access_token');
+    const savedUser = localStorage.getItem('current_user');
+
+    if (!token && !savedUser) {
+      return undefined;
+    }
+
+    if (!token && savedUser) {
+      localStorage.removeItem('current_user');
+      Promise.resolve().then(() => {
+        if (mounted) {
+          setUser(null);
+          setAuthChecking(false);
+        }
+      });
+      return () => {
+        mounted = false;
+      };
+    }
+
+    getCurrentUserProfile()
+      .then((verifiedUser) => {
+        if (!mounted) return;
+        setUser(verifiedUser);
+        localStorage.setItem('current_user', JSON.stringify(verifiedUser));
+      })
+      .catch(() => {
+        if (!mounted) return;
+        clearClientSession();
+      })
+      .finally(() => {
+        if (mounted) setAuthChecking(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [clearClientSession]);
+
+  // Lắng nghe tín hiệu 401 Unauthorized từ apiFetch để đăng xuất tức thì
+  useEffect(() => {
+    const onUnauthorized = () => {
+      clearClientSession();
+      setAuthChecking(false);
+    };
+    window.addEventListener('dms:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('dms:unauthorized', onUnauthorized);
+  }, [clearClientSession]);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    setAuthChecking(false);
+    localStorage.setItem('current_user', JSON.stringify(userData));
   };
+
+  const handleLogout = async () => {
+    await logoutSession();
+    clearClientSession();
+  };
+
+  const guard = (element, { allowedRoles, requiredPermission } = {}) => (
+    <ProtectedRoute
+      user={user}
+      authChecking={authChecking}
+      allowedRoles={allowedRoles}
+      requiredPermission={requiredPermission}
+    >
+      <Layout user={user} onLogout={handleLogout}>
+        {element}
+      </Layout>
+    </ProtectedRoute>
+  );
 
   return (
     <NotificationProvider>
@@ -118,482 +207,304 @@ function App() {
       <BrowserRouter>
         <ErrorBoundary>
           <Routes>
-        {/* Cổng Đặt Hàng Trực Tuyến (Web Bán Hàng Mới DMS-NPP TradeLedger) */}
-        <Route path="/shop" element={<ShopHome />} />
-        <Route path="/shop/product/:id" element={<ShopProductDetail />} />
-        <Route path="/shop/auth" element={<ShopAuth />} />
-        <Route path="/shop/checkout" element={<ShopCheckout />} />
-        <Route path="/shop/payment/:orderCode" element={<ShopPayment />} />
-        <Route path="/shop/account" element={<ShopAccount />} />
+            {/* Cổng Đặt Hàng Trực Tuyến (Web Bán Hàng Công Khai DMS-NPP TradeLedger) */}
+            <Route path="/shop" element={<ShopHome />} />
+            <Route path="/shop/product/:id" element={<ShopProductDetail />} />
+            <Route path="/shop/auth" element={<ShopAuth />} />
+            <Route path="/shop/checkout" element={<ShopCheckout />} />
+            <Route path="/shop/payment/:orderCode" element={<ShopPayment />} />
+            <Route path="/shop/account" element={<ShopAccount />} />
 
-        <Route 
-          path="/login" 
-          element={
-            !user ? (
-              <Login onLogin={handleLogin} />
-            ) : (
-              <Navigate to={user.roleCode === 'WAREHOUSE_KEEPER' ? '/warehouse' : '/'} replace />
-            )
-          } 
-        />
-        <Route 
-          path="/" 
-          element={
-            user ? (
-              user.roleCode === 'WAREHOUSE_KEEPER' ? (
-                <Navigate to="/warehouse" replace />
-              ) : (
-                <Layout user={user} onLogout={handleLogout}>
-                  <Home user={user} />
-                </Layout>
-              )
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/catalog/promotions" 
-          element={<Navigate to="/promotions" replace />} 
-        />
-        <Route 
-          path="/sales/sales-orders" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <SalesOrderList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/sales/sales-orders/:id" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <SalesOrderDetail />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/promotions" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PromotionList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route
-          path="/promotions/claims"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <PromotionClaimList />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route 
-          path="/logistics/delivery-trips" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <DeliveryTripList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/logistics/delivery-trips/:id" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <DeliveryTripDetail />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/logistics/trips" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <DeliveryTripList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/sales/delivery-trips" 
-          element={<Navigate to="/logistics/delivery-trips" />} 
-        />
-        <Route 
-          path="/purchase/purchase-orders" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseOrderList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/purchase-orders/create" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseOrderFormPage mode="create" />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/purchase-orders/:id/edit" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseOrderFormPage mode="edit" />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/purchase-orders/:id/receive" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseOrderReceivePage />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/purchase-orders/:id" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseOrderDetail />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/receiving/:tripId" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseTripReceivePage />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/purchase/receiving" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchaseReceivingList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/reports/rpt057" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <RPT057 />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/reports/rpt061" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <RPT061 />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/inventory/rpt083" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <RPT083 user={user} />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/inventory/transactions" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <InventoryTransactions />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/inventory/counts" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <InventoryCountList />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/inventory/counts/:id" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <InventoryCountDetail />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/accounting/pnl" 
-          element={<Navigate to="/reports/profit-and-loss" replace />} 
-        />
-        <Route 
-          path="/reports/profit-and-loss" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <ProfitLossStatement />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route
-          path="/reports/ar-aging"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <ArAgingReport />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/reports/cash-flow"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <CashFlowReport />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/reports/purchase-promo"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN', 'ACCOUNTANT']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <PurchasePromoReport />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/reports/distributor-performance"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <DistributorPerformanceReport />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route 
-          path="/operations/calendar" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <JobCardCalendar />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/operations/gantt" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <TaskGantt />
-              </Layout>
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-        <Route 
-          path="/theme-review" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <ThemeReview />
-              </Layout>
-            ) : (
-              <ThemeReview />
-            )
-          } 
-        />
-        <Route
-          path="/admin/distributors"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <DistributorManagement />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route 
-          path="/admin/roles-permissions" 
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <RolesPermissions />
-              </Layout>
-            </ProtectedRoute>
-          } 
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <UserManagement />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/customer-approvals"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <CustomerApprovals />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        {/* Warehouse Staff Routes */}
-        <Route
-          path="/warehouse"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseDashboard user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/warehouse/stocktake"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseStocktakeList user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/warehouse/stocktake/:id"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseStocktakeDetail user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/warehouse/delivery"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseDeliveryList user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/warehouse/delivery/:id"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseDeliveryDetail user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/warehouse/notifications"
-          element={
-            <ProtectedRoute user={user} allowedRoles={['WAREHOUSE_KEEPER', 'ADMIN']}>
-              <Layout user={user} onLogout={handleLogout}>
-                <WarehouseNotifications user={user} />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        {/* Catch-all route: Redirect everything else to Home (which then checks login) */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+            <Route
+              path="/login"
+              element={
+                !authChecking && user ? (
+                  <Navigate
+                    to={user.roleCode === 'WAREHOUSE_KEEPER' ? '/warehouse' : '/'}
+                    replace
+                  />
+                ) : (
+                  <Login onLogin={handleLogin} />
+                )
+              }
+            />
+
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute user={user} authChecking={authChecking}>
+                  {user?.roleCode === 'WAREHOUSE_KEEPER' ? (
+                    <Navigate to="/warehouse" replace />
+                  ) : (
+                    <Layout user={user} onLogout={handleLogout}>
+                      <Home user={user} />
+                    </Layout>
+                  )}
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="/catalog/promotions" element={<Navigate to="/promotions" replace />} />
+
+            {/* PH Bán hàng */}
+            <Route
+              path="/sales/sales-orders"
+              element={guard(<SalesOrderList />, { requiredPermission: 'sales_orders:view' })}
+            />
+            <Route
+              path="/sales/sales-orders/:id"
+              element={guard(<SalesOrderDetail />, { requiredPermission: 'sales_orders:view' })}
+            />
+
+            {/* Khuyến mãi */}
+            <Route
+              path="/promotions"
+              element={guard(<PromotionList />, {
+                requiredPermission: ['sales_orders:view', 'promotions:manage'],
+              })}
+            />
+            <Route
+              path="/promotions/claims"
+              element={guard(<PromotionClaimList />, {
+                allowedRoles: ['ADMIN', 'ACCOUNTANT'],
+                requiredPermission: ['promotions:claim', 'promotions:approve_claim', 'promotions:manage'],
+              })}
+            />
+
+            {/* Giao nhận & Chuyến xe */}
+            <Route
+              path="/logistics/delivery-trips"
+              element={guard(<DeliveryTripList />, { requiredPermission: 'delivery_trips:view' })}
+            />
+            <Route
+              path="/logistics/delivery-trips/:id"
+              element={guard(<DeliveryTripDetail />, { requiredPermission: 'delivery_trips:view' })}
+            />
+            <Route
+              path="/logistics/trips"
+              element={guard(<DeliveryTripList />, { requiredPermission: 'delivery_trips:view' })}
+            />
+            <Route
+              path="/sales/delivery-trips"
+              element={<Navigate to="/logistics/delivery-trips" replace />}
+            />
+
+            {/* PH Đặt hàng (PO) */}
+            <Route
+              path="/purchase/purchase-orders"
+              element={guard(<PurchaseOrderList />, { requiredPermission: 'purchase_orders:view' })}
+            />
+            <Route
+              path="/purchase/purchase-orders/create"
+              element={guard(<PurchaseOrderFormPage mode="create" />, {
+                requiredPermission: 'purchase_orders:create',
+              })}
+            />
+            <Route
+              path="/purchase/purchase-orders/:id/edit"
+              element={guard(<PurchaseOrderFormPage mode="edit" />, {
+                requiredPermission: 'purchase_orders:create',
+              })}
+            />
+            <Route
+              path="/purchase/purchase-orders/:id/receive"
+              element={guard(<PurchaseOrderReceivePage />, {
+                requiredPermission: 'purchase_orders:receive',
+              })}
+            />
+            <Route
+              path="/purchase/purchase-orders/:id"
+              element={guard(<PurchaseOrderDetail />, { requiredPermission: 'purchase_orders:view' })}
+            />
+            <Route
+              path="/purchase/receiving/:tripId"
+              element={guard(<PurchaseTripReceivePage />, {
+                requiredPermission: 'purchase_orders:receive',
+              })}
+            />
+            <Route
+              path="/purchase/receiving"
+              element={guard(<PurchaseReceivingList />, {
+                requiredPermission: 'purchase_orders:receive',
+              })}
+            />
+
+            {/* PH Kho hàng (WMS) */}
+            <Route
+              path="/inventory/rpt083"
+              element={guard(<RPT083 user={user} />, { requiredPermission: 'inventory:view' })}
+            />
+            <Route
+              path="/inventory/transactions"
+              element={guard(<InventoryTransactions />, { requiredPermission: 'inventory:view' })}
+            />
+            <Route
+              path="/inventory/counts"
+              element={guard(<InventoryCountList />, { requiredPermission: 'inventory_counts:view' })}
+            />
+            <Route
+              path="/inventory/counts/:id"
+              element={guard(<InventoryCountDetail />, { requiredPermission: 'inventory_counts:view' })}
+            />
+            <Route
+              path="/inventory/warehouses"
+              element={guard(<WarehouseManagement user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/floor-map"
+              element={guard(<WarehouseFloorMap user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/expiry"
+              element={guard(<ExpiryManagement user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/adjustments"
+              element={guard(<InventoryAdjustmentList user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/transfers"
+              element={guard(<StockTransferList user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/sales-returns"
+              element={guard(<SalesReturnList user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+            <Route
+              path="/inventory/replenishment"
+              element={guard(<AutoReplenishment user={user} />, {
+                requiredPermission: 'inventory:view',
+              })}
+            />
+
+            {/* Tài chính & Báo cáo */}
+            <Route
+              path="/reports/rpt057"
+              element={guard(<RPT057 />, { requiredPermission: 'reports_finance:view' })}
+            />
+            <Route
+              path="/reports/rpt061"
+              element={guard(<RPT061 />, { requiredPermission: 'reports_finance:view' })}
+            />
+            <Route
+              path="/accounting/pnl"
+              element={<Navigate to="/reports/profit-and-loss" replace />}
+            />
+            <Route
+              path="/reports/profit-and-loss"
+              element={guard(<ProfitLossStatement />, { requiredPermission: 'reports_finance:view' })}
+            />
+            <Route
+              path="/reports/ar-aging"
+              element={guard(<ArAgingReport />, {
+                allowedRoles: ['ADMIN', 'ACCOUNTANT'],
+                requiredPermission: 'reports_finance:view',
+              })}
+            />
+            <Route
+              path="/reports/cash-flow"
+              element={guard(<CashFlowReport />, {
+                allowedRoles: ['ADMIN', 'ACCOUNTANT'],
+                requiredPermission: 'reports_finance:view',
+              })}
+            />
+            <Route
+              path="/reports/purchase-promo"
+              element={guard(<PurchasePromoReport />, {
+                allowedRoles: ['ADMIN', 'ACCOUNTANT'],
+                requiredPermission: 'reports_finance:view',
+              })}
+            />
+            <Route
+              path="/reports/distributor-performance"
+              element={guard(<DistributorPerformanceReport />, { allowedRoles: ['ADMIN'] })}
+            />
+
+            {/* Tuyến bán hàng & Vận hành */}
+            <Route
+              path="/operations/calendar"
+              element={guard(<JobCardCalendar />, { requiredPermission: 'sales_orders:view' })}
+            />
+            <Route
+              path="/operations/gantt"
+              element={guard(<TaskGantt />, { requiredPermission: 'sales_orders:view' })}
+            />
+            <Route
+              path="/theme-review"
+              element={guard(<ThemeReview />, { allowedRoles: ['ADMIN'] })}
+            />
+
+            {/* Quản trị hệ thống (ADMIN only) */}
+            <Route
+              path="/admin/distributors"
+              element={guard(<DistributorManagement />, { allowedRoles: ['ADMIN'] })}
+            />
+            <Route
+              path="/admin/roles-permissions"
+              element={guard(<RolesPermissions />, { allowedRoles: ['ADMIN'] })}
+            />
+            <Route
+              path="/admin/users"
+              element={guard(<UserManagement />, { allowedRoles: ['ADMIN'] })}
+            />
+            <Route
+              path="/admin/customer-approvals"
+              element={guard(<CustomerApprovals />, { allowedRoles: ['ADMIN'] })}
+            />
+
+            {/* Không gian Thủ kho (WAREHOUSE_KEEPER & ADMIN) */}
+            <Route
+              path="/warehouse"
+              element={guard(<WarehouseDashboard user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+            <Route
+              path="/warehouse/stocktake"
+              element={guard(<WarehouseStocktakeList user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+            <Route
+              path="/warehouse/stocktake/:id"
+              element={guard(<WarehouseStocktakeDetail user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+            <Route
+              path="/warehouse/delivery"
+              element={guard(<WarehouseDeliveryList user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+            <Route
+              path="/warehouse/delivery/:id"
+              element={guard(<WarehouseDeliveryDetail user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+            <Route
+              path="/warehouse/notifications"
+              element={guard(<WarehouseNotifications user={user} />, {
+                allowedRoles: ['WAREHOUSE_KEEPER', 'ADMIN'],
+              })}
+            />
+
+            {/* Catch-all: điều hướng về trang chủ (sẽ qua ProtectedRoute kiểm tra đăng nhập) */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </ErrorBoundary>
       </BrowserRouter>
     </NotificationProvider>

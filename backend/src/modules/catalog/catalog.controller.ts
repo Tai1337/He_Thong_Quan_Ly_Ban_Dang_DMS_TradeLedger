@@ -1,8 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
-import { Public } from '../../common/decorators/public.decorator';
 
-@Public()
 @Controller(['catalog', 'master'])
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}

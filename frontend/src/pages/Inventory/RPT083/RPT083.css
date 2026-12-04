@@ -3,6 +3,8 @@
   padding: 0;
   background-color: transparent;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -289,14 +291,15 @@
 }
 
 .rpt083-container .rpt-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
   border-collapse: collapse;
-  min-width: 1280px;
 }
 
 .rpt083-container .rpt-table th {
   background-color: #f8fafc;
-  padding: 11px 12px;
+  padding: 9px 12px;
   text-align: center;
   font-size: 12px;
   font-weight: 700;
@@ -315,11 +318,19 @@
 }
 
 .rpt083-container .rpt-table td {
-  padding: 11px 12px;
+  padding: 8px 12px;
   font-size: 13px;
   color: #1e293b;
   border-bottom: 1px solid #f1f5f9;
   vertical-align: middle;
+  white-space: nowrap;
+}
+
+.rpt083-container .rpt-table td.rpt083-col-name {
+  min-width: 250px;
+  max-width: 340px;
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .rpt083-container .rpt-table tbody tr:hover {

@@ -24,12 +24,35 @@ export class InventoryCountService {
   /**
    * Chi tiết phiếu kiểm kê
    */
-  async getCountById(id: string | number, distributorId: string | number) {
+  async getCountById(id: string | number, distributorId: string | number, user?: any) {
     const count = await this.countRepo.findCountById(id, distributorId);
     if (!count) {
       throw new NotFoundException('Không tìm thấy phiếu kiểm kê');
     }
-    return count;
+
+    // Kiểm kê mù (Blind Count): Ẩn tồn sổ sách & chênh lệch với Thủ kho khi đang đếm (DRAFT/REJECTED)
+    const isWarehouseKeeper = user?.roleCode === 'WAREHOUSE_KEEPER';
+    const shouldMaskBlind =
+      Boolean((count as any).isBlindCount) &&
+      isWarehouseKeeper &&
+      (count.status === DocStatus.DRAFT || count.status === DocStatus.REJECTED);
+
+    if (shouldMaskBlind) {
+      return {
+        ...count,
+        blindMasked: true,
+        items: (count.items || []).map((item: any) => ({
+          ...item,
+          systemQuantity: null,
+          variance: null,
+        })),
+      };
+    }
+
+    return {
+      ...count,
+      blindMasked: false,
+    };
   }
 
   /**
@@ -51,15 +74,26 @@ export class InventoryCountService {
     }
 
     const countCode = await this.countRepo.generateCountCode();
-    const countType = dto.countType === 'BY_SKU' ? CountType.BY_SKU : CountType.MONTHLY;
+    const countType =
+      dto.countType === 'BY_SKU'
+        ? CountType.BY_SKU
+        : dto.countType === 'CYCLE'
+        ? CountType.CYCLE
+        : CountType.MONTHLY;
 
     if (countType === CountType.BY_SKU && (!dto.skuIds || dto.skuIds.length === 0)) {
       throw new BadRequestException('Vui lòng chọn ít nhất 1 sản phẩm (SKU) để kiểm kê');
     }
 
-    // Nếu kiểm kê đột xuất theo SKU thì truyền skuIds vào getWarehouseStockLots
+    // Nếu kiểm kê đột xuất theo SKU truyền skuIds; nếu CYCLE truyền cycleZone lọc theo khu vực kệ
     const skuFilter = countType === CountType.BY_SKU ? dto.skuIds : undefined;
-    const stockLots = await this.countRepo.getWarehouseStockLots(distributorId, dto.warehouseId, skuFilter);
+    const cycleZoneFilter = countType === CountType.CYCLE ? dto.cycleZone : undefined;
+    const stockLots = await this.countRepo.getWarehouseStockLots(
+      distributorId,
+      dto.warehouseId,
+      skuFilter,
+      cycleZoneFilter,
+    );
 
     if (stockLots.length === 0) {
       throw new BadRequestException('Kho hàng đã chọn không có mặt hàng hoặc lô hàng nào phù hợp để kiểm kê');
@@ -89,6 +123,8 @@ export class InventoryCountService {
       distributorId: BigInt(distributorId),
       warehouseId: BigInt(dto.warehouseId),
       countType,
+      isBlindCount: Boolean(dto.isBlindCount),
+      cycleZone: dto.cycleZone || null,
       notes: dto.notes,
       createdById: dto.createdById ? BigInt(dto.createdById) : undefined,
       items: itemsToCreate,

@@ -379,6 +379,20 @@ export class SalesOrderService {
         );
       }
 
+      // Helper loại trừ phần tồn đang đặt tại Khu Cách Ly (QUARANTINE) và Khu KM/POSM (trừ hàng KM)
+      const calcZoneSellableAvailable = (lot: any, allowPromoZone: boolean) => {
+        const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
+        const reserved = Number(lot.stockBalance?.quantityReserved || 0);
+        let blockedQty = 0;
+        for (const ps of lot.palletSlotStocks || []) {
+          const purpose = ps.palletSlot?.zone?.zonePurpose;
+          if (purpose === 'QUARANTINE' || (!allowPromoZone && purpose === 'PROMO_POSM')) {
+            blockedQty += Number(ps.quantity || 0);
+          }
+        }
+        return Math.max(0, onHand - reserved - blockedQty);
+      };
+
       for (const [pid, req] of totalRequiredByProduct.entries()) {
         const lotsForCheck = await tx.stockLot.findMany({
           where: {
@@ -387,13 +401,18 @@ export class SalesOrderService {
             status: 'GOOD',
             OR: [{ expiryDate: null }, { expiryDate: { gte: now } }],
           },
-          include: { stockBalance: true },
+          include: {
+            stockBalance: true,
+            palletSlotStocks: {
+              where: { quantity: { gt: 0 } },
+              include: { palletSlot: { select: { zone: { select: { zonePurpose: true } } } } },
+            },
+          },
         });
-        const totalAvailForProd = lotsForCheck.reduce((sum: number, lot: any) => {
-          const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
-          const reserved = Number(lot.stockBalance?.quantityReserved || 0);
-          return sum + Math.max(0, onHand - reserved);
-        }, 0);
+        const totalAvailForProd = lotsForCheck.reduce(
+          (sum: number, lot: any) => sum + calcZoneSellableAvailable(lot, true),
+          0,
+        );
         if (totalAvailForProd < req.requiredQty) {
           throw new Error(
             `Không thể xác nhận đơn hàng: Sản phẩm "${req.product?.name || 'SP'}" (SKU: ${req.product?.sku || ''}) không đủ tồn kho khả dụng (Cần: ${req.requiredQty}, Tồn khả dụng: ${totalAvailForProd}, Thiếu: ${req.requiredQty - totalAvailForProd}).`,
@@ -413,18 +432,45 @@ export class SalesOrderService {
             productId: item.productId,
             warehouseId: order.warehouseId,
             status: 'GOOD',
+            warehouse: { type: 'SALES' },
             OR: [{ expiryDate: null }, { expiryDate: { gte: now } }],
           },
-          include: { stockBalance: true },
+          include: {
+            stockBalance: true,
+            palletSlotStocks: {
+              where: { quantity: { gt: 0 } },
+              include: { palletSlot: { select: { zone: { select: { zonePurpose: true } } } } },
+            },
+          },
           orderBy: [{ expiryDate: 'asc' }, { id: 'asc' }],
         });
+
+        // Pessimistic row-level lock (SELECT ... FOR UPDATE) chống 2 NVBH bán trùng tồn ảo cùng lúc
+        if (lots.length > 0) {
+          const lotIdsCsv = lots.map((l: any) => BigInt(l.id).toString()).join(',');
+          const lockedBalances: Array<{
+            lot_id: bigint;
+            quantity_on_hand: any;
+            quantity_reserved: any;
+          }> = await tx.$queryRawUnsafe(
+            `SELECT lot_id, quantity_on_hand, quantity_reserved FROM stock_balances WHERE lot_id IN (${lotIdsCsv}) FOR UPDATE`,
+          );
+          const lockedMap = new Map(
+            lockedBalances.map((b) => [b.lot_id.toString(), b]),
+          );
+          for (const lot of lots) {
+            const locked = lockedMap.get(lot.id.toString());
+            if (locked && lot.stockBalance) {
+              lot.stockBalance.quantityOnHand = locked.quantity_on_hand;
+              lot.stockBalance.quantityReserved = locked.quantity_reserved;
+            }
+          }
+        }
 
         let totalAvailable = 0;
         const validLots: any[] = [];
         for (const lot of lots) {
-          const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
-          const reserved = Number(lot.stockBalance?.quantityReserved || 0);
-          const available = Math.max(0, onHand - reserved);
+          const available = calcZoneSellableAvailable(lot, Boolean(item.isPromotion));
           if (available > 0) {
             validLots.push({ lot, available });
             totalAvailable += available;

@@ -10,11 +10,10 @@ import {
 } from '@nestjs/common';
 import { PromotionService } from './promotion.service';
 import { PromotionClaimService } from './promotion-claim.service';
-import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { RequireAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
-@Public()
 @Controller('promotions')
 export class PromotionController {
   constructor(

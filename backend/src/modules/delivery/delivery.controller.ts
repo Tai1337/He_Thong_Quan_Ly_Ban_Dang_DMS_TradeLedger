@@ -9,12 +9,14 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { DeliveryService } from './delivery.service';
-import { Public } from '../../common/decorators/public.decorator';
+import { RouteOptimizerService } from './route-optimizer.service';
 
-@Public()
 @Controller(['delivery', 'delivery-trips'])
 export class DeliveryController {
-  constructor(private readonly deliveryService: DeliveryService) {}
+  constructor(
+    private readonly deliveryService: DeliveryService,
+    private readonly routeOptimizerService: RouteOptimizerService,
+  ) {}
 
   @Get()
   async getDeliveryTrips(@Query() query: any) {
@@ -86,6 +88,57 @@ export class DeliveryController {
     return { data: drivers };
   }
 
+  @Get('optimizer/health')
+  async getRouteOptimizerHealth() {
+    return this.routeOptimizerService.getEngineHealth();
+  }
+
+  @Post('auto-dispatch/preview')
+  async previewAutoDispatchCvrp(@Body() body: any) {
+    const {
+      distributorId = 1,
+      warehouseId,
+      orderIds,
+      vehicles,
+      roundTrip = true,
+      departureTime = '08:00',
+      serviceTimeMin = 10,
+      expectedDeliveryDate,
+    } = body;
+
+    return this.routeOptimizerService.previewAutoDispatchCvrp({
+      distributorId,
+      warehouseId,
+      orderIds,
+      vehicles,
+      roundTrip,
+      departureTime,
+      serviceTimeMin,
+      expectedDeliveryDate,
+    });
+  }
+
+  @Post('auto-dispatch/apply')
+  async applyAutoDispatchCvrp(@Body() body: any) {
+    const {
+      distributorId = 1,
+      warehouseId,
+      expectedDeliveryDate,
+      engineLabel,
+      changedById,
+      routes,
+    } = body;
+
+    return this.routeOptimizerService.applyAutoDispatchCvrp({
+      distributorId,
+      warehouseId,
+      expectedDeliveryDate,
+      engineLabel,
+      changedById,
+      routes,
+    });
+  }
+
   @Get('batch')
   async getBatchDeliveryTrips(
     @Query('ids') idsStr: string,
@@ -148,8 +201,35 @@ export class DeliveryController {
         orderWeightKg: stop.orderWeightKg,
         totalAmount: stop.totalAmount,
         deliveryNotes: stop.deliveryNotes,
+        deliveryStopSequence: stop.deliveryStopSequence ?? null,
+        distanceFromPrevKm: stop.distanceFromPrevKm ?? null,
+        estimatedArrivalAt: stop.estimatedArrivalAt ?? null,
       })),
+      plannedDistanceKm: manifest.plannedDistanceKm ?? null,
+      plannedDurationMin: manifest.plannedDurationMin ?? null,
+      routeOptimizedAt: manifest.routeOptimizedAt ?? null,
+      optimizationEngine: manifest.optimizationEngine ?? null,
     };
+  }
+
+  @Post(':id/optimize-route')
+  async optimizeTripRoute(@Param('id') tripId: string, @Body() body: any = {}) {
+    const {
+      distributorId = 'ALL',
+      apply = true,
+      roundTrip = true,
+      departureTime = '08:00',
+      serviceTimeMin = 10,
+    } = body;
+
+    return this.routeOptimizerService.optimizeTripRoute({
+      tripId,
+      distributorId,
+      apply,
+      roundTrip,
+      departureTime,
+      serviceTimeMin,
+    });
   }
 
 

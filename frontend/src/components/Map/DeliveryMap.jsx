@@ -187,11 +187,29 @@ export default function DeliveryMap({
         zoomControl: true,
       });
 
-      // Tile layer OpenStreetMap (miễn phí)
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19,
-      }).addTo(map);
+      // Tile layer Google Streets tiếng Việt (không cần API key) + fallback Esri World Street Map
+      let switchedFallback = false;
+      const primaryTiles = L.tileLayer(
+        'https://mt{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}',
+        {
+          attribution: '&copy; Google Maps',
+          subdomains: ['0', '1', '2', '3'],
+          maxZoom: 20,
+        }
+      ).addTo(map);
+
+      primaryTiles.on('tileerror', () => {
+        if (switchedFallback) return;
+        switchedFallback = true;
+        map.removeLayer(primaryTiles);
+        L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+          {
+            attribution: '&copy; Esri World Street Map',
+            maxZoom: 19,
+          }
+        ).addTo(map);
+      });
 
       mapInstanceRef.current = map;
     }

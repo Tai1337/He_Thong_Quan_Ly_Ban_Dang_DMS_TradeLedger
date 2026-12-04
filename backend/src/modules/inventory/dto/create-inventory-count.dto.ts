@@ -20,7 +20,13 @@ export class CreateInventoryCountDto {
   distributorId?: string | number;
 
   @IsOptional()
-  countType?: 'MONTHLY' | 'BY_SKU';
+  countType?: 'MONTHLY' | 'BY_SKU' | 'CYCLE';
+
+  @IsOptional()
+  isBlindCount?: boolean;
+
+  @IsOptional()
+  cycleZone?: string;
 
   @IsOptional()
   @IsArray()

@@ -176,10 +176,10 @@ export class DeliveryTripRepository {
       where,
       include: {
         retailer: {
-          select: { id: true, code: true, name: true, address: true, phone: true },
+          select: { id: true, code: true, name: true, address: true, phone: true, latitude: true, longitude: true },
         },
         warehouse: {
-          select: { id: true, code: true, name: true },
+          select: { id: true, code: true, name: true, latitude: true, longitude: true },
         },
         items: {
           include: {

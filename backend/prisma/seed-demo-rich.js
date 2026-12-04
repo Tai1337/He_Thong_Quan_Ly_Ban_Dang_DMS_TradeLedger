@@ -155,7 +155,7 @@ async function main() {
       const prd = products[i];
       const lotNo = `LOT-${tag}-0${i + 1}`;
       let lot = await prisma.stockLot.findUnique({
-        where: { productId_warehouseId_lotNumber: { productId: prd.id, warehouseId, lotNumber: lotNo } },
+        where: { productId_warehouseId_lotNumber_status: { productId: prd.id, warehouseId, lotNumber: lotNo, status: 'GOOD' } },
       });
       if (!lot) {
         lot = await prisma.stockLot.create({

@@ -25,10 +25,23 @@ const config = {
     'modules/health/health.controller.ts',
     'modules/auth/auth.service.ts',
     'modules/inventory/inventory.service.ts',
+    'modules/inventory/inventory-count.service.ts',
+    'modules/invoice/invoice.service.ts',
+    'modules/delivery/delivery.service.ts',
+    'modules/purchase/purchase.service.ts',
+    'modules/purchase/purchase-receiving.service.ts',
+    'modules/promotion/promotion.service.ts',
     'modules/sales/sales.service.ts',
+    'modules/sales/sales-order.service.ts',
     '!**/*.spec.ts',
     '!**/*.module.ts',
   ],
+  coverageThreshold: {
+    global: {
+      statements: 70,
+      lines: 70,
+    },
+  },
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
 };

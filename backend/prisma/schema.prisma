@@ -10,8 +10,8 @@ datasource db {
 // ENUMS
 enum WarehouseType {
   SALES
+  PROMO_POSM
   HOLDING
-  VANSALE
   DELIVERY
 }
 
@@ -94,7 +94,6 @@ enum PORStatus {
 }
 
 enum TransferType {
-  VANSALE_TRANSFER
   INTERNAL_LOCATION
   INTERNAL_WAREHOUSE
   EXTERNAL_NPP
@@ -103,6 +102,7 @@ enum TransferType {
 enum CountType {
   MONTHLY
   BY_SKU
+  CYCLE
 }
 
 // [Cải tiến #4] Enum thay thế reference_type VARCHAR tự do
@@ -113,6 +113,7 @@ enum InventoryReferenceType {
   INVENTORY_ADJUSTMENT
   INVENTORY_COUNT
   PURCHASE_RETURN
+  SALES_RETURN
   MANUAL
 }
 
@@ -233,6 +234,8 @@ model Distributor {
   salesRoutes             SalesRoute[]
   preferredCustomers      CustomerAccount[] @relation("CustomerPreferredDistributor")
   paymentTransactions     PaymentTransaction[]
+  salesReturns            SalesReturn[]
+  reorderRules            StockReorderRule[]
 
   @@map("distributors")
 }
@@ -257,7 +260,12 @@ model User {
   inventoryTransactions   InventoryTransaction[]
   salesOrdersCreated      SalesOrder[]
   deliveryTrips           DeliveryTrip[]
-  adjustmentsCreated      InventoryAdjustment[]
+  adjustmentsCreated      InventoryAdjustment[]  @relation("AdjustmentCreatedBy")
+  adjustmentsApproved     InventoryAdjustment[]  @relation("AdjustmentApprovedBy")
+  transfersCreated        StockTransfer[]        @relation("TransferCreatedBy")
+  transfersApproved       StockTransfer[]        @relation("TransferApprovedBy")
+  salesReturnsCreated     SalesReturn[]          @relation("SalesReturnCreatedBy")
+  salesReturnsApproved    SalesReturn[]          @relation("SalesReturnApprovedBy")
   inventoryCountsCreated  InventoryCount[]
   statusHistories         OrderStatusHistory[]
   purchaseOrdersCreated   PurchaseOrder[]        @relation("PoCreatedByUser")
@@ -323,6 +331,9 @@ model Product {
   freePromotionItems        PromotionBuyNGetMItem[]       @relation("PromotionFreeProduct")
   promotionClaimItems       PromotionClaimItem[]
   sampleAllocations         ProductSampleAllocation[]
+  salesReturnItems          SalesReturnItem[] @relation("SalesReturnProduct")
+  salesReturnExchangeItems  SalesReturnItem[] @relation("SalesReturnExchangeProduct")
+  reorderRules              StockReorderRule[]
 
   @@map("products")
 }
@@ -360,6 +371,7 @@ model Retailer {
   customerAccounts CustomerAccount[]
   sampleAllocations ProductSampleAllocation[]
   routeStops        SalesRouteStop[]
+  salesReturns      SalesReturn[]
 
   @@unique([distributorId, code])
   @@map("retailers")
@@ -427,6 +439,11 @@ model Warehouse {
   transfersFrom         StockTransfer[] @relation("TransferFromWarehouse")
   transfersTo           StockTransfer[] @relation("TransferToWarehouse")
   inventoryCounts       InventoryCount[]
+  zones                 WarehouseZone[]
+  palletSlots           WarehousePalletSlot[]
+  salesReturnsHolding   SalesReturn[] @relation("SalesReturnHoldingWarehouse")
+  salesReturnsSales     SalesReturn[] @relation("SalesReturnSalesWarehouse")
+  reorderRules          StockReorderRule[]
 
   latitude              Decimal? @db.Decimal(10, 7)
   longitude             Decimal? @db.Decimal(10, 7)
@@ -439,6 +456,7 @@ model StockLot {
   id              BigInt      @id @default(autoincrement())
   productId       BigInt      @map("product_id")
   warehouseId     BigInt      @map("warehouse_id")
+  palletSlotId    BigInt?     @map("pallet_slot_id")
   lotNumber       String      @db.VarChar(50) @map("lot_number")
   manufactureDate DateTime?   @db.Date @map("manufacture_date")
   expiryDate      DateTime?   @db.Date @map("expiry_date")
@@ -446,19 +464,23 @@ model StockLot {
   locationCode    String?     @db.VarChar(50) @map("location_code")
   locationName    String?     @db.VarChar(150) @map("location_name")
 
-  product       Product     @relation(fields: [productId], references: [id])
-  warehouse     Warehouse   @relation(fields: [warehouseId], references: [id])
+  product       Product              @relation(fields: [productId], references: [id])
+  warehouse     Warehouse            @relation(fields: [warehouseId], references: [id])
+  palletSlot    WarehousePalletSlot? @relation(fields: [palletSlotId], references: [id], onDelete: SetNull)
   stockBalance  StockBalance?
   
   inventoryTransactions InventoryTransaction[]
   adjustmentItems       InventoryAdjustmentItem[]
   inventoryCountItems   InventoryCountItem[]
   orderItemAllocations  SalesOrderItemAllocation[]
+  transferItems         StockTransferItem[]
+  palletSlotStocks      PalletSlotStock[]
 
-  // [Cải tiến #5] Bỏ status khỏi UNIQUE key - đổi trạng thái bằng UPDATE thay vì tạo dòng mới
-  @@unique([productId, warehouseId, lotNumber])
+  // Cho phép tách 1 phần lô sang DEFECTIVE/EXPIRED giữ nguyên số lô gốc
+  @@unique([productId, warehouseId, lotNumber, status])
   @@index([warehouseId, status, expiryDate])
   @@index([productId])
+  @@index([palletSlotId])
   @@map("stock_lots")
 }
 
@@ -516,6 +538,9 @@ model SalesOrder {
   shippingLatitude  Decimal?           @db.Decimal(10, 7) @map("shipping_latitude")
   shippingLongitude Decimal?           @db.Decimal(10, 7) @map("shipping_longitude")
   deliveryNotes     String?            @db.Text @map("delivery_notes")
+  deliveryStopSequence Int?            @map("delivery_stop_sequence")
+  estimatedArrivalAt   DateTime?       @map("estimated_arrival_at")
+  distanceFromPrevKm   Decimal?        @db.Decimal(8, 2) @map("distance_from_prev_km")
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
 
@@ -532,6 +557,7 @@ model SalesOrder {
   purchaseOrder       PurchaseOrder?       @relation("PoSoRelation")
   promotionClaimOrder PromotionClaimOrder?
   paymentTransactions PaymentTransaction[]
+  salesReturns        SalesReturn[]
 
   @@index([distributorId, status])
   @@index([createdAt])
@@ -543,6 +569,8 @@ model SalesOrderItem {
   salesOrderId      BigInt     @map("sales_order_id")
   productId         BigInt     @map("product_id")
   quantity          Decimal    @db.Decimal(14, 2)
+  orderUnit         String?    @db.VarChar(20) @map("order_unit")
+  unitQuantity      Decimal?   @db.Decimal(14, 2) @map("unit_quantity")
   deliveredQuantity Decimal?   @map("delivered_quantity") @db.Decimal(14, 2)
   failedQuantity    Decimal?   @default(0) @map("failed_quantity") @db.Decimal(14, 2)
   unitPrice         Decimal    @db.Decimal(14, 2) @map("unit_price")
@@ -678,6 +706,10 @@ model DeliveryTrip {
   codHandedOver        Decimal?    @default(0) @db.Decimal(14, 2) @map("cod_handed_over")
   closeNotes           String?     @db.Text @map("close_notes")
   notes                String?     @db.Text
+  plannedDistanceKm    Decimal?    @db.Decimal(10, 2) @map("planned_distance_km")
+  plannedDurationMin   Int?        @map("planned_duration_min")
+  routeOptimizedAt     DateTime?   @map("route_optimized_at")
+  optimizationEngine   String?     @db.VarChar(50) @map("optimization_engine")
   status               TripStatus  @default(WAITING_CONFIRM)
   createdAt            DateTime    @default(now()) @map("created_at")
   updatedAt            DateTime    @updatedAt @map("updated_at")
@@ -696,19 +728,23 @@ model DeliveryTrip {
 }
 
 model InventoryAdjustment {
-  id             BigInt         @id @default(autoincrement())
-  adjustmentCode String         @unique @db.VarChar(30) @map("adjustment_code")
-  distributorId  BigInt         @map("distributor_id")
-  warehouseId    BigInt         @map("warehouse_id")
-  adjustmentType AdjustmentType @map("adjustment_type")
-  status         DocStatus      @default(DRAFT)
-  reason         String?        @db.VarChar(255)
-  createdById    BigInt?        @map("created_by")
-  createdAt      DateTime       @default(now()) @map("created_at")
+  id              BigInt         @id @default(autoincrement())
+  adjustmentCode  String         @unique @db.VarChar(30) @map("adjustment_code")
+  distributorId   BigInt         @map("distributor_id")
+  warehouseId     BigInt         @map("warehouse_id")
+  adjustmentType  AdjustmentType @map("adjustment_type")
+  status          DocStatus      @default(DRAFT)
+  reason          String?        @db.VarChar(255)
+  rejectionReason String?        @db.Text @map("rejection_reason")
+  createdById     BigInt?        @map("created_by")
+  approvedById    BigInt?        @map("approved_by")
+  approvedAt      DateTime?      @map("approved_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
 
   distributor    Distributor    @relation(fields: [distributorId], references: [id])
   warehouse      Warehouse      @relation(fields: [warehouseId], references: [id])
-  createdBy      User?          @relation(fields: [createdById], references: [id])
+  createdBy      User?          @relation("AdjustmentCreatedBy", fields: [createdById], references: [id])
+  approvedBy     User?          @relation("AdjustmentApprovedBy", fields: [approvedById], references: [id])
 
   items          InventoryAdjustmentItem[]
 
@@ -774,12 +810,19 @@ model StockTransfer {
   fromWarehouseId     BigInt        @map("from_warehouse_id")
   toWarehouseId       BigInt        @map("to_warehouse_id")
   status              DocStatus     @default(DRAFT)
+  notes               String?       @db.Text
+  rejectionReason     String?       @db.Text @map("rejection_reason")
+  createdById         BigInt?       @map("created_by")
+  approvedById        BigInt?       @map("approved_by")
+  approvedAt          DateTime?     @map("approved_at")
   createdAt           DateTime      @default(now()) @map("created_at")
 
   fromDistributor     Distributor   @relation("TransferFromDistributor", fields: [fromDistributorId], references: [id])
   toDistributor       Distributor   @relation("TransferToDistributor", fields: [toDistributorId], references: [id])
   fromWarehouse       Warehouse     @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id])
   toWarehouse         Warehouse     @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id])
+  createdBy           User?         @relation("TransferCreatedBy", fields: [createdById], references: [id])
+  approvedBy          User?         @relation("TransferApprovedBy", fields: [approvedById], references: [id])
 
   items               StockTransferItem[]
 
@@ -788,13 +831,19 @@ model StockTransfer {
 }
 
 model StockTransferItem {
-  id            BigInt        @id @default(autoincrement())
-  transferId    BigInt        @map("transfer_id")
-  productId     BigInt        @map("product_id")
-  quantity      Decimal       @db.Decimal(14, 2)
+  id             BigInt               @id @default(autoincrement())
+  transferId     BigInt               @map("transfer_id")
+  productId      BigInt               @map("product_id")
+  lotId          BigInt?              @map("lot_id")
+  toPalletSlotId BigInt?              @map("to_pallet_slot_id")
+  toLocationCode String?              @db.VarChar(50) @map("to_location_code")
+  toLocationName String?              @db.VarChar(150) @map("to_location_name")
+  quantity       Decimal              @db.Decimal(14, 2)
 
-  transfer      StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
-  product       Product       @relation(fields: [productId], references: [id])
+  transfer       StockTransfer        @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product        Product              @relation(fields: [productId], references: [id])
+  stockLot       StockLot?            @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  toPalletSlot   WarehousePalletSlot? @relation("TransferToPalletSlot", fields: [toPalletSlotId], references: [id], onDelete: SetNull)
 
   @@map("stock_transfer_items")
 }
@@ -805,6 +854,8 @@ model InventoryCount {
   distributorId BigInt      @map("distributor_id")
   warehouseId   BigInt      @map("warehouse_id")
   countType     CountType   @default(MONTHLY) @map("count_type")
+  isBlindCount  Boolean     @default(false) @map("is_blind_count")
+  cycleZone     String?     @db.VarChar(80) @map("cycle_zone")
   status        DocStatus   @default(DRAFT)
   notes         String?     @db.Text
   createdById   BigInt?     @map("created_by")
@@ -1110,6 +1161,15 @@ enum NotificationType {
   CUSTOMER_APPROVED
   CUSTOMER_REJECTED
   SHOP_ORDER_PAID
+  STOCK_EXPIRED
+  STOCK_NEAR_EXPIRY
+  ADJUSTMENT_PENDING
+  ADJUSTMENT_APPROVED
+  ADJUSTMENT_REJECTED
+  TRANSFER_PENDING
+  TRANSFER_APPROVED
+  SALES_RETURN_CREATED
+  LOW_STOCK_REORDER
 }
 
 enum PromotionClaimStatus {
@@ -1267,6 +1327,159 @@ model ShopBanner {
 
   @@index([placement, isActive, sortOrder])
   @@map("shop_banners")
+}
+
+// ============================================================
+// ENTERPRISE WMS: SƠ ĐỒ KHO 2D (ZONE & PALLET), ĐỔI TRẢ ĐIỂM BÁN,
+// CÔNG NỢ VỎ / BAO BÌ & ĐỀ XUẤT ĐẶT HÀNG TỰ ĐỘNG
+// ============================================================
+
+enum ZonePurpose {
+  AVAILABLE
+  PROMO_POSM
+  QUARANTINE
+  STAGING_ALLOCATED
+}
+
+enum SalesReturnResolution {
+  CREDIT_NOTE
+  EXCHANGE
+}
+
+/// Khu vực (Zone) trong kho vật lý: phân màu theo mục đích & chia lưới Hàng x Pallet
+model WarehouseZone {
+  id            BigInt      @id @default(autoincrement())
+  warehouseId   BigInt      @map("warehouse_id")
+  code          String      @db.VarChar(30)
+  name          String      @db.VarChar(150)
+  zonePurpose   ZonePurpose @default(AVAILABLE) @map("zone_purpose")
+  allowMixedSku Boolean     @default(false) @map("allow_mixed_sku")
+  color         String      @default("#2563eb") @db.VarChar(20)
+  rowsCount     Int         @default(3) @map("rows_count")
+  colsCount     Int         @default(6) @map("cols_count")
+  sortOrder     Int         @default(0) @map("sort_order")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  warehouse   Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  palletSlots WarehousePalletSlot[]
+
+  @@unique([warehouseId, code])
+  @@index([warehouseId, sortOrder])
+  @@map("warehouse_zones")
+}
+
+/// Vị trí khối Pallet thực tế trên sơ đồ mặt bằng kho 2D (VD: A-H1-P01)
+model WarehousePalletSlot {
+  id          BigInt   @id @default(autoincrement())
+  warehouseId BigInt   @map("warehouse_id")
+  zoneId      BigInt   @map("zone_id")
+  code        String   @db.VarChar(50)
+  rowIndex    Int      @map("row_index")
+  colIndex    Int      @map("col_index")
+  label       String?  @db.VarChar(100)
+  maxCartons  Int      @default(60) @map("max_cartons")
+  isLocked    Boolean  @default(false) @map("is_locked")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  warehouse        Warehouse           @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  zone             WarehouseZone       @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  stockLots        StockLot[]
+  palletSlotStocks PalletSlotStock[]
+  transferItems    StockTransferItem[] @relation("TransferToPalletSlot")
+
+  @@unique([warehouseId, code])
+  @@index([zoneId, rowIndex, colIndex])
+  @@map("warehouse_pallet_slots")
+}
+
+/// Phân bổ số lượng thực tế của 1 Lô (StockLot) lên nhiều Khối Pallet (N-N)
+model PalletSlotStock {
+  id           BigInt   @id @default(autoincrement())
+  palletSlotId BigInt   @map("pallet_slot_id")
+  lotId        BigInt   @map("lot_id")
+  quantity     Decimal  @db.Decimal(14, 2)
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  palletSlot WarehousePalletSlot @relation(fields: [palletSlotId], references: [id], onDelete: Cascade)
+  stockLot   StockLot            @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@unique([palletSlotId, lotId])
+  @@index([lotId])
+  @@index([palletSlotId])
+  @@map("pallet_slot_stocks")
+}
+
+/// Phiếu thu hồi / đổi trả hàng rách vỡ, hết hạn từ điểm bán
+model SalesReturn {
+  id                 BigInt                @id @default(autoincrement())
+  returnCode         String                @unique @db.VarChar(30) @map("return_code")
+  distributorId      BigInt                @map("distributor_id")
+  retailerId         BigInt                @map("retailer_id")
+  salesOrderId       BigInt?               @map("sales_order_id")
+  holdingWarehouseId BigInt                @map("holding_warehouse_id")
+  salesWarehouseId   BigInt?               @map("sales_warehouse_id")
+  resolutionType     SalesReturnResolution @default(CREDIT_NOTE) @map("resolution_type")
+  status             DocStatus             @default(WAITING_APPROVAL)
+  totalReturnValue   Decimal               @default(0) @db.Decimal(14, 2) @map("total_return_value")
+  reason             String?               @db.VarChar(255)
+  rejectionReason    String?               @db.Text @map("rejection_reason")
+  createdById        BigInt?               @map("created_by")
+  approvedById       BigInt?               @map("approved_by")
+  approvedAt         DateTime?             @map("approved_at")
+  createdAt          DateTime              @default(now()) @map("created_at")
+
+  distributor      Distributor       @relation(fields: [distributorId], references: [id])
+  retailer         Retailer          @relation(fields: [retailerId], references: [id])
+  salesOrder       SalesOrder?       @relation(fields: [salesOrderId], references: [id], onDelete: SetNull)
+  holdingWarehouse Warehouse         @relation("SalesReturnHoldingWarehouse", fields: [holdingWarehouseId], references: [id])
+  salesWarehouse   Warehouse?        @relation("SalesReturnSalesWarehouse", fields: [salesWarehouseId], references: [id])
+  createdBy        User?             @relation("SalesReturnCreatedBy", fields: [createdById], references: [id])
+  approvedBy       User?             @relation("SalesReturnApprovedBy", fields: [approvedById], references: [id])
+  items            SalesReturnItem[]
+
+  @@index([distributorId, status])
+  @@map("sales_returns")
+}
+
+model SalesReturnItem {
+  id                BigInt      @id @default(autoincrement())
+  salesReturnId     BigInt      @map("sales_return_id")
+  productId         BigInt      @map("product_id")
+  lotNumber         String      @db.VarChar(50) @map("lot_number")
+  expiryDate        DateTime?   @db.Date @map("expiry_date")
+  quantity          Decimal     @db.Decimal(14, 2)
+  condition         StockStatus @default(DEFECTIVE)
+  unitPrice         Decimal     @default(0) @db.Decimal(14, 2) @map("unit_price")
+  exchangeProductId BigInt?     @map("exchange_product_id")
+  exchangeQuantity  Decimal?    @db.Decimal(14, 2) @map("exchange_quantity")
+
+  salesReturn     SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
+  product         Product     @relation("SalesReturnProduct", fields: [productId], references: [id])
+  exchangeProduct Product?    @relation("SalesReturnExchangeProduct", fields: [exchangeProductId], references: [id])
+
+  @@map("sales_return_items")
+}
+
+/// Quy tắc định mức tồn kho & đề xuất đặt hàng PO tự động theo Lead Time
+model StockReorderRule {
+  id               BigInt   @id @default(autoincrement())
+  distributorId    BigInt   @map("distributor_id")
+  warehouseId      BigInt   @map("warehouse_id")
+  productId        BigInt   @map("product_id")
+  leadTimeDays     Int      @default(3) @map("lead_time_days")
+  safetyStockDays  Int      @default(4) @map("safety_stock_days")
+  minStockQty      Decimal  @default(10) @db.Decimal(14, 2) @map("min_stock_qty")
+  maxStockQty      Decimal? @db.Decimal(14, 2) @map("max_stock_qty")
+  reviewWindowDays Int      @default(30) @map("review_window_days")
+  isActive         Boolean  @default(true) @map("is_active")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+  warehouse   Warehouse   @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([distributorId, warehouseId, productId])
+  @@map("stock_reorder_rules")
 }
 
 

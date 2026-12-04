@@ -7,6 +7,7 @@
     "dev": "pnpm --parallel --filter dms-npp-backend --filter dms-npp-frontend dev",
     "dev:backend": "pnpm --filter dms-npp-backend dev",
     "dev:frontend": "pnpm --filter dms-npp-frontend dev",
+    "dev:vrp": ".\\vrp-engine\\.venv\\Scripts\\uvicorn.exe main:app --app-dir vrp-engine --host 0.0.0.0 --port 8001 --reload",
     "build": "pnpm --filter dms-npp-frontend build",
     "lint": "pnpm --filter dms-npp-frontend lint",
     "db:push": "pnpm --filter dms-npp-backend db:push",

@@ -118,7 +118,7 @@ export default function TaskGantt() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchGantt(controller.signal);
+    Promise.resolve().then(() => fetchGantt(controller.signal));
     return () => controller.abort();
   }, [fetchGantt]);
 
@@ -159,11 +159,23 @@ export default function TaskGantt() {
   const filteredTasks = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     if (!q) return ganttData.tasks || [];
-    return (ganttData.tasks || []).filter((t) =>
-      [t.code, t.title, t.subtitle, t.assignee, t.statusLabel, t.typeLabel]
-        .filter(Boolean)
-        .some((field) => field.toLowerCase().includes(q)),
-    );
+    return (ganttData.tasks || []).filter((t) => {
+      const fields = [t.code, t.title, t.subtitle, t.assignee, t.statusLabel, t.typeLabel];
+      if (fields.filter(Boolean).some((field) => field.toLowerCase().includes(q))) {
+        return true;
+      }
+      if ((t.meta?.orderCodes || []).some((oc) => String(oc).toLowerCase().includes(q))) {
+        return true;
+      }
+      if (
+        (t.meta?.orders || []).some((o) =>
+          String(o.retailerName || '').toLowerCase().includes(q),
+        )
+      ) {
+        return true;
+      }
+      return false;
+    });
   }, [ganttData.tasks, searchTerm]);
 
   const handleQuickCreateMonthlyCount = async (task) => {
@@ -570,15 +582,39 @@ export default function TaskGantt() {
                 </div>
               </div>
 
-              {selectedTask.meta?.orderCodes?.length > 0 && (
+              {selectedTask.meta?.orders?.length > 0 ? (
                 <div className="gantt-detail-orders">
-                  <span className="lbl">Đơn hàng trên chuyến:</span>
-                  <div className="gantt-order-chips">
-                    {selectedTask.meta.orderCodes.map((oc) => (
-                      <span key={oc} className="gantt-order-chip">{oc}</span>
+                  <span className="lbl">
+                    Danh sách đơn SO trong ngày ({selectedTask.meta.orders.length} đơn — bấm để mở chi tiết):
+                  </span>
+                  <div className="gantt-grouped-so-list">
+                    {selectedTask.meta.orders.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        className="gantt-grouped-so-row"
+                        onClick={() => navigate(`/sales/sales-orders/${o.id}`)}
+                      >
+                        <span className="gantt-order-chip">{o.orderCode}</span>
+                        <span className="gantt-grouped-so-name">{o.retailerName}</span>
+                        <span className="gantt-grouped-so-meta">
+                          {o.totalQty} ĐVT · {o.status}
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
+              ) : (
+                selectedTask.meta?.orderCodes?.length > 0 && (
+                  <div className="gantt-detail-orders">
+                    <span className="lbl">Đơn hàng trên chuyến:</span>
+                    <div className="gantt-order-chips">
+                      {selectedTask.meta.orderCodes.map((oc) => (
+                        <span key={oc} className="gantt-order-chip">{oc}</span>
+                      ))}
+                    </div>
+                  </div>
+                )
               )}
 
               {selectedTask.meta?.notes && (

@@ -80,13 +80,14 @@ const WarehouseStocktakeDetail = ({ user }) => {
       setGeneralNotes(data.notes || '');
 
       const formatted = (data.items || []).map((item) => {
-        const sysQty = parseQty(item.systemQuantity);
+        const isBlind = Boolean(data.blindMasked);
+        const sysQty = isBlind || item.systemQuantity === null ? null : parseQty(item.systemQuantity);
         const hasActual =
           item.actualQuantity !== null &&
           item.actualQuantity !== undefined &&
           item.actualQuantity !== '';
         const actQty = hasActual ? parseQty(item.actualQuantity) : '';
-        const variance = hasActual ? actQty - sysQty : null;
+        const variance = isBlind || sysQty === null ? null : hasActual ? actQty - sysQty : null;
 
         return {
           id: item.id,
@@ -409,7 +410,7 @@ const WarehouseStocktakeDetail = ({ user }) => {
               <span>Chỉ hiện dòng có chênh lệch</span>
             </label>
 
-            {canEdit && (
+            {canEdit && !count?.blindMasked && (
               <button
                 type="button"
                 className="wh-btn-autofill"
@@ -418,6 +419,21 @@ const WarehouseStocktakeDetail = ({ user }) => {
                 <Sparkles size={14} />
                 <span>Điền khớp tồn HT</span>
               </button>
+            )}
+            {count?.blindMasked && (
+              <span
+                style={{
+                  background: '#eff6ff',
+                  color: '#1d4ed8',
+                  border: '1px solid #bfdbfe',
+                  borderRadius: '999px',
+                  padding: '4px 10px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                }}
+              >
+                Chế độ Kiểm kê mù (Ẩn tồn sổ sách)
+              </span>
             )}
           </div>
         </div>
@@ -454,7 +470,11 @@ const WarehouseStocktakeDetail = ({ user }) => {
                     </td>
                     <td>{item.lotNumber || '-'}</td>
                     <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                      {item.systemQuantity}
+                      {count?.blindMasked || item.systemQuantity === null ? (
+                        <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Ẩn (Kiểm mù)</span>
+                      ) : (
+                        item.systemQuantity
+                      )}
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       {canEdit ? (
