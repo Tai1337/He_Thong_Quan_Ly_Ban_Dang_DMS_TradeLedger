@@ -33,6 +33,12 @@ import {
   Building2,
   Receipt,
   UserCheck,
+  Grid,
+  CalendarClock,
+  SlidersHorizontal,
+  ArrowRightLeft,
+  RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 import {
   changePassword,
@@ -85,9 +91,16 @@ const TOP_NAV_GROUPS = [
     label: 'PH Kho hàng',
     requiredPermission: ['inventory:view', 'inventory_counts:view'],
     items: [
-      { label: 'RPT083 - Báo cáo tồn kho NPP', path: '/inventory/rpt083', icon: BarChart3, requiredPermission: 'inventory:view' },
+      { label: 'Kho bãi & 4 Kho Logic', path: '/inventory/warehouses', icon: Building2, requiredPermission: 'inventory:view' },
+      { label: 'Sơ đồ Vị trí Kho (Zone & Pallet)', path: '/inventory/floor-map', icon: Grid, requiredPermission: 'inventory:view' },
+      { label: 'Hạn sử dụng & Cảnh báo FEFO', path: '/inventory/expiry', icon: CalendarClock, requiredPermission: 'inventory:view' },
+      { label: 'Điều chỉnh & Tách trạng thái lô', path: '/inventory/adjustments', icon: SlidersHorizontal, requiredPermission: 'inventory:view' },
+      { label: 'Điều chuyển Kho / Vị trí Pallet', path: '/inventory/transfers', icon: ArrowRightLeft, requiredPermission: 'inventory:view' },
+      { label: 'Kiểm kê kho (Định kỳ / Cycle / Mù)', path: '/inventory/counts', icon: ClipboardCheck, requiredPermission: 'inventory_counts:view' },
+      { label: 'Đổi trả hàng điểm bán', path: '/inventory/sales-returns', icon: RotateCcw, requiredPermission: 'inventory:view' },
+      { label: 'Đề xuất đặt hàng tự động (PO)', path: '/inventory/replenishment', icon: Sparkles, requiredPermission: 'inventory:view' },
       { label: 'Nhật ký giao dịch kho', path: '/inventory/transactions', icon: FileText, requiredPermission: 'inventory:view' },
-      { label: 'Kiểm kê kho hàng', path: '/inventory/counts', icon: ClipboardCheck, requiredPermission: 'inventory_counts:view' },
+      { label: 'RPT083 - Báo cáo tồn kho NPP', path: '/inventory/rpt083', icon: BarChart3, requiredPermission: 'inventory:view' },
     ],
   },
   {
@@ -149,26 +162,33 @@ const TOP_NAV_GROUPS = [
 
 const QUICK_LINKS = [
   { label: 'Trang chủ Điều hành', sub: 'Bàn làm việc DMS', path: '/', type: 'Tổng quan' },
-  { label: 'Danh sách Đơn bán hàng (SO)', sub: 'Bán hàng • Đơn chốt giao', path: '/sales/sales-orders', type: 'Bán hàng' },
-  { label: 'Đơn đặt hàng mua (PO)', sub: 'Mua hàng • Đặt hàng NCC', path: '/purchase/purchase-orders', type: 'Đặt hàng' },
-  { label: 'Chuyến xe & Điều phối giao', sub: 'Giao nhận • Đối soát COD', path: '/logistics/delivery-trips', type: 'Giao nhận' },
-  { label: 'Chương trình & Công văn KM', sub: 'Khuyến mãi • Chiết khấu & Công văn in', path: '/promotions', type: 'Khuyến mãi' },
-  { label: 'Thu hồi Khuyến mãi', sub: 'Khuyến mãi • Bù trừ đơn PO ngày 1-10', path: '/promotions/claims', type: 'Khuyến mãi' },
-  { label: 'Nhật ký giao dịch kho', sub: 'Kho bãi • Sổ giao dịch xuất nhập', path: '/inventory/transactions', type: 'Kho' },
-  { label: 'Kiểm kê kho hàng', sub: 'Kho bãi • Đếm tồn thực tế', path: '/inventory/counts', type: 'Kho' },
-  { label: 'RPT083 - Báo cáo tồn kho NPP', sub: 'Tồn kho • Hạn dùng FEFO', path: '/inventory/rpt083', type: 'Báo cáo' },
-  { label: 'RPT057 - Doanh số & Sản lượng', sub: 'Báo cáo • Theo SKU / Đại lý / VNBH', path: '/reports/rpt057', type: 'Báo cáo' },
-  { label: 'RPT061 - Chi tiết dòng hàng bán', sub: 'Báo cáo • Bảng kê Line Item', path: '/reports/rpt061', type: 'Báo cáo' },
-  { label: 'Báo cáo KQKD (Profit & Loss)', sub: 'Tài chính • Doanh thu & Giá vốn', path: '/reports/profit-and-loss', type: 'Tài chính' },
-  { label: 'Báo cáo Dòng tiền & Chi phí', sub: 'Tài chính • Thu chi & OPEX', path: '/reports/cash-flow', type: 'Tài chính' },
-  { label: 'RPT084 - Công nợ & Tuổi nợ ĐL', sub: 'Tài chính • Hóa đơn quá hạn AR', path: '/reports/ar-aging', type: 'Tài chính' },
-  { label: 'Mua hàng PO & Bù trừ Khuyến mãi', sub: 'Tài chính • Đối soát PO & Thu hồi KM', path: '/reports/purchase-promo', type: 'Tài chính' },
-  { label: 'Hiệu suất Hệ thống Đa NPP', sub: 'Quản trị • So sánh doanh thu các NPP', path: '/reports/distributor-performance', type: 'Tài chính' },
-  { label: 'Duyệt Khách hàng Web Shop', sub: 'Quản trị • Duyệt địa chỉ & tọa độ GPS', path: '/admin/customer-approvals', type: 'Hệ thống' },
-  { label: 'Cài đặt Quảng cáo & Chiến dịch Web', sub: 'Quản trị • Banner, Chiến dịch & Ảnh Cloudinary', path: '/admin/customer-approvals?tab=banners', type: 'Hệ thống' },
-  { label: 'Quản lý NPP trực thuộc', sub: 'Quản trị • Hệ thống đại lý NPP', path: '/admin/distributors', type: 'Hệ thống' },
-  { label: 'Ma trận Phân quyền (Roles)', sub: 'Quản trị • Phân quyền vai trò', path: '/admin/roles-permissions', type: 'Hệ thống' },
-  { label: 'Quản lý người dùng', sub: 'Quản trị • Cấp tài khoản theo NPP', path: '/admin/users', type: 'Hệ thống' },
+  { label: 'Danh sách Đơn bán hàng (SO)', sub: 'Bán hàng • Đơn chốt giao', path: '/sales/sales-orders', type: 'Bán hàng', requiredPermission: 'sales_orders:view' },
+  { label: 'Đơn đặt hàng mua (PO)', sub: 'Mua hàng • Đặt hàng NCC', path: '/purchase/purchase-orders', type: 'Đặt hàng', requiredPermission: 'purchase_orders:view' },
+  { label: 'Chuyến xe & Điều phối giao', sub: 'Giao nhận • Đối soát COD', path: '/logistics/delivery-trips', type: 'Giao nhận', requiredPermission: 'delivery_trips:view' },
+  { label: 'Chương trình & Công văn KM', sub: 'Khuyến mãi • Chiết khấu & Công văn in', path: '/promotions', type: 'Khuyến mãi', requiredPermission: ['sales_orders:view', 'promotions:manage'] },
+  { label: 'Thu hồi Khuyến mãi', sub: 'Khuyến mãi • Bù trừ đơn PO ngày 1-10', path: '/promotions/claims', type: 'Khuyến mãi', allowedRoles: ['ADMIN', 'ACCOUNTANT'], requiredPermission: ['promotions:claim', 'promotions:approve_claim', 'promotions:manage'] },
+  { label: 'Kho bãi & 4 Kho Logic', sub: 'Kho bãi • Available / Promo / Quarantine / Allocated', path: '/inventory/warehouses', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Sơ đồ Vị trí Kho (2D Pallet)', sub: 'Kho bãi • Khu vực • Hàng • Khối Pallet', path: '/inventory/floor-map', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Hạn sử dụng & Cảnh báo FEFO', sub: 'Kho bãi • Quét tự động hết hạn & Cận date', path: '/inventory/expiry', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Điều chỉnh & Tách trạng thái lô', sub: 'Kho bãi • Tách lẻ hỏng & Xuất hủy duyệt 2 cấp', path: '/inventory/adjustments', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Điều chuyển Kho / Vị trí Pallet', sub: 'Kho bãi • Chuyển kho nội bộ & Vị trí kệ', path: '/inventory/transfers', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Đổi trả hàng điểm bán', sub: 'Kho bãi • Bù trừ công nợ / Đổi ngang hàng mới', path: '/inventory/sales-returns', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Đề xuất đặt hàng tự động (PO)', sub: 'Kho bãi • Tính Lead time & Tạo PO nháp 1-click', path: '/inventory/replenishment', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Nhật ký giao dịch kho', sub: 'Kho bãi • Sổ giao dịch xuất nhập', path: '/inventory/transactions', type: 'Kho', requiredPermission: 'inventory:view' },
+  { label: 'Kiểm kê kho hàng', sub: 'Kho bãi • Đếm tồn thực tế', path: '/inventory/counts', type: 'Kho', requiredPermission: 'inventory_counts:view' },
+  { label: 'RPT083 - Báo cáo tồn kho NPP', sub: 'Tồn kho • Hạn dùng FEFO', path: '/inventory/rpt083', type: 'Báo cáo', requiredPermission: 'inventory:view' },
+  { label: 'RPT057 - Doanh số & Sản lượng', sub: 'Báo cáo • Theo SKU / Đại lý / VNBH', path: '/reports/rpt057', type: 'Báo cáo', requiredPermission: 'reports_finance:view' },
+  { label: 'RPT061 - Chi tiết dòng hàng bán', sub: 'Báo cáo • Bảng kê Line Item', path: '/reports/rpt061', type: 'Báo cáo', requiredPermission: 'reports_finance:view' },
+  { label: 'Báo cáo KQKD (Profit & Loss)', sub: 'Tài chính • Doanh thu & Giá vốn', path: '/reports/profit-and-loss', type: 'Tài chính', requiredPermission: 'reports_finance:view' },
+  { label: 'Báo cáo Dòng tiền & Chi phí', sub: 'Tài chính • Thu chi & OPEX', path: '/reports/cash-flow', type: 'Tài chính', allowedRoles: ['ADMIN', 'ACCOUNTANT'], requiredPermission: 'reports_finance:view' },
+  { label: 'RPT084 - Công nợ & Tuổi nợ ĐL', sub: 'Tài chính • Hóa đơn quá hạn AR', path: '/reports/ar-aging', type: 'Tài chính', allowedRoles: ['ADMIN', 'ACCOUNTANT'], requiredPermission: 'reports_finance:view' },
+  { label: 'Mua hàng PO & Bù trừ Khuyến mãi', sub: 'Tài chính • Đối soát PO & Thu hồi KM', path: '/reports/purchase-promo', type: 'Tài chính', allowedRoles: ['ADMIN', 'ACCOUNTANT'], requiredPermission: 'reports_finance:view' },
+  { label: 'Hiệu suất Hệ thống Đa NPP', sub: 'Quản trị • So sánh doanh thu các NPP', path: '/reports/distributor-performance', type: 'Tài chính', allowedRoles: ['ADMIN'] },
+  { label: 'Duyệt Khách hàng Web Shop', sub: 'Quản trị • Duyệt địa chỉ & tọa độ GPS', path: '/admin/customer-approvals', type: 'Hệ thống', allowedRoles: ['ADMIN'] },
+  { label: 'Cài đặt Quảng cáo & Chiến dịch Web', sub: 'Quản trị • Banner, Chiến dịch & Ảnh Cloudinary', path: '/admin/customer-approvals?tab=banners', type: 'Hệ thống', allowedRoles: ['ADMIN'] },
+  { label: 'Quản lý NPP trực thuộc', sub: 'Quản trị • Hệ thống đại lý NPP', path: '/admin/distributors', type: 'Hệ thống', allowedRoles: ['ADMIN'] },
+  { label: 'Ma trận Phân quyền (Roles)', sub: 'Quản trị • Phân quyền vai trò', path: '/admin/roles-permissions', type: 'Hệ thống', allowedRoles: ['ADMIN'] },
+  { label: 'Quản lý người dùng', sub: 'Quản trị • Cấp tài khoản theo NPP', path: '/admin/users', type: 'Hệ thống', allowedRoles: ['ADMIN'] },
 ];
 
 const isSubItemActive = (subPath, currentPathname, currentSearch) => {
@@ -365,11 +385,17 @@ export default function DmsTopNav({ user, onLogout }) {
     }
   };
 
-  const filteredQuickLinks = QUICK_LINKS.filter(
-    (item) =>
+  const filteredQuickLinks = QUICK_LINKS.filter((item) => {
+    const roleCode = currentUser?.roleCode;
+    if (roleCode !== 'ADMIN') {
+      if (item.allowedRoles && !item.allowedRoles.includes(roleCode)) return false;
+      if (item.requiredPermission && !hasPermission(currentUser, item.requiredPermission)) return false;
+    }
+    return (
       item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.sub.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+      item.sub.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  });
 
   const handleGroupMouseEnter = (id) => {
     if (closeMenuTimeout.current) {

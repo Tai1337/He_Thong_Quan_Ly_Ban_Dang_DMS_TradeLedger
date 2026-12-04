@@ -10,6 +10,123 @@ const getAuthHeaders = (extra = {}) => {
   };
 };
 
+// Kiểm tra endpoint công khai / Web Shop khách hàng (không gắn DMS staff token hoặc ép logout DMS)
+const isPublicOrCustomerUrl = (url) => {
+  const path = String(url || '');
+  if (path.includes('/shop/admin/')) return false;
+  if (path.includes('/media/admin-')) return false;
+  if (path.includes('/payments/admin/')) return false;
+  return (
+    /\/(auth\/)?login(\?|$)/.test(path) ||
+    /\/(auth\/)?refresh(\?|$)/.test(path) ||
+    path.includes('/shop/') ||
+    path.includes('/media/cloudinary-config') ||
+    path.includes('/media/registration-') ||
+    path.includes('/payments/orders/') ||
+    path.includes('/payments/sandbox/') ||
+    path.includes('/health')
+  );
+};
+
+let pendingRefreshPromise = null;
+
+const refreshDmsAccessToken = async () => {
+  if (pendingRefreshPromise) return pendingRefreshPromise;
+  pendingRefreshPromise = (async () => {
+    try {
+      const res = await globalThis.fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data?.accessToken) {
+        localStorage.setItem('access_token', data.accessToken);
+        return data.accessToken;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      pendingRefreshPromise = null;
+    }
+  })();
+  return pendingRefreshPromise;
+};
+
+const apiFetch = async (url, options = {}) => {
+  if (isPublicOrCustomerUrl(url)) {
+    return globalThis.fetch(url, options);
+  }
+
+  const buildReqOptions = (overrideToken) => {
+    const token = overrideToken || localStorage.getItem('access_token');
+    const existingHeaders = options.headers || {};
+    const headers =
+      existingHeaders instanceof Headers
+        ? Object.fromEntries(existingHeaders.entries())
+        : { ...existingHeaders };
+    if (token && !headers.Authorization && !headers.authorization) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    return {
+      ...options,
+      credentials: 'include',
+      headers,
+    };
+  };
+
+  let response = await globalThis.fetch(url, buildReqOptions());
+
+  if (response.status === 401 && !options.__retried) {
+    const newToken = await refreshDmsAccessToken();
+    if (newToken) {
+      response = await globalThis.fetch(url, {
+        ...buildReqOptions(newToken),
+        __retried: true,
+      });
+    } else {
+      localStorage.removeItem('current_user');
+      localStorage.removeItem('access_token');
+      window.dispatchEvent(new CustomEvent('dms:unauthorized'));
+    }
+  }
+
+  return response;
+};
+
+// Mọi lệnh fetch() trong api.js tự động đi qua apiFetch để gắn JWT + cookie + auto refresh/logout 401
+const fetch = apiFetch;
+
+export const downloadAuthenticatedFile = async (url, fallbackName = 'export.xlsx') => {
+  const response = await apiFetch(url);
+  if (!response.ok) {
+    let errMsg = 'Không thể tải tệp xuất báo cáo';
+    try {
+      const errData = await response.json();
+      errMsg = errData.message || errData.error || errMsg;
+    } catch {
+      // ignore json parse error
+    }
+    throw new Error(errMsg);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') || '';
+  const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";\n]+)"?/i);
+  const fileName = match?.[1] ? decodeURIComponent(match[1]) : fallbackName;
+
+  const blobUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = blobUrl;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+};
+
 const getCurrentUserId = () => {
   try {
     const saved = localStorage.getItem('current_user');
@@ -21,16 +138,33 @@ const getCurrentUserId = () => {
 };
 
 export const login = async (email, password) => {
-  const response = await fetch(`${API_URL}/login`, {
+  const response = await globalThis.fetch(`${API_URL}/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ email, password })
   });
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'Đăng nhập thất bại');
+    throw new Error(data.error || data.message || 'Đăng nhập thất bại');
   }
   return data;
+};
+
+export const getCurrentUserProfile = async () => {
+  const response = await apiFetch(`${API_URL}/auth/me`);
+  if (!response.ok) {
+    throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
+  }
+  return response.json();
+};
+
+export const logoutSession = async () => {
+  try {
+    await apiFetch(`${API_URL}/auth/logout`, { method: 'POST' });
+  } catch {
+    // ignore logout network error
+  }
 };
 
 // --- SALES ORDERS ---
@@ -454,7 +588,7 @@ export const getPurchaseOrderDiscrepancies = async (filters = {}) => {
 export const exportPurchaseOrdersExcel = (filters = {}) => {
   const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
-  window.open(`${API_URL}/purchase-orders/export?${queryParams}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/purchase-orders/export?${queryParams}`, 'Danh_Sach_PO.xlsx');
 };
 
 
@@ -484,7 +618,7 @@ export const getReportRpt057 = async (filters = {}) => {
 export const exportReportRpt057 = (filters = {}) => {
   const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
   const query = new URLSearchParams(cleanFilters).toString();
-  window.open(`${API_URL}/reports/rpt057?${query}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/reports/rpt057?${query}`, 'RPT057_Doanh_So.xlsx');
 };
 
 export const getReportRpt061 = async (filters = {}) => {
@@ -501,7 +635,7 @@ export const getReportRpt061 = async (filters = {}) => {
 export const exportReportRpt061 = (filters = {}) => {
   const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
   const query = new URLSearchParams(cleanFilters).toString();
-  window.open(`${API_URL}/reports/rpt061?${query}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/reports/rpt061?${query}`, 'RPT061_Bao_Cao_Line_Item.xlsx');
 };
 
 export const exportReportExcel = (reportType, filters = {}) => {
@@ -515,7 +649,7 @@ export const exportReportExcel = (reportType, filters = {}) => {
   } else if (reportType === 'purchase-orders') {
     endpoint = `${API_URL}/purchase-orders/export?${new URLSearchParams({ ...resolvedFilters, _t: String(Date.now()) }).toString()}`;
   }
-  window.open(endpoint, '_blank');
+  return downloadAuthenticatedFile(endpoint, `${reportType}.xlsx`);
 };
 
 export const getProfitLossStatement = async (filters = {}, signal) => {
@@ -530,7 +664,7 @@ export const getProfitLossStatement = async (filters = {}, signal) => {
 
 export const exportProfitLossExcel = (filters = {}) => {
   const queryParams = new URLSearchParams(buildDistributorParams(filters)).toString();
-  window.open(`${API_URL}/reports/profit-and-loss/export?${queryParams}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/reports/profit-and-loss/export?${queryParams}`, 'Bao_Cao_KQKD_PnL.xlsx');
 };
 
 export const getOperationsGantt = async (filters = {}, signal) => {
@@ -558,7 +692,7 @@ const fetchFinanceReport = async (endpoint, filters = {}, signal) => {
 export const exportFinanceReportExcel = (endpoint, filters = {}) => {
   const cleanFilters = { ...buildDistributorParams(filters), export: 'excel' };
   const queryParams = new URLSearchParams(cleanFilters).toString();
-  window.open(`${API_URL}/reports/${endpoint}?${queryParams}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/reports/${endpoint}?${queryParams}`, `${endpoint}.xlsx`);
 };
 
 export const getArAgingReport = (filters = {}, signal) =>
@@ -683,7 +817,13 @@ export const getInventoryTransactions = async (filters = {}) => {
 export const exportInventoryTransactions = (filters = {}) => {
   const cleanFilters = buildDistributorParams(filters);
   const queryParams = new URLSearchParams(cleanFilters).toString();
-  window.open(`${API_URL}/inventory/transactions/export?${queryParams}`, '_blank');
+  return downloadAuthenticatedFile(`${API_URL}/inventory/transactions/export?${queryParams}`, 'Nhat_Ky_Kho.xlsx');
+};
+
+export const exportInventoryRpt083Excel = (filters = {}) => {
+  const cleanFilters = buildDistributorParams(filters);
+  const queryParams = new URLSearchParams(cleanFilters).toString();
+  return downloadAuthenticatedFile(`${API_URL}/inventory/rpt083/export?${queryParams}`, 'RPT083_Ton_Kho_NPP.xlsx');
 };
 
 // --- NHẬP KHO ĐẶT HÀNG THEO CHUYẾN XE (INBOUND GOODS RECEIVING) ---
@@ -1208,6 +1348,46 @@ export const getTripMapData = async (tripId, distributorId = getActiveDistributo
     throw new Error(data.error || 'Lỗi khi tải dữ liệu bản đồ chuyến xe');
   }
   return data;
+};
+
+// --- EXTERNAL VRP OPTIMIZATION ENGINE (GOOGLE OR-TOOLS) ---
+
+export const getRouteOptimizerHealth = async () => {
+  const response = await fetch(`${API_URL}/delivery-trips/optimizer/health`);
+  return response.json();
+};
+
+export const optimizeTripRoute = async (tripId, payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId();
+  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/optimize-route`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể tối ưu lộ trình chuyến xe');
+};
+
+export const previewAutoDispatchCvrp = async (payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/delivery-trips/auto-dispatch/preview`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể chạy tối ưu điều phối tự động (CVRP)');
+};
+
+export const applyAutoDispatchCvrp = async (payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/delivery-trips/auto-dispatch/apply`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể áp dụng phương án điều phối tự động');
 };
 
 
@@ -1847,6 +2027,328 @@ export const markAllNotificationsRead = async () => {
     throw new Error(data.error || data.message || 'Lỗi khi đánh dấu tất cả đã đọc');
   }
   return data;
+};
+
+// ============================================================
+// ENTERPRISE WMS: 4 KHO LOGIC, SƠ ĐỒ PALLET 2D, HSD FEFO,
+// ĐIỀU CHỈNH, ĐIỀU CHUYỂN, ĐỔI TRẢ, CÔNG NỢ VỎ, ĐỀ XUẤT PO
+// ============================================================
+
+const buildCleanQuery = (params = {}) => {
+  const clean = {};
+  Object.keys(params).forEach((k) => {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+      clean[k] = params[k];
+    }
+  });
+  return new URLSearchParams(clean).toString();
+};
+
+export const getWmsWarehouses = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/warehouses?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải danh sách kho hàng');
+};
+
+export const createWmsWarehouse = async (payload) => {
+  const distId = payload.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/inventory/warehouses`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo kho hàng mới');
+};
+
+export const updateWmsWarehouse = async (id, payload) => {
+  const response = await fetch(`${API_URL}/inventory/warehouses/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể cập nhật kho hàng');
+};
+
+export const getLogicalStockOverview = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/logical-overview?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải tổng quan 4 kho logic');
+};
+
+export const getWarehouseFloorMap = async (warehouseId) => {
+  const response = await fetch(`${API_URL}/inventory/warehouses/${warehouseId}/floor-map`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải sơ đồ vị trí kho 2D');
+};
+
+export const getWarehousePickList = async (warehouseId, params = {}) => {
+  const query = buildCleanQuery(params);
+  const qs = query ? `?${query}` : '';
+  const response = await fetch(`${API_URL}/inventory/warehouses/${warehouseId}/floor-map/pick-list${qs}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải bản đồ soạn hàng (Pick-List)');
+};
+
+export const initWarehouseStandardZones = async (warehouseId) => {
+  const response = await fetch(`${API_URL}/inventory/warehouses/${warehouseId}/init-standard-zones`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể khởi tạo mặt bằng chuẩn 5 khu');
+};
+
+export const createWarehouseZone = async (warehouseId, payload) => {
+  const response = await fetch(`${API_URL}/inventory/warehouses/${warehouseId}/zones`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo khu vực kho mới');
+};
+
+export const updateWarehouseZone = async (zoneId, payload) => {
+  const response = await fetch(`${API_URL}/inventory/zones/${zoneId}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể cập nhật khu vực kho');
+};
+
+export const deleteWarehouseZone = async (zoneId) => {
+  const response = await fetch(`${API_URL}/inventory/zones/${zoneId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể xóa khu vực kho');
+};
+
+export const updatePalletSlot = async (slotId, payload) => {
+  const response = await fetch(`${API_URL}/inventory/pallet-slots/${slotId}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể cập nhật khối pallet');
+};
+
+export const placeOrMoveLotToPallet = async (payload) => {
+  const response = await fetch(`${API_URL}/inventory/floor-map/place-lot`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể xếp / di chuyển lô vào khối pallet');
+};
+
+export const unplaceLotFromPallet = async (payload) => {
+  const response = await fetch(`${API_URL}/inventory/floor-map/unplace-lot`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể rút hàng khỏi pallet');
+};
+
+export const autoPutAwayWarehouse = async (warehouseId, payload = {}) => {
+  const response = await fetch(`${API_URL}/inventory/warehouses/${warehouseId}/floor-map/auto-putaway`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể tự động xếp hàng lên pallet');
+};
+
+export const getExpiryMonitor = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/expiry/monitor?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải dữ liệu giám sát hạn sử dụng');
+};
+
+export const triggerExpiryScan = async (distributorId = getActiveDistributorId()) => {
+  const response = await fetch(`${API_URL}/inventory/expiry/scan`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ distributorId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể quét hàng hết hạn');
+};
+
+export const getInventoryAdjustments = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/adjustments?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải danh sách phiếu điều chỉnh kho');
+};
+
+export const createInventoryAdjustment = async (payload) => {
+  const response = await fetch(`${API_URL}/inventory/adjustments`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo phiếu điều chỉnh kho');
+};
+
+export const approveInventoryAdjustment = async (id) => {
+  const response = await fetch(`${API_URL}/inventory/adjustments/${id}/approve`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể phê duyệt phiếu điều chỉnh');
+};
+
+export const rejectInventoryAdjustment = async (id, reason) => {
+  const response = await fetch(`${API_URL}/inventory/adjustments/${id}/reject`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ reason }),
+  });
+  return parseJsonOrThrow(response, 'Không thể từ chối phiếu điều chỉnh');
+};
+
+export const getStockTransfers = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/transfers?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải danh sách phiếu điều chuyển kho');
+};
+
+export const createStockTransfer = async (payload) => {
+  const response = await fetch(`${API_URL}/inventory/transfers`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo phiếu điều chuyển kho');
+};
+
+export const approveStockTransfer = async (id) => {
+  const response = await fetch(`${API_URL}/inventory/transfers/${id}/approve`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể phê duyệt phiếu điều chuyển');
+};
+
+export const rejectStockTransfer = async (id, reason) => {
+  const response = await fetch(`${API_URL}/inventory/transfers/${id}/reject`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ reason }),
+  });
+  return parseJsonOrThrow(response, 'Không thể từ chối phiếu điều chuyển');
+};
+
+export const getSalesReturns = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/sales-returns?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải danh sách phiếu đổi trả điểm bán');
+};
+
+export const createSalesReturn = async (payload) => {
+  const distId = payload.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/inventory/sales-returns`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo phiếu đổi trả điểm bán');
+};
+
+export const approveSalesReturn = async (id) => {
+  const response = await fetch(`${API_URL}/inventory/sales-returns/${id}/approve`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể duyệt phiếu đổi trả');
+};
+
+export const rejectSalesReturn = async (id, reason) => {
+  const response = await fetch(`${API_URL}/inventory/sales-returns/${id}/reject`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ reason }),
+  });
+  return parseJsonOrThrow(response, 'Không thể từ chối phiếu đổi trả');
+};
+
+export const getReorderSuggestions = async (params = {}) => {
+  const distId = params.distributorId || getActiveDistributorId();
+  const query = buildCleanQuery({ ...params, distributorId: distId });
+  const response = await fetch(`${API_URL}/inventory/replenishment?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể tải đề xuất đặt hàng tự động');
+};
+
+export const upsertReorderRule = async (payload) => {
+  const distId = payload.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/inventory/replenishment/rules`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể lưu định mức đặt hàng');
+};
+
+export const createDraftPoFromReplenishment = async (payload) => {
+  const distId = payload.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const response = await fetch(`${API_URL}/inventory/replenishment/create-po`, {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, distributorId: distId }),
+  });
+  return parseJsonOrThrow(response, 'Không thể tạo PO nháp từ đề xuất đặt hàng');
 };
 
 

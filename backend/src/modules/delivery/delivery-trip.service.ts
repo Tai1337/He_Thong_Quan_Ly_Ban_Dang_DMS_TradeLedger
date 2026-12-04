@@ -274,7 +274,14 @@ export class DeliveryTripService {
     let totalCalculatedWeight = 0;
     let totalPackages = 0;
 
-    const orders = (trip.salesOrders || []).map((order: any) => {
+    const sortedTripOrders = [...(trip.salesOrders || [])].sort((a: any, b: any) => {
+      const seqA = a.deliveryStopSequence != null ? Number(a.deliveryStopSequence) : Number.MAX_SAFE_INTEGER;
+      const seqB = b.deliveryStopSequence != null ? Number(b.deliveryStopSequence) : Number.MAX_SAFE_INTEGER;
+      if (seqA !== seqB) return seqA - seqB;
+      return Number(a.id) - Number(b.id);
+    });
+
+    const orders = sortedTripOrders.map((order: any) => {
       const orderWeight = calculateOrderWeight(order);
       totalCalculatedWeight += orderWeight;
 
@@ -328,6 +335,9 @@ export class DeliveryTripService {
         distributorId: order.distributorId.toString(),
         status: order.status,
         deliveryNotes: order.deliveryNotes || '',
+        deliveryStopSequence: order.deliveryStopSequence ?? null,
+        distanceFromPrevKm: order.distanceFromPrevKm != null ? formatNumber(order.distanceFromPrevKm) : null,
+        estimatedArrivalAt: order.estimatedArrivalAt ? order.estimatedArrivalAt.toISOString() : null,
         orderWeightKg: Math.round(orderWeight * 10) / 10,
         totalOrderedQty,
         totalDeliveredQty,
@@ -368,6 +378,10 @@ export class DeliveryTripService {
       loadPercentage,
       isOverweight: currentWeight > maxWeight,
       notes: trip.notes || '',
+      plannedDistanceKm: trip.plannedDistanceKm != null ? formatNumber(trip.plannedDistanceKm) : null,
+      plannedDurationMin: trip.plannedDurationMin ?? null,
+      routeOptimizedAt: trip.routeOptimizedAt ? trip.routeOptimizedAt.toISOString() : null,
+      optimizationEngine: trip.optimizationEngine || null,
       expectedDeliveryDate: trip.expectedDeliveryDate ? trip.expectedDeliveryDate.toISOString().slice(0, 10) : null,
       departureTime: trip.departureTime ? trip.departureTime.toISOString() : null,
       completedTime: trip.completedTime ? trip.completedTime.toISOString() : null,
@@ -597,6 +611,19 @@ export class DeliveryTripService {
         });
       });
 
+      const lat =
+        order.shippingLatitude != null
+          ? Number(order.shippingLatitude)
+          : order.retailer?.latitude != null
+          ? Number(order.retailer.latitude)
+          : null;
+      const lng =
+        order.shippingLongitude != null
+          ? Number(order.shippingLongitude)
+          : order.retailer?.longitude != null
+          ? Number(order.retailer.longitude)
+          : null;
+
       return {
         id: order.id.toString(),
         orderCode: order.orderCode,
@@ -604,11 +631,14 @@ export class DeliveryTripService {
         status: order.status,
         warehouseId: order.warehouseId.toString(),
         warehouseName: order.warehouse?.name || '',
+        lat,
+        lng,
+        hasCoords: lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng),
         retailer: {
           id: order.retailer?.id ? order.retailer.id.toString() : '',
           code: order.retailer?.code || '',
           name: order.retailer?.name || 'Khách lẻ',
-          address: order.retailer?.address || '',
+          address: order.shippingAddress || order.retailer?.address || '',
           phone: order.retailer?.phone || '',
         },
         totalPackages,
@@ -1150,7 +1180,14 @@ export class DeliveryTripService {
     const lotMap = new Map();
     const retailerStops: any[] = [];
 
-    (trip.salesOrders || []).forEach((order: any, index: number) => {
+    const sortedManifestOrders = [...(trip.salesOrders || [])].sort((a: any, b: any) => {
+      const seqA = a.deliveryStopSequence != null ? Number(a.deliveryStopSequence) : Number.MAX_SAFE_INTEGER;
+      const seqB = b.deliveryStopSequence != null ? Number(b.deliveryStopSequence) : Number.MAX_SAFE_INTEGER;
+      if (seqA !== seqB) return seqA - seqB;
+      return Number(a.id) - Number(b.id);
+    });
+
+    sortedManifestOrders.forEach((order: any, index: number) => {
       const itemsFormatted = (order.items || []).map((it: any) => ({
         id: it.id.toString(),
         productId: it.productId.toString(),
@@ -1163,19 +1200,36 @@ export class DeliveryTripService {
         unitPrice: formatNumber(it.unitPrice),
       }));
 
+      const stopLat =
+        order.shippingLatitude != null
+          ? Number(order.shippingLatitude)
+          : order.retailer?.latitude != null
+          ? Number(order.retailer.latitude)
+          : null;
+      const stopLng =
+        order.shippingLongitude != null
+          ? Number(order.shippingLongitude)
+          : order.retailer?.longitude != null
+          ? Number(order.retailer.longitude)
+          : null;
+
       retailerStops.push({
-        stopNumber: index + 1,
+        stopNumber: order.deliveryStopSequence ?? index + 1,
+        deliveryStopSequence: order.deliveryStopSequence ?? null,
+        distanceFromPrevKm:
+          order.distanceFromPrevKm != null ? formatNumber(order.distanceFromPrevKm) : null,
+        estimatedArrivalAt: order.estimatedArrivalAt ? order.estimatedArrivalAt.toISOString() : null,
         orderId: order.id.toString(),
         orderCode: order.orderCode,
         status: order.status,
         deliveryNotes: order.deliveryNotes || '',
         retailerName: order.retailer?.name || 'Khách lẻ',
         retailerCode: order.retailer?.code || '',
-        address: order.retailer?.address || '',
+        address: order.shippingAddress || order.retailer?.address || '',
         phone: order.retailer?.phone || '',
         // Tọa độ bản đồ
-        lat: order.retailer?.latitude ? Number(order.retailer.latitude) : null,
-        lng: order.retailer?.longitude ? Number(order.retailer.longitude) : null,
+        lat: stopLat,
+        lng: stopLng,
         totalAmount: order.totalAmount ? Number(order.totalAmount) : null,
         itemsCount: itemsFormatted.length,
         orderWeightKg: calculateOrderWeight(order),
@@ -1232,6 +1286,10 @@ export class DeliveryTripService {
       totalTripWeightKg: Math.round(totalTripWeight * 10) / 10,
       maxWeightKg: formatNumber(trip.maxWeightKg),
       totalPackages,
+      plannedDistanceKm: trip.plannedDistanceKm != null ? formatNumber(trip.plannedDistanceKm) : null,
+      plannedDurationMin: trip.plannedDurationMin ?? null,
+      routeOptimizedAt: trip.routeOptimizedAt ? trip.routeOptimizedAt.toISOString() : null,
+      optimizationEngine: trip.optimizationEngine || null,
       retailerStops,
       cargoByLot: manifestItems,
     };

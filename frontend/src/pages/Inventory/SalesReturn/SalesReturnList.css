@@ -1,0 +1,27 @@
+.sr-page { display: flex; flex-direction: column; gap: 14px; }
+.sr-actions { display: flex; gap: 8px; }
+.sr-empty { padding: 30px; text-align: center; color: #64748b; }
+.sr-sub { font-size: 11.5px; color: #64748b; }
+.sr-item { font-size: 12px; margin-bottom: 2px; }
+.sr-res, .sr-st { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.sr-res.blue { background: #eff6ff; color: #1d4ed8; }
+.sr-res.purple { background: #f5f3ff; color: #6d28d9; }
+.sr-st.completed { background: #dcfce7; color: #15803d; }
+.sr-st.waiting_approval { background: #fef3c7; color: #b45309; }
+.sr-st.rejected { background: #fee2e2; color: #b91c1c; }
+.sr-row-btns { display: inline-flex; gap: 5px; }
+.sr-ok, .sr-no { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; border: none; cursor: pointer; }
+.sr-ok { background: #059669; color: #ffffff; }
+.sr-no { background: #fee2e2; color: #b91c1c; }
+.sr-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+.sr-modal { width: 100%; max-width: 640px; background: #ffffff; border-radius: 12px; overflow: visible; }
+.sr-modal-head { padding: 14px 18px; border-bottom: 1px solid #e2e8f0; border-radius: 12px 12px 0 0; background: #f8fafc; display: flex; align-items: center; justify-content: space-between; }
+.sr-modal-head h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 7px; }
+.sr-modal-head button { border: none; background: transparent; cursor: pointer; color: #64748b; }
+.sr-modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sr-span-2 { grid-column: span 2; }
+.sr-field { display: flex; flex-direction: column; gap: 4px; }
+.sr-field span { font-size: 12px; font-weight: 600; color: #334155; }
+.sr-field input, .sr-field select { height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; }
+.sr-modal-foot { display: flex; justify-content: flex-end; gap: 8px; }

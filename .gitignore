@@ -55,5 +55,7 @@ pnpm-audit-report.json
 scratch/
 __pycache__/
 *.pyc
+.venv/
+vrp-engine/.venv/
 *.backup-*
 src.backup-*

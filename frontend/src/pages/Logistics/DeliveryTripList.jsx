@@ -14,12 +14,14 @@ import {
   Lock,
   Users,
   Printer,
-  FileText
+  FileText,
+  Sparkles
 } from 'lucide-react';
 import { useDeliveryTrips } from '../../hooks/useDeliveryTrips';
 import { getDriverAvailability } from '../../services/api';
 import CreateTripModal from './CreateTripModal';
 import BatchPrintRPT002Modal from './BatchPrintRPT002Modal';
+import AutoDispatchCvrpModal from './AutoDispatchCvrpModal';
 import DmsSectionPanel from '../../components/DmsUi/DmsSectionPanel';
 import './DeliveryTripList.css';
 
@@ -39,6 +41,7 @@ export default function DeliveryTripList() {
   const { trips, total, loading, error, refetch } = useDeliveryTrips(filters);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(() => autoCreate && incomingOrderIds.length > 0);
+  const [isAutoDispatchOpen, setIsAutoDispatchOpen] = useState(false);
 
   // Multi-select or single-row Print RPT002
   const [selectedTripIds, setSelectedTripIds] = useState([]);
@@ -151,6 +154,15 @@ export default function DeliveryTripList() {
         </div>
 
         <div className="trips-header-actions">
+          <button
+            type="button"
+            className="dms-btn dms-btn-outline"
+            onClick={() => setIsAutoDispatchOpen(true)}
+            title="Tự động gom cụm đơn hàng & chia tuyến nhiều xe bằng Google OR-Tools (CVRP)"
+          >
+            <Sparkles size={15} />
+            <span>Điều Phối Tự Động (CVRP)</span>
+          </button>
           <button 
             type="button" 
             className="dms-btn dms-btn-steel"
@@ -483,6 +495,13 @@ export default function DeliveryTripList() {
         onClose={() => setIsCreateModalOpen(false)} 
         onSuccess={refetch} 
         initialOrderIds={incomingOrderIds}
+      />
+
+      {/* Modal Điều phối tự động nhiều xe (CVRP - Google OR-Tools) */}
+      <AutoDispatchCvrpModal
+        isOpen={isAutoDispatchOpen}
+        onClose={() => setIsAutoDispatchOpen(false)}
+        onSuccess={refetch}
       />
 
       {/* Modal In Phiếu Xuất Kho (RPT002) - đơn lẻ hoặc gộp nhiều chuyến */}

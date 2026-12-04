@@ -326,10 +326,11 @@ async function main() {
     const lotNumber = `LOT-TEST-${String(i + 1).padStart(2, '0')}`;
     const lot = await prisma.stockLot.upsert({
       where: {
-        productId_warehouseId_lotNumber: {
+        productId_warehouseId_lotNumber_status: {
           productId: prod.id,
           warehouseId: warehouse.id,
           lotNumber,
+          status: 'GOOD',
         },
       },
       update: {

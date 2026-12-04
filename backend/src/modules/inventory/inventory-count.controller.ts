@@ -54,7 +54,7 @@ export class InventoryCountController {
     @CurrentUser() user: any,
   ) {
     const distributorId = this.resolveDistributorId(user, distributorIdQuery);
-    return this.countService.getCountById(id, distributorId);
+    return this.countService.getCountById(id, distributorId, user);
   }
 
   @Post()

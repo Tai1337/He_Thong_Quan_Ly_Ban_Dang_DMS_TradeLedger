@@ -123,7 +123,7 @@ describe('InventoryService', () => {
             manufactureDate: null,
             expiryDate: null,
             stockBalance: { quantityOnHand: 5 },
-            warehouse: { type: 'VANSALE' },
+            warehouse: { type: 'HOLDING' },
             product: { sku: 'SKU-2', name: 'SP 2', conversionRate: 1, basePrice: 2000, status: false },
           },
         ],
@@ -142,7 +142,7 @@ describe('InventoryService', () => {
       });
       expect(rows[1]).toMatchObject({
         status: 'Defective',
-        locationType: 'Kho hàng NVBH',
+        locationType: 'Kho cách ly',
         saleStatus: 'Ngừng bán',
       });
     });

@@ -202,14 +202,15 @@ export class ShopCatalogService {
   }
 
   private summarizeLots(stockLots: any[]) {
-    const now = new Date();
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
     let totalAvailable = 0;
     let nearestExpiryDate: Date | null = null;
     let mainLotNumber: string | null = null;
 
     for (const lot of stockLots || []) {
       if (lot.status !== 'GOOD') continue;
-      if (lot.expiryDate && new Date(lot.expiryDate) < now) continue;
+      if (lot.expiryDate && new Date(lot.expiryDate) < todayStart) continue;
       const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
       const reserved = Number(lot.stockBalance?.quantityReserved || 0);
       const avail = Math.max(0, onHand - reserved);

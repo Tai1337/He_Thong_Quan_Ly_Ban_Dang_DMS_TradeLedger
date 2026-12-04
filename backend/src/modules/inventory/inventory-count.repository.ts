@@ -258,7 +258,12 @@ export class InventoryCountRepository {
   /**
    * Lấy danh sách lô hàng trong kho để tạo phiếu kiểm kê
    */
-  async getWarehouseStockLots(distributorId: string | number | bigint, warehouseId: string | number | bigint, skuIds?: (string | number)[]) {
+  async getWarehouseStockLots(
+    distributorId: string | number | bigint,
+    warehouseId: string | number | bigint,
+    skuIds?: (string | number)[],
+    cycleZone?: string,
+  ) {
     const where: any = {
       warehouseId: BigInt(warehouseId),
       warehouse: {
@@ -270,6 +275,15 @@ export class InventoryCountRepository {
       where.productId = {
         in: skuIds.map((id) => BigInt(id)),
       };
+    }
+
+    if (cycleZone && cycleZone.trim()) {
+      const z = cycleZone.trim();
+      where.OR = [
+        { palletSlot: { zone: { code: z } } },
+        { palletSlot: { zone: { name: { contains: z } } } },
+        { locationCode: { startsWith: z } },
+      ];
     }
 
     return this.prisma.stockLot.findMany({
@@ -293,6 +307,8 @@ export class InventoryCountRepository {
     warehouseId: bigint;
     countCode: string;
     countType: CountType;
+    isBlindCount?: boolean;
+    cycleZone?: string | null;
     notes?: string;
     createdById?: bigint;
     items: Array<{
@@ -309,6 +325,8 @@ export class InventoryCountRepository {
         distributorId: data.distributorId,
         warehouseId: data.warehouseId,
         countType: data.countType,
+        isBlindCount: Boolean(data.isBlindCount),
+        cycleZone: data.cycleZone || null,
         status: DocStatus.DRAFT,
         notes: data.notes,
         createdById: data.createdById,

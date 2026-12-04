@@ -123,7 +123,7 @@
 }
 
 .dms-module-tile:hover {
-  background-color: #fefaf0;
+  background-color: #f8fafc;
   border-color: #0066da;
   box-shadow: 0 3px 10px rgba(0, 102, 218, 0.08);
 }
@@ -214,8 +214,8 @@
 }
 
 .dms-workflow-card.is-highlight {
-  background-color: #fdf6e4;
-  border-color: #d5dee8;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
 }
 
 .dms-step-badge {
@@ -265,8 +265,8 @@
 }
 
 .dms-quick-tile:hover {
-  background-color: #fdf2d6;
-  border-color: #2b5b8c;
+  background-color: #eff6ff;
+  border-color: #0066da;
 }
 
 .dms-quick-name {

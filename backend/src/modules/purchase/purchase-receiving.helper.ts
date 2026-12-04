@@ -81,6 +81,23 @@ export const normalizeAndValidateReceiveLines = (
     const manufactureDate = parseOptionalDate(row.manufactureDate ?? row.mfgDate, `Ngày sản xuất (${productLabel})`);
     const expiryDate = parseOptionalDate(row.expiryDate ?? row.expDate, `Hạn sử dụng (${productLabel})`);
 
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date();
+    todayEnd.setHours(23, 59, 59, 999);
+
+    if (manufactureDate && manufactureDate > todayEnd) {
+      throw new BadRequestException({
+        error: `Sản phẩm "${productLabel}" (Lô ${lotNumber}): Ngày sản xuất không được lớn hơn ngày hiện tại`,
+      });
+    }
+
+    if (expiryDate && expiryDate <= todayStart) {
+      throw new BadRequestException({
+        error: `Sản phẩm "${productLabel}" (Lô ${lotNumber}): Không được nhập kho lô hàng đã hết hạn sử dụng`,
+      });
+    }
+
     if (manufactureDate && expiryDate && expiryDate <= manufactureDate) {
       throw new BadRequestException({
         error: `Sản phẩm "${productLabel}" (Lô ${lotNumber}): Hạn sử dụng phải lớn hơn Ngày sản xuất`,
@@ -129,10 +146,11 @@ export const executeReceiveLinesInTx = async ({
 
     let lot = await tx.stockLot.findUnique({
       where: {
-        productId_warehouseId_lotNumber: {
+        productId_warehouseId_lotNumber_status: {
           productId: lineItem.productId,
           warehouseId,
           lotNumber: line.lotNumber,
+          status: 'GOOD',
         },
       },
     });

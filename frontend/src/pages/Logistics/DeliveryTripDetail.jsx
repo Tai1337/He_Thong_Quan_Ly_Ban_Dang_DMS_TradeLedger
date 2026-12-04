@@ -23,12 +23,18 @@ import {
   CheckCheck,
   Map as MapIcon,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Cpu,
+  Loader2,
+  Navigation,
+  Sparkles
 } from 'lucide-react';
 import {
   getDeliveryTripDetail,
+  getRouteOptimizerHealth,
   getTripMapData,
   getTripReturnSummary,
+  optimizeTripRoute,
   updateDeliveryTripStatus
 } from '../../services/api';
 import DeliveryMap from '../../components/Map/DeliveryMap';
@@ -75,6 +81,11 @@ export default function DeliveryTripDetail() {
   const [isDispatchModalOpen, setIsDispatchModalOpen] = useState(false);
   const [isClosingModalOpen, setIsClosingModalOpen] = useState(false);
   const [selectedOrderForDelivery, setSelectedOrderForDelivery] = useState(null);
+  const [engineHealth, setEngineHealth] = useState(null);
+  const [optimizingRoute, setOptimizingRoute] = useState(false);
+  const [optimizeRoundTrip, setOptimizeRoundTrip] = useState(true);
+  const [optimizeDepartureTime, setOptimizeDepartureTime] = useState('08:00');
+  const [lastOptimizeReport, setLastOptimizeReport] = useState(null);
 
   const loadData = async () => {
     if (!id) return;
@@ -101,7 +112,34 @@ export default function DeliveryTripDetail() {
 
   useEffect(() => {
     loadData();
+    getRouteOptimizerHealth()
+      .then((res) => setEngineHealth(res))
+      .catch(() => setEngineHealth({ online: false }));
   }, [id]);
+
+  const handleOptimizeTripRoute = async () => {
+    if (!trip) return;
+    setOptimizingRoute(true);
+    try {
+      const report = await optimizeTripRoute(trip.id, {
+        apply: true,
+        roundTrip: optimizeRoundTrip,
+        departureTime: optimizeDepartureTime,
+        serviceTimeMin: 10,
+      });
+      setLastOptimizeReport(report);
+      notify.success(
+        report.savings?.distanceKm > 0
+          ? `Đã tối ưu lộ trình bằng Google OR-Tools: tiết kiệm ${report.savings.distanceKm} km (${report.savings.distancePercent}%)`
+          : `Đã sắp xếp tối ưu lộ trình (${report.after?.totalDistanceKm || 0} km, ${report.solveTimeMs}ms)`,
+      );
+      await loadData();
+    } catch (err) {
+      notify.error(err.message || 'Không thể tối ưu lộ trình chuyến xe');
+    } finally {
+      setOptimizingRoute(false);
+    }
+  };
 
   const handleStatusAdvance = async (toStatus) => {
     if (!trip) return;
@@ -563,15 +601,96 @@ export default function DeliveryTripDetail() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn-toggle-map"
-            onClick={() => setShowMapSection((prev) => !prev)}
-          >
-            {showMapSection ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-            <span>{showMapSection ? 'Thu gọn bản đồ' : 'Hiển thị bản đồ'}</span>
-          </button>
+          <div className="trip-map-header-actions">
+            <span
+              className={`trip-engine-badge ${engineHealth?.online ? 'online' : 'offline'}`}
+              title={engineHealth?.url || 'Google OR-Tools VRP Engine'}
+            >
+              <Cpu size={13} />
+              <span>
+                {engineHealth?.online
+                  ? `OR-Tools v${engineHealth.engineVersion}`
+                  : 'VRP Engine Offline'}
+              </span>
+            </span>
+
+            {trip.status !== 'CLOSED' && trip.status !== 'CANCELLED' && orders.length >= 2 && (
+              <div className="trip-optimize-controls">
+                <input
+                  type="time"
+                  className="trip-opt-time-input"
+                  value={optimizeDepartureTime}
+                  onChange={(e) => setOptimizeDepartureTime(e.target.value)}
+                  title="Giờ dự kiến xuất bến để tính ETA từng điểm"
+                />
+                <label className="trip-opt-roundtrip-chk">
+                  <input
+                    type="checkbox"
+                    checked={optimizeRoundTrip}
+                    onChange={(e) => setOptimizeRoundTrip(e.target.checked)}
+                  />
+                  <span>Khứ hồi</span>
+                </label>
+                <button
+                  type="button"
+                  className="btn-optimize-route"
+                  disabled={optimizingRoute || !engineHealth?.online}
+                  onClick={handleOptimizeTripRoute}
+                  title="Gọi Google OR-Tools Engine tối ưu thứ tự điểm giao ngắn nhất & tính ETA"
+                >
+                  {optimizingRoute ? (
+                    <>
+                      <Loader2 size={14} className="trip-opt-spin" />
+                      <span>Đang tối ưu...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} />
+                      <span>Tối ưu lộ trình (OR-Tools)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn-toggle-map"
+              onClick={() => setShowMapSection((prev) => !prev)}
+            >
+              {showMapSection ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <span>{showMapSection ? 'Thu gọn bản đồ' : 'Hiển thị bản đồ'}</span>
+            </button>
+          </div>
         </div>
+
+        {(lastOptimizeReport || trip.routeOptimizedAt) && showMapSection && (
+          <div className="trip-optimize-summary-bar">
+            <div className="opt-sum-left">
+              <Navigation size={15} />
+              <span>
+                <strong>Đã tối ưu tuyến</strong> ({lastOptimizeReport?.engine || trip.optimizationEngine || 'google-ortools'}
+                {lastOptimizeReport?.matrixSource
+                  ? ` • ${lastOptimizeReport.matrixSource === 'osrm' ? 'OSRM đường bộ' : 'Haversine'}`
+                  : ''}
+                ):{' '}
+                <strong>{lastOptimizeReport?.after?.totalDistanceKm ?? trip.plannedDistanceKm ?? '-'} km</strong> •{' '}
+                <strong>~{lastOptimizeReport?.after?.totalDurationMin ?? trip.plannedDurationMin ?? '-'} phút</strong>
+              </span>
+            </div>
+            {lastOptimizeReport?.savings && (
+              <div className="opt-sum-right">
+                <span className="opt-saving-pill">
+                  Trước: {lastOptimizeReport.before?.totalDistanceKm} km → Sau: {lastOptimizeReport.after?.totalDistanceKm} km
+                  {lastOptimizeReport.savings.distanceKm > 0
+                    ? ` (Tiết kiệm ${lastOptimizeReport.savings.distanceKm} km / ${lastOptimizeReport.savings.distancePercent}%)`
+                    : ' (Đã đạt ngắn nhất)'}
+                </span>
+                <span className="opt-time-pill">{lastOptimizeReport.solveTimeMs}ms</span>
+              </div>
+            )}
+          </div>
+        )}
 
         {showMapSection && (
           <div className="trip-map-body-grid">
@@ -625,6 +744,22 @@ export default function DeliveryTripDetail() {
                           </Link>
                         </div>
                         <span>{ord.retailer?.address || 'Chưa cập nhật địa chỉ'}</span>
+                        {(ord.estimatedArrivalAt || ord.distanceFromPrevKm != null) && (
+                          <div className="stop-eta-meta">
+                            {ord.estimatedArrivalAt && (
+                              <span className="stop-eta-chip">
+                                <Clock size={11} /> ETA{' '}
+                                {new Date(ord.estimatedArrivalAt).toLocaleTimeString('vi-VN', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                            )}
+                            {ord.distanceFromPrevKm != null && (
+                              <span className="stop-dist-chip">+{ord.distanceFromPrevKm} km</span>
+                            )}
+                          </div>
+                        )}
                         {(ord.totalFailedQty > 0 || ord.status === 'DELIVERY_FAILED') && (
                           <span className="stop-dropped-chip">
                             {ord.status === 'DELIVERY_FAILED'

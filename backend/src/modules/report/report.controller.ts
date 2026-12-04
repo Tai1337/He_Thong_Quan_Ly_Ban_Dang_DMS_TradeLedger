@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Post, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { ReportService } from './report.service';
-import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { RequireAuth } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
-@Public()
 @Controller('reports')
 export class ReportController {
   constructor(private readonly reportService: ReportService) {}
@@ -275,6 +275,7 @@ export class ReportController {
   }
 
   @Get('ar-aging')
+  @Roles('ADMIN', 'ACCOUNTANT')
   async getArAging(@Query() query: any, @Res() res: Response) {
     const distributorId = query.distributorId || 1;
     const result = await this.reportService.getArAgingReport(distributorId, query);
@@ -304,6 +305,7 @@ export class ReportController {
   }
 
   @Get('cash-flow')
+  @Roles('ADMIN', 'ACCOUNTANT')
   async getCashFlow(@Query() query: any, @Res() res: Response) {
     const distributorId = query.distributorId || 1;
     const result = await this.reportService.getCashFlowReport(distributorId, query);
@@ -330,6 +332,7 @@ export class ReportController {
 
   @Post('expenses')
   @RequireAuth()
+  @Roles('ADMIN', 'ACCOUNTANT')
   async createExpense(@Body() body: any, @Query('distributorId') qDistId: any, @CurrentUser() user: any) {
     const distributorId = body?.distributorId || qDistId || user?.distributorId;
     return this.reportService.createOperatingExpense(distributorId, body, user);
@@ -337,11 +340,13 @@ export class ReportController {
 
   @Delete('expenses/:id')
   @RequireAuth()
+  @Roles('ADMIN', 'ACCOUNTANT')
   async deleteExpense(@Param('id') id: string, @Query('distributorId') distributorId?: any) {
     return this.reportService.deleteOperatingExpense(id, distributorId);
   }
 
   @Get('purchase-promo')
+  @Roles('ADMIN', 'ACCOUNTANT')
   async getPurchasePromo(@Query() query: any, @Res() res: Response) {
     const distributorId = query.distributorId || 1;
     const result = await this.reportService.getPurchasePromoReport(distributorId, query);
@@ -370,6 +375,7 @@ export class ReportController {
   }
 
   @Get('distributor-performance')
+  @Roles('ADMIN')
   async getDistributorPerformance(@Query() query: any, @Res() res: Response) {
     const result = await this.reportService.getDistributorPerformanceReport(query);
     if (query.export === 'excel') {

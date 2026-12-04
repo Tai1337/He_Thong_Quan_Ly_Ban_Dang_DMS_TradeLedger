@@ -3,9 +3,7 @@ import { Response } from 'express';
 import { InventoryService } from './inventory.service';
 import { generateExcelBuffer } from '../../common/utils/excel-generator';
 import { rpt083Config } from '../../config/reports/rpt083.config';
-import { Public } from '../../common/decorators/public.decorator';
 
-@Public()
 @Controller('inventory')
 export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}

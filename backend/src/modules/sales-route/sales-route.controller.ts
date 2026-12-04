@@ -1,8 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common';
 import { SalesRouteService } from './sales-route.service';
-import { Public } from '../../common/decorators/public.decorator';
 
-@Public()
 @Controller('sales-routes')
 export class SalesRouteController {
   constructor(private readonly salesRouteService: SalesRouteService) {}

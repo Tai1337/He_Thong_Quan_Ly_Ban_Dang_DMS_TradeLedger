@@ -999,6 +999,10 @@ export class ReportDataService {
             ...distWhere,
             deliveryTripId: null,
             status: { in: ['PENDING', 'SUBMITTED', 'ALLOCATED'] },
+            createdAt: {
+              gte: addDays(monthStart, -2),
+              lte: monthEnd,
+            },
           },
           include: {
             retailer: true,
@@ -1006,7 +1010,7 @@ export class ReportDataService {
             items: true,
           },
           orderBy: { createdAt: 'desc' },
-          take: 150,
+          take: 1000,
         }),
         this.prisma.inventoryCount.findMany({
           where: {
@@ -1151,45 +1155,87 @@ export class ReportDataService {
       });
     }
 
-    // 3. Unassigned Sales Orders (need trip scheduling D+1)
+    // 3. Unassigned Sales Orders — Gộp theo ngày thành 1 dòng tổng hợp số lượng đơn SO để biểu đồ gọn, dễ nhìn
+    const unassignedByDay = new Map<string, any[]>();
     for (const so of unassignedSalesOrders) {
-      const startObj = new Date(so.createdAt);
-      const endObj = addDays(startObj, 1);
-      const totalQty = (so.items || []).reduce((s: number, it: any) => s + Number(it.quantity || 0), 0);
+      const startKey = toDateKey(new Date(so.createdAt));
+      if (!unassignedByDay.has(startKey)) {
+        unassignedByDay.set(startKey, []);
+      }
+      unassignedByDay.get(startKey)!.push(so);
+    }
 
-      const statusLabelMap: Record<string, string> = {
-        PENDING: 'Chờ duyệt đơn',
-        SUBMITTED: 'Đã gửi · Chờ phân bổ',
-        ALLOCATED: 'Đã phân bổ · Chờ xếp xe',
-      };
-      const progressMap: Record<string, number> = {
-        PENDING: 15,
-        SUBMITTED: 35,
-        ALLOCATED: 60,
-      };
+    const soProgressWeight: Record<string, number> = {
+      PENDING: 15,
+      SUBMITTED: 35,
+      ALLOCATED: 60,
+    };
+
+    for (const [startKey, dayOrders] of unassignedByDay.entries()) {
+      const [sy, sm, sd] = startKey.split('-').map(Number);
+      const startObj = new Date(sy, sm - 1, sd);
+      const endObj = addDays(startObj, 1);
+
+      let totalQty = 0;
+      let allocatedCount = 0;
+      let submittedCount = 0;
+      let pendingCount = 0;
+      let progressSum = 0;
+      const warehouseSet = new Set<string>();
+
+      const orderSummaries = dayOrders.map((so) => {
+        const qty = (so.items || []).reduce((s: number, it: any) => s + Number(it.quantity || 0), 0);
+        totalQty += qty;
+        if (so.status === 'ALLOCATED') allocatedCount++;
+        else if (so.status === 'SUBMITTED') submittedCount++;
+        else pendingCount++;
+        progressSum += soProgressWeight[so.status] ?? 20;
+        if (so.warehouse?.name) warehouseSet.add(so.warehouse.name);
+
+        return {
+          id: so.id.toString(),
+          orderCode: so.orderCode,
+          retailerName: so.retailer?.name || 'Đại lý',
+          status: so.status,
+          totalQty: Math.round(qty * 100) / 100,
+        };
+      });
+
+      const count = dayOrders.length;
+      const avgProgress = Math.round(progressSum / Math.max(1, count));
+      const breakdownParts: string[] = [];
+      if (allocatedCount > 0) breakdownParts.push(`${allocatedCount} sẵn xếp xe`);
+      if (submittedCount > 0) breakdownParts.push(`${submittedCount} chờ phân bổ`);
+      if (pendingCount > 0) breakdownParts.push(`${pendingCount} chờ duyệt`);
+      const warehouseLabel = Array.from(warehouseSet).join(', ') || 'Kho NPP';
 
       tasks.push({
-        id: `SO-${so.id.toString()}`,
-        entityId: so.id.toString(),
-        code: so.orderCode,
+        id: `SO-DAY-${startKey}`,
+        entityId: null,
+        code: `${count} đơn SO`,
         type: 'SALES_UNASSIGNED',
-        typeLabel: 'Đơn bán chờ xếp chuyến',
-        title: `Đơn ${so.retailer?.name || 'Đại lý'} (Chờ lên xe)`,
-        subtitle: `${so.warehouse?.name || 'Kho NPP'} · ${totalQty} ĐVT`,
-        status: so.status,
-        statusLabel: statusLabelMap[so.status] || so.status,
-        progress: progressMap[so.status] ?? 20,
+        typeLabel: 'Đơn bán chờ xếp chuyến (Gộp theo ngày)',
+        title: `Gộp ${count} đơn SO ngày ${String(sd).padStart(2, '0')}/${String(sm).padStart(2, '0')} · ${breakdownParts.join(', ')}`,
+        subtitle: `${warehouseLabel} · Tổng ${Math.round(totalQty * 100) / 100} ĐVT`,
+        status: allocatedCount === count ? 'ALLOCATED' : 'PENDING',
+        statusLabel: `${count} đơn chờ xe`,
+        progress: avgProgress,
         color: '#d97706',
-        startDate: toDateKey(startObj),
+        startDate: startKey,
         endDate: toDateKey(endObj),
-        assignee: so.warehouse?.name || 'Điều phối viên',
+        assignee: warehouseLabel,
         isAutoMonthly: false,
-        linkPath: so.status === 'ALLOCATED' ? '/logistics/delivery-trips' : '/sales/sales-orders',
+        linkPath: allocatedCount > 0 ? '/logistics/delivery-trips' : '/sales/sales-orders',
         meta: {
-          retailerName: so.retailer?.name || '',
-          warehouseName: so.warehouse?.name || '',
-          totalQty,
-          notes: so.deliveryNotes || '',
+          isGroupedOrders: true,
+          ordersCount: count,
+          allocatedCount,
+          submittedCount,
+          pendingCount,
+          warehouseName: warehouseLabel,
+          totalQty: Math.round(totalQty * 100) / 100,
+          orderCodes: orderSummaries.map((o) => o.orderCode),
+          orders: orderSummaries,
         },
       });
     }
@@ -1285,13 +1331,24 @@ export class ReportDataService {
     }
 
     // Filter tasks overlapping viewed month [monthStartKey .. monthEndKey]
-    let visibleTasks = tasks.filter((t) => {
+    const monthTasks = tasks.filter((t) => {
       const overlapsMonth = t.startDate <= monthEndKey && t.endDate >= monthStartKey;
       return overlapsMonth;
     });
 
+    const summary = {
+      total: monthTasks.length,
+      poCount: monthTasks.filter((t) => t.type === 'PO_INBOUND').length,
+      tripCount: monthTasks.filter((t) => t.type === 'DELIVERY_OUTBOUND').length,
+      unassignedSoCount: monthTasks
+        .filter((t) => t.type === 'SALES_UNASSIGNED')
+        .reduce((sum, t) => sum + Number(t.meta?.ordersCount || 1), 0),
+      countTaskCount: monthTasks.filter((t) => t.type === 'INVENTORY_COUNT').length,
+    };
+
+    let visibleTasks = monthTasks;
     if (filters.type && filters.type !== 'ALL') {
-      visibleTasks = visibleTasks.filter((t) => t.type === filters.type);
+      visibleTasks = monthTasks.filter((t) => t.type === filters.type);
     }
 
     const priorityOrder: Record<string, number> = {
@@ -1313,13 +1370,7 @@ export class ReportDataService {
       monthStartDate: monthStartKey,
       monthEndDate: monthEndKey,
       todayStr: todayKey,
-      summary: {
-        total: visibleTasks.length,
-        poCount: visibleTasks.filter((t) => t.type === 'PO_INBOUND').length,
-        tripCount: visibleTasks.filter((t) => t.type === 'DELIVERY_OUTBOUND').length,
-        unassignedSoCount: visibleTasks.filter((t) => t.type === 'SALES_UNASSIGNED').length,
-        countTaskCount: visibleTasks.filter((t) => t.type === 'INVENTORY_COUNT').length,
-      },
+      summary,
       tasks: visibleTasks,
     };
   }

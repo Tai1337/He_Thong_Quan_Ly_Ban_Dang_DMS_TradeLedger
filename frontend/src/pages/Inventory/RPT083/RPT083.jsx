@@ -12,6 +12,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { useInventoryRpt083 } from '../../../hooks/useInventoryRpt083';
+import { exportInventoryRpt083Excel } from '../../../services/api';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './RPT083.css';
 
@@ -70,14 +71,7 @@ const RPT083 = ({ user }) => {
   };
 
   const handleExport = () => {
-    const queryParams = new URLSearchParams({
-      ...filterForm,
-      distributorId
-    }).toString();
-
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
-    const exportUrl = `${API_URL}/inventory/rpt083/export?${queryParams}`;
-    window.open(exportUrl, '_blank');
+    exportInventoryRpt083Excel({ ...filterForm, distributorId }).catch(() => {});
   };
 
   const formatNumber = (num) => {
@@ -270,22 +264,24 @@ const RPT083 = ({ user }) => {
             <table className="dms-ledger-table rpt-table">
               <thead>
                 <tr>
-                  <th style={{ width: '44px' }}>#</th>
+                  <th style={{ minWidth: '48px' }}>#</th>
                   <th style={{ minWidth: '115px' }}>Mã SP</th>
-                  <th className="text-left" style={{ minWidth: '260px' }}>Tên sản phẩm</th>
-                  <th style={{ minWidth: '72px' }}>Loại</th>
-                  <th className="text-right">SL chẵn</th>
-                  <th className="text-right">SL lẻ</th>
-                  <th>ĐVT chẵn</th>
-                  <th>ĐVT lẻ</th>
-                  <th className="text-right">Tổng SL lẻ</th>
-                  <th className="text-right">Đơn giá</th>
-                  <th className="text-right">Thành tiền</th>
-                  <th className="text-right">SL chẵn TT</th>
-                  <th className="text-right">SL lẻ TT</th>
-                  <th>Trạng thái</th>
-                  {showLot && <th>Số lô</th>}
-                  {showLot && <th>Ngày SX</th>}
+                  <th className="text-left" style={{ minWidth: '250px' }}>Tên sản phẩm</th>
+                  <th style={{ minWidth: '68px' }}>Loại</th>
+                  <th className="text-right" style={{ minWidth: '82px' }}>SL chẵn</th>
+                  <th className="text-right" style={{ minWidth: '76px' }}>SL lẻ</th>
+                  <th style={{ minWidth: '84px' }}>ĐVT chẵn</th>
+                  <th style={{ minWidth: '78px' }}>ĐVT lẻ</th>
+                  <th className="text-right" style={{ minWidth: '96px' }}>Tổng SL lẻ</th>
+                  <th className="text-right" style={{ minWidth: '96px' }}>Đơn giá</th>
+                  <th className="text-right" style={{ minWidth: '115px' }}>Thành tiền</th>
+                  <th className="text-right" style={{ minWidth: '94px' }}>SL chẵn TT</th>
+                  <th className="text-right" style={{ minWidth: '86px' }}>SL lẻ TT</th>
+                  <th style={{ minWidth: '96px' }}>Trạng thái</th>
+                  {showLot && <th style={{ minWidth: '175px' }}>Số lô</th>}
+                  {showLot && <th style={{ minWidth: '125px' }}>Vị trí Pallet</th>}
+                  {showLot && <th style={{ minWidth: '105px' }}>Ngày SX</th>}
+                  {showLot && <th style={{ minWidth: '110px' }}>Hạn sử dụng</th>}
                 </tr>
               </thead>
               <tbody>
@@ -295,7 +291,7 @@ const RPT083 = ({ user }) => {
                     <td className="text-center">
                       <code className="rpt083-sku-code">{row.productCode}</code>
                     </td>
-                    <td className="text-left">{row.productName}</td>
+                    <td className="text-left rpt083-col-name">{row.productName}</td>
                     <td className="text-center">{row.type}</td>
                     <td className="text-right tabular-nums">{formatNumber(row.qtyBig)}</td>
                     <td className="text-right tabular-nums">{formatNumber(row.qtySmall)}</td>
@@ -316,7 +312,31 @@ const RPT083 = ({ user }) => {
                       </span>
                     </td>
                     {showLot && <td className="text-center">{row.lotNumber}</td>}
+                    {showLot && (
+                      <td className="text-center">
+                        {row.locationCode ? <code>{row.locationCode}</code> : '-'}
+                      </td>
+                    )}
                     {showLot && <td className="text-center">{row.mfgDate}</td>}
+                    {showLot && (
+                      <td className="text-center">
+                        <span
+                          style={{
+                            fontWeight: 600,
+                            color:
+                              row.expiryAlertLevel === 'EXPIRED'
+                                ? '#dc2626'
+                                : row.expiryAlertLevel === 'CRITICAL_30'
+                                ? '#ea580c'
+                                : row.expiryAlertLevel === 'WARNING_60'
+                                ? '#b45309'
+                                : '#1e293b',
+                          }}
+                        >
+                          {row.expDate || '-'}
+                        </span>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

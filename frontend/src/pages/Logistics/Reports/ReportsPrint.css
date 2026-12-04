@@ -130,9 +130,9 @@
   word-break: break-word;
 }
 
-/* Bảng dữ liệu in ấn chuẩn fixed table */
-.rpt-print-table,
-.rpt-table {
+/* Bảng dữ liệu in ấn chuẩn fixed table (CHỈ áp dụng trong .rpt-print-document để không ảnh hưởng bảng xem trên màn hình) */
+.rpt-print-document .rpt-print-table,
+.rpt-print-document .rpt-table {
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
@@ -143,10 +143,10 @@
   background-color: #ffffff;
 }
 
-.rpt-print-table th,
-.rpt-print-table td,
-.rpt-table th,
-.rpt-table td {
+.rpt-print-document .rpt-print-table th,
+.rpt-print-document .rpt-print-table td,
+.rpt-print-document .rpt-table th,
+.rpt-print-document .rpt-table td {
   border: 1px solid #cbd5e1 !important;
   padding: 6px 7px !important;
   vertical-align: middle;
@@ -154,8 +154,8 @@
   overflow-wrap: break-word;
 }
 
-.rpt-print-table th,
-.rpt-table th {
+.rpt-print-document .rpt-print-table th,
+.rpt-print-document .rpt-table th {
   background-color: #f1f5f9;
   color: #0f172a;
   font-weight: 700;
@@ -165,8 +165,8 @@
   letter-spacing: 0.02em;
 }
 
-.rpt-print-table tbody tr:nth-child(even),
-.rpt-table tbody tr:nth-child(even) {
+.rpt-print-document .rpt-print-table tbody tr:nth-child(even),
+.rpt-print-document .rpt-table tbody tr:nth-child(even) {
   background-color: #fafbfc;
 }
 

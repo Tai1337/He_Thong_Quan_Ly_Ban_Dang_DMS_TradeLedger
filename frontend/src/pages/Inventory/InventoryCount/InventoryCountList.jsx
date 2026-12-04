@@ -77,7 +77,9 @@ const InventoryCountList = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState({
     warehouseId: '',
-    countType: 'MONTHLY', // 'MONTHLY' hoặc 'BY_SKU'
+    countType: 'MONTHLY', // 'MONTHLY' | 'BY_SKU' | 'CYCLE'
+    isBlindCount: false,
+    cycleZone: '',
     notes: '',
   });
   const [creating, setCreating] = useState(false);
@@ -246,13 +248,21 @@ const InventoryCountList = () => {
       const payload = {
         warehouseId: createForm.warehouseId,
         countType: createForm.countType,
+        isBlindCount: Boolean(createForm.isBlindCount),
+        cycleZone: createForm.countType === 'CYCLE' ? createForm.cycleZone.trim() : undefined,
         notes: createForm.notes,
         ...(createForm.countType === 'BY_SKU' ? { skuIds: selectedSkuIds } : {}),
       };
 
       const newCount = await createInventoryCount(payload, 1);
       setShowCreateModal(false);
-      setCreateForm({ warehouseId: '', countType: 'MONTHLY', notes: '' });
+      setCreateForm({
+        warehouseId: '',
+        countType: 'MONTHLY',
+        isBlindCount: false,
+        cycleZone: '',
+        notes: '',
+      });
       setSelectedSkuIds([]);
 
       // Chuyển hướng ngay sang trang chi tiết đợt kiểm kê
@@ -820,7 +830,57 @@ const InventoryCountList = () => {
                     </span>
                   </div>
                 </label>
+
+                <label
+                  className={`type-radio-card ${
+                    createForm.countType === 'CYCLE' ? 'selected' : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="countType"
+                    value="CYCLE"
+                    checked={createForm.countType === 'CYCLE'}
+                    onChange={() =>
+                      setCreateForm({ ...createForm, countType: 'CYCLE' })
+                    }
+                  />
+                  <div className="radio-content">
+                    <span className="radio-title">Luân phiên theo Khu (Cycle Count)</span>
+                    <span className="radio-desc">
+                      Kiểm kê cuốn chiếu theo mã Khu vực (VD: A, B, KM, CL)
+                    </span>
+                  </div>
+                </label>
               </div>
+            </div>
+
+            {createForm.countType === 'CYCLE' && (
+              <div className="form-group">
+                <label className="form-label">Mã Khu vực kiểm kê luân phiên (Zone)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="VD: A, B, KM hoặc để trống để kiểm toàn kho"
+                  value={createForm.cycleZone}
+                  onChange={(e) =>
+                    setCreateForm({ ...createForm, cycleZone: e.target.value.toUpperCase() })
+                  }
+                />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={createForm.isBlindCount}
+                  onChange={(e) =>
+                    setCreateForm({ ...createForm, isBlindCount: e.target.checked })
+                  }
+                />
+                <span>Bật chế độ Kiểm kê mù (Blind Count — Ẩn tồn sổ sách với Thủ kho để đảm bảo khách quan)</span>
+              </label>
             </div>
 
             {/* BẢNG CHỌN SKU (Phương án A - Khi chọn Đột xuất theo SKU) */}

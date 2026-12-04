@@ -10,11 +10,10 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { PurchaseService } from './purchase.service';
-import { Public, RequireAuth } from '../../common/decorators/public.decorator';
+import { RequireAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
-@Public()
 @Controller()
 export class PurchaseController {
   constructor(private readonly purchaseService: PurchaseService) {}

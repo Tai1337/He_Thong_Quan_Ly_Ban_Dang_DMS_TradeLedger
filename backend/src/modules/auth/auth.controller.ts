@@ -16,6 +16,7 @@ import {
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -121,6 +122,7 @@ export class AuthController {
    * Lấy danh sách tất cả các vai trò
    */
   @Get('roles')
+  @Roles('ADMIN')
   async getRoles() {
     return this.authService.getAllRoles();
   }
@@ -129,6 +131,7 @@ export class AuthController {
    * Lấy toàn bộ danh mục Permission
    */
   @Get('permissions')
+  @Roles('ADMIN')
   async getPermissions() {
     return this.authService.getAllPermissions();
   }
@@ -137,6 +140,7 @@ export class AuthController {
    * Lấy danh sách ID quyền của một vai trò
    */
   @Get('roles/:id/permissions')
+  @Roles('ADMIN')
   async getRolePermissions(@Param('id') roleId: string) {
     return this.authService.getRolePermissions(roleId);
   }
@@ -145,6 +149,7 @@ export class AuthController {
    * Cập nhật danh sách quyền cho vai trò (Yêu cầu ADMIN)
    */
   @Put('roles/:id/permissions')
+  @Roles('ADMIN')
   async updateRolePermissions(
     @Param('id') roleId: string,
     @Body('permissionIds') permissionIds: string[],
@@ -156,6 +161,7 @@ export class AuthController {
    * Quản lý người dùng: Lấy danh sách users (lọc theo NPP & vai trò)
    */
   @Get('users')
+  @Roles('ADMIN')
   async getUsers(
     @Query('distributorId') distributorId?: string,
     @Query('roleCode') roleCode?: string,
@@ -168,6 +174,7 @@ export class AuthController {
    * Quản lý người dùng: Tạo tài khoản mới
    */
   @Post('users')
+  @Roles('ADMIN')
   async createUser(@Body() body: any) {
     return this.authService.createUser(body);
   }
@@ -176,6 +183,7 @@ export class AuthController {
    * Quản lý người dùng: Cập nhật thông tin, vai trò & NPP trực thuộc
    */
   @Put('users/:id')
+  @Roles('ADMIN')
   async updateUser(@Param('id') userId: string, @Body() body: any) {
     return this.authService.updateUser(userId, body);
   }
@@ -184,6 +192,7 @@ export class AuthController {
    * Quản lý người dùng: Khóa / Kích hoạt
    */
   @Patch('users/:id/toggle-status')
+  @Roles('ADMIN')
   async toggleUserStatus(@Param('id') userId: string) {
     return this.authService.toggleUserStatus(userId);
   }

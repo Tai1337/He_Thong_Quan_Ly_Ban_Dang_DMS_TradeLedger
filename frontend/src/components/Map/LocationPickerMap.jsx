@@ -85,10 +85,28 @@ export default function LocationPickerMap({
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    let switchedFallback = false;
+    const primaryTiles = L.tileLayer(
+      'https://mt{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}',
+      {
+        attribution: '&copy; Google Maps',
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20,
+      },
+    ).addTo(map);
+
+    primaryTiles.on('tileerror', () => {
+      if (switchedFallback) return;
+      switchedFallback = true;
+      map.removeLayer(primaryTiles);
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: '&copy; Esri World Street Map',
+          maxZoom: 19,
+        },
+      ).addTo(map);
+    });
 
     if (!readOnly) {
       map.on('click', (e) => {
