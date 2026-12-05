@@ -1,0 +1,2568 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config=testing/automation/playwright.config.ts"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/reports/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-staging",
+        "name": "chromium-staging",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-staging",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 60000,
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-staging"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../reports/html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "admin-rbac.spec.ts",
+      "file": "admin-rbac.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Admin, Users, Distributors & RBAC Module",
+          "file": "admin-rbac.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-ADM-001] Hiển thị danh sách người dùng và tìm kiếm theo username",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12054,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:21:18.830Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "141879e3cfd555d522f5-17ad2c3a2687ed1e794b",
+              "file": "admin-rbac.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-ADM-002] Validation khi Cấp tài khoản mới bỏ trống trường bắt buộc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9955,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:21:31.202Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "141879e3cfd555d522f5-affec44dd8df588fb121",
+              "file": "admin-rbac.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[TC-ADM-003] Ma trận Phân quyền hiển thị đủ 5 vai trò và chuyển xem chi tiết quyền",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7961,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:21:41.181Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "141879e3cfd555d522f5-f4744c7b7feba34002d5",
+              "file": "admin-rbac.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "[TC-ADM-004] Quản lý NPP hiển thị 3 NPP và kiểm tra validation Thêm Đại lý NPP mới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6227,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:21:49.165Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "141879e3cfd555d522f5-7421afe9387ab804ec31",
+              "file": "admin-rbac.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "[TC-ADM-005] Quản trị Web Bán Hàng chuyển đổi qua 4 tabs thành công",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5570,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:21:55.417Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "141879e3cfd555d522f5-b5b8dba5448e19d5b044",
+              "file": "admin-rbac.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "authentication.spec.ts",
+      "file": "authentication.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Authentication & Session Management",
+          "file": "authentication.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-001] Đăng nhập thành công với tài khoản Admin hợp lệ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3487,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:01.055Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-fa5787e84ce65de89df4",
+              "file": "authentication.spec.ts",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-002] Đăng nhập thất bại khi nhập sai mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6229,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:04.558Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-4e178ad57efd1cfa7cd5",
+              "file": "authentication.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-003] Đăng nhập thất bại khi tài khoản không tồn tại",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3055,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:10.811Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-4c97b02afaa67e7b3539",
+              "file": "authentication.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-004] Validation khi bỏ trống cả Tên đăng nhập và Mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2120,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:13.884Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-aeff4b45830e55edf933",
+              "file": "authentication.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-005] Validation khi chỉ nhập Tên đăng nhập và bỏ trống Mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3073,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:16.043Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-256c9957211d25d3da75",
+              "file": "authentication.spec.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-006] Bật/tắt hiển thị mật khẩu bằng nút con mắt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2404,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:19.146Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-c15702861c7e72ed9b01",
+              "file": "authentication.spec.ts",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-007] Click \"Quên mật khẩu?\" phải mở hộp thoại hoặc điều hướng hỗ trợ",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2918,
+                      "error": {
+                        "message": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts:77:97",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                          "column": 97,
+                          "line": 77
+                        },
+                        "snippet": " \u001b[90m 75 |\u001b[39m     \u001b[36mconst\u001b[39m hasDialog \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'[role=\"dialog\"], .modal-backdrop'\u001b[39m)\u001b[33m.\u001b[39misVisible()\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m \u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m     \u001b[36mconst\u001b[39m urlChanged \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39murl() \u001b[33m!==\u001b[39m beforeUrl\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 77 |\u001b[39m     expect(hasDialog \u001b[33m||\u001b[39m urlChanged\u001b[33m,\u001b[39m \u001b[32m'Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 78 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 79 |\u001b[39m\n \u001b[90m 80 |\u001b[39m   test(\u001b[32m'[TC-AUTH-008] Xem Hồ sơ cá nhân và Đăng xuất thành công'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page\u001b[33m,\u001b[39m loginPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                            "column": 97,
+                            "line": 77
+                          },
+                          "message": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  75 |     const hasDialog = await page.locator('[role=\"dialog\"], .modal-backdrop').isVisible().catch(() => false);\n  76 |     const urlChanged = page.url() !== beforeUrl;\n> 77 |     expect(hasDialog || urlChanged, 'Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng').toBe(true);\n     |                                                                                                 ^\n  78 |   });\n  79 |\n  80 |   test('[TC-AUTH-008] Xem Hồ sơ cá nhân và Đăng xuất thành công', async ({ page, loginPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts:77:97"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:21.569Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                        "column": 97,
+                        "line": 77
+                      }
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3685,
+                      "error": {
+                        "message": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts:77:97",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                          "column": 97,
+                          "line": 77
+                        },
+                        "snippet": " \u001b[90m 75 |\u001b[39m     \u001b[36mconst\u001b[39m hasDialog \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'[role=\"dialog\"], .modal-backdrop'\u001b[39m)\u001b[33m.\u001b[39misVisible()\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m \u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m     \u001b[36mconst\u001b[39m urlChanged \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39murl() \u001b[33m!==\u001b[39m beforeUrl\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 77 |\u001b[39m     expect(hasDialog \u001b[33m||\u001b[39m urlChanged\u001b[33m,\u001b[39m \u001b[32m'Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 78 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 79 |\u001b[39m\n \u001b[90m 80 |\u001b[39m   test(\u001b[32m'[TC-AUTH-008] Xem Hồ sơ cá nhân và Đăng xuất thành công'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page\u001b[33m,\u001b[39m loginPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                            "column": 97,
+                            "line": 77
+                          },
+                          "message": "Error: Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  75 |     const hasDialog = await page.locator('[role=\"dialog\"], .modal-backdrop').isVisible().catch(() => false);\n  76 |     const urlChanged = page.url() !== beforeUrl;\n> 77 |     expect(hasDialog || urlChanged, 'Quên mật khẩu? hiện không có phản hồi UI hoặc điều hướng').toBe(true);\n     |                                                                                                 ^\n  78 |   });\n  79 |\n  80 |   test('[TC-AUTH-008] Xem Hồ sơ cá nhân và Đăng xuất thành công', async ({ page, loginPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts:77:97"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:22:25.674Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\authentication-Authenticat-5f6ab-hoại-hoặc-điều-hướng-hỗ-trợ-chromium-staging-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\authentication.spec.ts",
+                        "column": 97,
+                        "line": 77
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-ef2e27fcf2ae4dedb70a",
+              "file": "authentication.spec.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-008] Xem Hồ sơ cá nhân và Đăng xuất thành công",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9186,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:30.675Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-68aed4e93e9c8070e49e",
+              "file": "authentication.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-009] Kiểm tra validation Đổi mật khẩu khi mật khẩu mới không khớp (không lưu thay đổi thật)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4387,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:40.187Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-27809391f8f18259e089",
+              "file": "authentication.spec.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-010] Truy cập các route nội bộ khi chưa đăng nhập bị redirect về /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8199,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:44.607Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "70f6afe7e350c931056e-1215df3280e21b98a8da",
+              "file": "authentication.spec.ts",
+              "line": 117,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "delivery.spec.ts",
+      "file": "delivery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Delivery & Logistics Module",
+          "file": "delivery.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-DEL-001] Hiển thị danh sách chuyến xe giao hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9365,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:22:52.860Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6be646c84a0e17f5bcd7-cd27629c896d9c7c4d17",
+              "file": "delivery.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-DEL-002] Mở chi tiết chuyến xe và kiểm tra bản đồ + chứng từ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10342,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:02.244Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6be646c84a0e17f5bcd7-b05607abd7ea442b6fc5",
+              "file": "delivery.spec.ts",
+              "line": 22,
+              "column": 3
+            },
+            {
+              "title": "[TC-DEL-003] Validation khi Khởi Tạo Chuyến Xe bỏ trống trường bắt buộc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6787,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:12.603Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6be646c84a0e17f5bcd7-e74d858368d6c2be7cab",
+              "file": "delivery.spec.ts",
+              "line": 34,
+              "column": 3
+            },
+            {
+              "title": "[TC-DEL-004] Kiểm tra hiển thị trạng thái VRP Engine trên trang chi tiết chuyến xe",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9410,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:19.415Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6be646c84a0e17f5bcd7-cfb4cc8b66e9793b94e6",
+              "file": "delivery.spec.ts",
+              "line": 46,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "inventory.spec.ts",
+      "file": "inventory.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Inventory Module",
+          "file": "inventory.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-INV-001] Hiển thị 4 Kho Logic và chuyển đổi lọc theo từng Kho Logic",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12770,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:28.866Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-ca39c45c583c7456e4f9",
+              "file": "inventory.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-002] Validation khi Thêm Kho Mới bỏ trống trường bắt buộc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6844,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:41.667Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-e9ed86371a2e1b7c4214",
+              "file": "inventory.spec.ts",
+              "line": 30,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-003] Sơ đồ Vị trí Kho 2D: chuyển chế độ hiển thị và tìm kiếm SKU",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6316,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:48.546Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-9a49b1166cab8a749a06",
+              "file": "inventory.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-004] Cảnh báo FEFO: kiểm tra phân loại 5 nhóm hạn sử dụng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7980,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:23:54.885Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-95dd4041a11eaaeb6d29",
+              "file": "inventory.spec.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-005] Kiểm kê kho hàng: lọc tab trạng thái và xem chi tiết phiếu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11766,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:02.886Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-b65a16492f5e33849587",
+              "file": "inventory.spec.ts",
+              "line": 63,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-006] Validation khi Mở Phiếu Kiểm Kê Mới bỏ trống dữ liệu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7671,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:14.675Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-0be6b9b7e21391b0179b",
+              "file": "inventory.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-007] Boundary: Lập Phiếu Điều Chỉnh với số lượng 0 không cho lưu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7279,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:22.369Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-21919a30debf7aa455d4",
+              "file": "inventory.spec.ts",
+              "line": 84,
+              "column": 3
+            },
+            {
+              "title": "[TC-INV-008] Nhật ký giao dịch kho và Báo cáo Tồn kho RPT083 tải thành công",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6733,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:29.668Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "491382254a121adeeb47-36ab97ad1ae6f60996f5",
+              "file": "inventory.spec.ts",
+              "line": 99,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "promotions.spec.ts",
+      "file": "promotions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Promotions & Claims Module",
+          "file": "promotions.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-PRO-001] Hiển thị Empty State và chuyển tab loại khuyến mãi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7961,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:36.457Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "50791752974ef4adecee-d09de75e975c7e366dab",
+              "file": "promotions.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-PRO-002] Validation khi Tạo khuyến mãi tùy chỉnh bỏ trống Tên chương trình",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7786,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:44.431Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "50791752974ef4adecee-62fdd0c09fa418f21235",
+              "file": "promotions.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[TC-PRO-003] Boundary: Kiểm tra nhập Tỷ lệ giảm ngoài khoảng 1-100% (-1 và 101)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7837,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:24:52.244Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "50791752974ef4adecee-c78e3042a0ca0815126e",
+              "file": "promotions.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "[TC-PRO-004] Danh sách hồ sơ Thu hồi Khuyến mãi hiển thị dữ liệu và nút Làm mới hoạt động",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9396,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:00.105Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "50791752974ef4adecee-caccce54bcd84836b8ef",
+              "file": "promotions.spec.ts",
+              "line": 57,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "purchase-orders.spec.ts",
+      "file": "purchase-orders.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Purchase Orders & Receiving Module",
+          "file": "purchase-orders.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-PO-001] Hiển thị danh sách PO và lọc theo trạng thái Chờ Admin duyệt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7662,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:09.557Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "773ded638e591cedcd20-cd5e3cd60b1f7aed145c",
+              "file": "purchase-orders.spec.ts",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "[TC-PO-002] Mở chi tiết đơn PO và kiểm tra thông tin NCC, dòng hàng, lịch sử",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8642,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:17.241Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "773ded638e591cedcd20-3d0b3c44d1e0dba7a6f0",
+              "file": "purchase-orders.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[TC-PO-003] Business Logic: Lập PO khi Header chọn \"Toàn hệ thống (ALL)\" không được gây lỗi 500 BigInt",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8878,
+                      "error": {
+                        "message": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m",
+                        "stack": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts:46:87",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                          "column": 87,
+                          "line": 46
+                        },
+                        "snippet": " \u001b[90m 44 |\u001b[39m     \u001b[36mawait\u001b[39m poPage\u001b[33m.\u001b[39mgotoCreate()\u001b[33m;\u001b[39m\n \u001b[90m 45 |\u001b[39m     \u001b[36mawait\u001b[39m authenticatedPage\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m1500\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 46 |\u001b[39m     expect(serverErrors\u001b[33m,\u001b[39m \u001b[32m`Phát hiện lỗi 500 từ API: ${JSON.stringify(serverErrors)}`\u001b[39m)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 47 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 48 |\u001b[39m\n \u001b[90m 49 |\u001b[39m   test(\u001b[32m'[TC-PO-004] Validation: Nút Lưu bản nháp và Lưu & Gửi Admin duyệt bị khóa khi 0 SKU'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                            "column": 87,
+                            "line": 46
+                          },
+                          "message": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:31.930Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m\n\n  44 |     await poPage.gotoCreate();\n  45 |     await authenticatedPage.waitForTimeout(1500);\n> 46 |     expect(serverErrors, `Phát hiện lỗi 500 từ API: ${JSON.stringify(serverErrors)}`).toHaveLength(0);\n     |                                                                                       ^\n  47 |   });\n  48 |\n  49 |   test('[TC-PO-004] Validation: Nút Lưu bản nháp và Lưu & Gửi Admin duyệt bị khóa khi 0 SKU', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts:46:87"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:25.905Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                        "column": 87,
+                        "line": 46
+                      }
+                    },
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8664,
+                      "error": {
+                        "message": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m",
+                        "stack": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts:46:87",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                          "column": 87,
+                          "line": 46
+                        },
+                        "snippet": " \u001b[90m 44 |\u001b[39m     \u001b[36mawait\u001b[39m poPage\u001b[33m.\u001b[39mgotoCreate()\u001b[33m;\u001b[39m\n \u001b[90m 45 |\u001b[39m     \u001b[36mawait\u001b[39m authenticatedPage\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m1500\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 46 |\u001b[39m     expect(serverErrors\u001b[33m,\u001b[39m \u001b[32m`Phát hiện lỗi 500 từ API: ${JSON.stringify(serverErrors)}`\u001b[39m)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 47 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 48 |\u001b[39m\n \u001b[90m 49 |\u001b[39m   test(\u001b[32m'[TC-PO-004] Validation: Nút Lưu bản nháp và Lưu & Gửi Admin duyệt bị khóa khi 0 SKU'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                            "column": 87,
+                            "line": 46
+                          },
+                          "message": "Error: Phát hiện lỗi 500 từ API: [{\"status\":500,\"url\":\"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\",\"body\":\"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\"}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m0\u001b[39m\nReceived length: \u001b[31m1\u001b[39m\nReceived array:  \u001b[31m[{\"body\": \"{\\\"error\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"message\\\":\\\"Cannot convert ALL to a BigInt\\\",\\\"statusCode\\\":500,\\\"timestamp\\\":\\\"2026-12-05T15:25:42.985Z\\\"}\", \"status\": 500, \"url\": \"https://dms-tradeledger-backend-staging.onrender.com/api/purchase-orders/replenishment-suggestions?distributorId=ALL&warehouseId=1\"}]\u001b[39m\n\n  44 |     await poPage.gotoCreate();\n  45 |     await authenticatedPage.waitForTimeout(1500);\n> 46 |     expect(serverErrors, `Phát hiện lỗi 500 từ API: ${JSON.stringify(serverErrors)}`).toHaveLength(0);\n     |                                                                                       ^\n  47 |   });\n  48 |\n  49 |   test('[TC-PO-004] Validation: Nút Lưu bản nháp và Lưu & Gửi Admin duyệt bị khóa khi 0 SKU', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts:46:87"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:25:36.650Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\purchase-orders-Purchase-O-7c8b9-ông-được-gây-lỗi-500-BigInt-chromium-staging-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\purchase-orders.spec.ts",
+                        "column": 87,
+                        "line": 46
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "773ded638e591cedcd20-adcd621f70a5efa2ea41",
+              "file": "purchase-orders.spec.ts",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "[TC-PO-004] Validation: Nút Lưu bản nháp và Lưu & Gửi Admin duyệt bị khóa khi 0 SKU",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7731,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:46.751Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "773ded638e591cedcd20-b7d1d871fed75f96b82b",
+              "file": "purchase-orders.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "[TC-PO-005] Nhập kho D+3 hiển thị danh sách chuyến xe INBOUND và bộ lọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8763,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:25:54.771Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "773ded638e591cedcd20-fb88b76249e1af6812c0",
+              "file": "purchase-orders.spec.ts",
+              "line": 56,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "reports-operations.spec.ts",
+      "file": "reports-operations.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Dashboard, Operations & Financial Reports",
+          "file": "reports-operations.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-RPT-001] Tìm nhanh Ctrl+K điều hướng tới RPT057 và chuyển đổi NPP trên Header",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6881,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:26:03.582Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e4946ea4946cab9b6fd3-e7796980c747da6cbdda",
+              "file": "reports-operations.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "[TC-RPT-002] Lập tuyến bán hàng (MCP) và Biểu đồ tiến độ (Gantt) tải thành công",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10310,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:26:10.480Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e4946ea4946cab9b6fd3-74cc54c47a5b3404c27b",
+              "file": "reports-operations.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-RPT-003] Báo cáo RPT057 và RPT061 tải bảng, biểu đồ và chuyển tab",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17353,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:26:20.807Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e4946ea4946cab9b6fd3-d2aca779cddade2b49fe",
+              "file": "reports-operations.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[TC-RPT-004] Tất cả 5 báo cáo Tài chính tải thành công không có lỗi HTTP 4xx/5xx",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 21216,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:26:38.183Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e4946ea4946cab9b6fd3-a31bdcab4b1255081dfe",
+              "file": "reports-operations.spec.ts",
+              "line": 39,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "sales-orders.spec.ts",
+      "file": "sales-orders.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Sales Orders Module",
+          "file": "sales-orders.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-SO-001] Hiển thị danh sách Đơn bán hàng và các thẻ KPI",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7084,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:26:59.455Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-6bc37cb58ef29630a135",
+              "file": "sales-orders.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-002] Lọc theo tab Đủ tồn / Thiếu tồn và tìm kiếm theo mã SO",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8476,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:27:06.554Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-bdfe2902a99aad179553",
+              "file": "sales-orders.spec.ts",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-003] Tìm kiếm mã đơn SO không tồn tại hiển thị Empty State an toàn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7725,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:27:15.048Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-fc1febdf1f097f38bd7f",
+              "file": "sales-orders.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-004] Phân trang và thay đổi số dòng hiển thị trên danh sách SO",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 27026,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m10\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m10\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:69:44",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 44,
+                          "line": 69
+                        },
+                        "snippet": " \u001b[90m 67 |\u001b[39m     \u001b[36mawait\u001b[39m soPage\u001b[33m.\u001b[39mpageSizeSelect\u001b[33m.\u001b[39mselectOption(\u001b[32m'20'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m expect(soPage\u001b[33m.\u001b[39mtableRows\u001b[33m.\u001b[39mnth(\u001b[35m10\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m20_000\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 69 |\u001b[39m     expect(\u001b[36mawait\u001b[39m soPage\u001b[33m.\u001b[39mtableRows\u001b[33m.\u001b[39mcount())\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m10\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m\n \u001b[90m 72 |\u001b[39m   test(\u001b[32m'[TC-SO-005] Validation khi tạo đơn SO (BH_BM1) nhưng chưa chọn sản phẩm'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 44,
+                            "line": 69
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m10\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  67 |     await soPage.pageSizeSelect.selectOption('20');\n  68 |     await expect(soPage.tableRows.nth(10)).toBeVisible({ timeout: 20_000 });\n> 69 |     expect(await soPage.tableRows.count()).toBeGreaterThan(10);\n     |                                            ^\n  70 |   });\n  71 |\n  72 |   test('[TC-SO-005] Validation khi tạo đơn SO (BH_BM1) nhưng chưa chọn sản phẩm', async ({ authenticatedPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:69:44"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:27:22.792Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--5c7f3--hiển-thị-trên-danh-sách-SO-chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--5c7f3--hiển-thị-trên-danh-sách-SO-chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--5c7f3--hiển-thị-trên-danh-sách-SO-chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 44,
+                        "line": 69
+                      }
+                    },
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18547,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:27:51.708Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-984b668ae757c5fbeceb",
+              "file": "sales-orders.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-005] Validation khi tạo đơn SO (BH_BM1) nhưng chưa chọn sản phẩm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9421,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:28:10.957Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-e56fa939bc23350587ec",
+              "file": "sales-orders.spec.ts",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-006] Boundary: Kiểm tra nhập số lượng 0 và -1 khi tạo đơn SO (BH_BM1)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9233,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:28:20.404Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-3bd71a78d72e878469b4",
+              "file": "sales-orders.spec.ts",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-007] UI: Kiểm tra thêm dòng sản phẩm và cột \"Thành tiền\" không bị cắt chữ trong modal BH_BM1",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 9402,
+                      "error": {
+                        "message": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:111:96",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 96,
+                          "line": 111
+                        },
+                        "snippet": " \u001b[90m 109 |\u001b[39m       \u001b[36mreturn\u001b[39m rect\u001b[33m.\u001b[39mright \u001b[33m>\u001b[39m modalRect\u001b[33m.\u001b[39mright \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m \u001b[33m||\u001b[39m th\u001b[33m.\u001b[39mscrollWidth \u001b[33m>\u001b[39m th\u001b[33m.\u001b[39mclientWidth \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 110 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 111 |\u001b[39m     expect(hasOverflow\u001b[33m,\u001b[39m \u001b[32m'Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 112 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 113 |\u001b[39m\n \u001b[90m 114 |\u001b[39m   test(\u001b[32m'[TC-SO-008] Business Logic: Mở chi tiết SO khi Header đang chọn \"Toàn hệ thống (Tất cả NPP)\"'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 96,
+                            "line": 111
+                          },
+                          "message": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  109 |       return rect.right > modalRect.right + 1 || th.scrollWidth > th.clientWidth + 1;\n  110 |     });\n> 111 |     expect(hasOverflow, 'Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị').toBe(false);\n      |                                                                                                ^\n  112 |   });\n  113 |\n  114 |   test('[TC-SO-008] Business Logic: Mở chi tiết SO khi Header đang chọn \"Toàn hệ thống (Tất cả NPP)\"', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:111:96"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:28:29.665Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 96,
+                        "line": 111
+                      }
+                    },
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6702,
+                      "error": {
+                        "message": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:111:96",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 96,
+                          "line": 111
+                        },
+                        "snippet": " \u001b[90m 109 |\u001b[39m       \u001b[36mreturn\u001b[39m rect\u001b[33m.\u001b[39mright \u001b[33m>\u001b[39m modalRect\u001b[33m.\u001b[39mright \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m \u001b[33m||\u001b[39m th\u001b[33m.\u001b[39mscrollWidth \u001b[33m>\u001b[39m th\u001b[33m.\u001b[39mclientWidth \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 110 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 111 |\u001b[39m     expect(hasOverflow\u001b[33m,\u001b[39m \u001b[32m'Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 112 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 113 |\u001b[39m\n \u001b[90m 114 |\u001b[39m   test(\u001b[32m'[TC-SO-008] Business Logic: Mở chi tiết SO khi Header đang chọn \"Toàn hệ thống (Tất cả NPP)\"'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 96,
+                            "line": 111
+                          },
+                          "message": "Error: Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  109 |       return rect.right > modalRect.right + 1 || th.scrollWidth > th.clientWidth + 1;\n  110 |     });\n> 111 |     expect(hasOverflow, 'Cột \"Thành tiền\" trong modal Tạo SO bị tràn/cắt khỏi khung hiển thị').toBe(false);\n      |                                                                                                ^\n  112 |   });\n  113 |\n  114 |   test('[TC-SO-008] Business Logic: Mở chi tiết SO khi Header đang chọn \"Toàn hệ thống (Tất cả NPP)\"', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:111:96"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:28:40.179Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--8d273--cắt-chữ-trong-modal-BH-BM1-chromium-staging-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 96,
+                        "line": 111
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-2358e0b7b91b04e083ff",
+              "file": "sales-orders.spec.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-008] Business Logic: Mở chi tiết SO khi Header đang chọn \"Toàn hệ thống (Tất cả NPP)\"",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 21989,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:120:73",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 73,
+                          "line": 120
+                        },
+                        "snippet": " \u001b[90m 118 |\u001b[39m     \u001b[36mconst\u001b[39m errorVisible \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m authenticatedPage\u001b[33m.\u001b[39mgetByText(\u001b[35m/Cannot convert ALL to a BigInt/i\u001b[39m)\u001b[33m.\u001b[39misVisible()\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m \u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 119 |\u001b[39m     expect(errorVisible\u001b[33m,\u001b[39m \u001b[32m'Lỗi \"Cannot convert ALL to a BigInt\" khi xem chi tiết SO ở chế độ Tất cả NPP'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 120 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authenticatedPage\u001b[33m.\u001b[39mgetByText(\u001b[35m/CHI TIẾT ĐƠN BÁN HÀNG/i\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 121 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 122 |\u001b[39m\n \u001b[90m 123 |\u001b[39m   test(\u001b[32m'[TC-SO-009] Chi tiết SO theo NPP-TEST và kiểm tra bảng sản phẩm không bị tràn ngang'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 73,
+                            "line": 120
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n\n\n  118 |     const errorVisible = await authenticatedPage.getByText(/Cannot convert ALL to a BigInt/i).isVisible().catch(() => false);\n  119 |     expect(errorVisible, 'Lỗi \"Cannot convert ALL to a BigInt\" khi xem chi tiết SO ở chế độ Tất cả NPP').toBe(false);\n> 120 |     await expect(authenticatedPage.getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)).toBeVisible();\n      |                                                                         ^\n  121 |   });\n  122 |\n  123 |   test('[TC-SO-009] Chi tiết SO theo NPP-TEST và kiểm tra bảng sản phẩm không bị tràn ngang', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:120:73"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:28:48.341Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 73,
+                        "line": 120
+                      }
+                    },
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 22238,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:120:73",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 73,
+                          "line": 120
+                        },
+                        "snippet": " \u001b[90m 118 |\u001b[39m     \u001b[36mconst\u001b[39m errorVisible \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m authenticatedPage\u001b[33m.\u001b[39mgetByText(\u001b[35m/Cannot convert ALL to a BigInt/i\u001b[39m)\u001b[33m.\u001b[39misVisible()\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m \u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 119 |\u001b[39m     expect(errorVisible\u001b[33m,\u001b[39m \u001b[32m'Lỗi \"Cannot convert ALL to a BigInt\" khi xem chi tiết SO ở chế độ Tất cả NPP'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 120 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authenticatedPage\u001b[33m.\u001b[39mgetByText(\u001b[35m/CHI TIẾT ĐƠN BÁN HÀNG/i\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 121 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 122 |\u001b[39m\n \u001b[90m 123 |\u001b[39m   test(\u001b[32m'[TC-SO-009] Chi tiết SO theo NPP-TEST và kiểm tra bảng sản phẩm không bị tràn ngang'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ authenticatedPage\u001b[33m,\u001b[39m shellPage }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 73,
+                            "line": 120
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)\u001b[22m\n\n\n  118 |     const errorVisible = await authenticatedPage.getByText(/Cannot convert ALL to a BigInt/i).isVisible().catch(() => false);\n  119 |     expect(errorVisible, 'Lỗi \"Cannot convert ALL to a BigInt\" khi xem chi tiết SO ở chế độ Tất cả NPP').toBe(false);\n> 120 |     await expect(authenticatedPage.getByText(/CHI TIẾT ĐƠN BÁN HÀNG/i)).toBeVisible();\n      |                                                                         ^\n  121 |   });\n  122 |\n  123 |   test('[TC-SO-009] Chi tiết SO theo NPP-TEST và kiểm tra bảng sản phẩm không bị tràn ngang', async ({ authenticatedPage, shellPage }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:120:73"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:29:11.696Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--14b0e-n-Toàn-hệ-thống-Tất-cả-NPP--chromium-staging-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 73,
+                        "line": 120
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-9ee4b877d1d80a9efaa9",
+              "file": "sales-orders.spec.ts",
+              "line": 114,
+              "column": 3
+            },
+            {
+              "title": "[TC-SO-009] Chi tiết SO theo NPP-TEST và kiểm tra bảng sản phẩm không bị tràn ngang",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 9532,
+                      "error": {
+                        "message": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:134:105",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 105,
+                          "line": 134
+                        },
+                        "snippet": " \u001b[90m 132 |\u001b[39m       \u001b[36mreturn\u001b[39m tbl\u001b[33m.\u001b[39mscrollWidth \u001b[33m>\u001b[39m tbl\u001b[33m.\u001b[39mparentElement\u001b[33m.\u001b[39mclientWidth \u001b[33m+\u001b[39m \u001b[35m2\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 133 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 134 |\u001b[39m     expect(tableClipped\u001b[33m,\u001b[39m \u001b[32m'Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 135 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 136 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 137 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 105,
+                            "line": 134
+                          },
+                          "message": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  132 |       return tbl.scrollWidth > tbl.parentElement.clientWidth + 2;\n  133 |     });\n> 134 |     expect(tableClipped, 'Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải').toBe(false);\n      |                                                                                                         ^\n  135 |   });\n  136 | });\n  137 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:134:105"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:29:35.172Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 105,
+                        "line": 134
+                      }
+                    },
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8725,
+                      "error": {
+                        "message": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:134:105",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                          "column": 105,
+                          "line": 134
+                        },
+                        "snippet": " \u001b[90m 132 |\u001b[39m       \u001b[36mreturn\u001b[39m tbl\u001b[33m.\u001b[39mscrollWidth \u001b[33m>\u001b[39m tbl\u001b[33m.\u001b[39mparentElement\u001b[33m.\u001b[39mclientWidth \u001b[33m+\u001b[39m \u001b[35m2\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 133 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 134 |\u001b[39m     expect(tableClipped\u001b[33m,\u001b[39m \u001b[32m'Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 135 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 136 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 137 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                            "column": 105,
+                            "line": 134
+                          },
+                          "message": "Error: Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  132 |       return tbl.scrollWidth > tbl.parentElement.clientWidth + 2;\n  133 |     });\n> 134 |     expect(tableClipped, 'Bảng danh sách sản phẩm trong Chi tiết SO bị tràn ngang và cắt mất cột phải').toBe(false);\n      |                                                                                                         ^\n  135 |   });\n  136 | });\n  137 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts:134:105"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-05T15:29:45.825Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\test-results\\sales-orders-Sales-Orders--91e28-ản-phẩm-không-bị-tràn-ngang-chromium-staging-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\sales-orders.spec.ts",
+                        "column": 105,
+                        "line": 134
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1d1051127fa5f5ede33d-430c00de0170b5b15b92",
+              "file": "sales-orders.spec.ts",
+              "line": 123,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "web-shop.spec.ts",
+      "file": "web-shop.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Web Shop Public & Auth Portal",
+          "file": "web-shop.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-SHOP-001] Trang chủ Web Shop tải thành công và lọc theo Kho NPP",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3514,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:29:55.758Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0f4ad2e60f9d46325b33-43734fcb266f22414e9b",
+              "file": "web-shop.spec.ts",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "[TC-SHOP-002] Validation form đăng nhập Web Shop khi bỏ trống hoặc nhập sai SĐT/Mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5058,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:29:59.539Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0f4ad2e60f9d46325b33-6e2c195171b96212def1",
+              "file": "web-shop.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "[TC-SHOP-003] Boundary: Đăng ký tài khoản B2B không cho qua Bước 1 khi mật khẩu < 6 ký tự",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-staging",
+                  "projectName": "chromium-staging",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3846,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:30:04.618Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0f4ad2e60f9d46325b33-a0adef17ebccc309cad4",
+              "file": "web-shop.spec.ts",
+              "line": 42,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T15:21:17.926Z",
+    "duration": 530788.651,
+    "expected": 46,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 1
+  }
+}

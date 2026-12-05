@@ -1,0 +1,6 @@
+automation/.env
+automation/.env.*
+!automation/.env.example
+automation/node_modules/
+reports/html/
+reports/test-results/
