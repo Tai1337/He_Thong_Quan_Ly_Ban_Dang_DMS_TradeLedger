@@ -4,3 +4,5 @@ automation/.env.*
 automation/node_modules/
 reports/html/
 reports/test-results/
+reports/**/html/
+reports/**/test-results/
