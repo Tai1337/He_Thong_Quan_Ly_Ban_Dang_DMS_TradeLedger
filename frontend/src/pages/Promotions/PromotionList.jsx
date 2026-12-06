@@ -92,7 +92,13 @@ export default function PromotionList() {
   }, []);
 
   useEffect(() => {
-    fetchPromotions();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchPromotions();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchPromotions]);
 
   const handleToggleStatus = async (promo) => {

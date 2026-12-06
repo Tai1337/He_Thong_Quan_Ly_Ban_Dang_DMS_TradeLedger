@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Truck,
@@ -87,7 +87,7 @@ export default function DeliveryTripDetail() {
   const [optimizeDepartureTime, setOptimizeDepartureTime] = useState('08:00');
   const [lastOptimizeReport, setLastOptimizeReport] = useState(null);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     if (!id) return;
     setLoading(true);
     setMapLoading(true);
@@ -108,14 +108,24 @@ export default function DeliveryTripDetail() {
       setLoading(false);
       setMapLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
     getRouteOptimizerHealth()
-      .then((res) => setEngineHealth(res))
-      .catch(() => setEngineHealth({ online: false }));
-  }, [id]);
+      .then((res) => {
+        if (active) setEngineHealth(res);
+      })
+      .catch(() => {
+        if (active) setEngineHealth({ online: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, [loadData]);
 
   const handleOptimizeTripRoute = async () => {
     if (!trip) return;
