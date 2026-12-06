@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --parallel --filter dms-npp-backend --filter dms-npp-frontend dev",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:web": "pnpm --parallel --filter dms-npp-backend --filter dms-npp-frontend dev",
     "dev:backend": "pnpm --filter dms-npp-backend dev",
     "dev:frontend": "pnpm --filter dms-npp-frontend dev",
     "dev:vrp": ".\\vrp-engine\\.venv\\Scripts\\uvicorn.exe main:app --app-dir vrp-engine --host 0.0.0.0 --port 8001 --reload",

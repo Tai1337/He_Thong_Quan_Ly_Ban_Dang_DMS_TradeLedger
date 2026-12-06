@@ -24,7 +24,7 @@ const isPublicOrCustomerUrl = (url) => {
     path.includes('/media/registration-') ||
     path.includes('/payments/orders/') ||
     path.includes('/payments/sandbox/') ||
-    path.includes('/health')
+    /\/api\/health(\?|$)/.test(path)
   );
 };
 
