@@ -273,8 +273,11 @@ export default function DeliveryMap({
     });
 
     // Vẽ đường tuyến đường phố thực tế (OSRM Routing Machine)
+    let cancelled = false;
     if (showRoute && routingCoords.length > 1) {
-      setRouteInfo((prev) => ({ ...prev, loading: true }));
+      Promise.resolve().then(() => {
+        if (!cancelled) setRouteInfo((prev) => ({ ...prev, loading: true }));
+      });
       // Định dạng OSRM: lng,lat;lng,lat...
       const coordsString = routingCoords.map((c) => `${c[0]},${c[1]}`).join(';');
       const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordsString}?overview=full&geometries=geojson`;
@@ -282,6 +285,7 @@ export default function DeliveryMap({
       fetch(osrmUrl)
         .then((res) => res.json())
         .then((data) => {
+          if (cancelled) return;
           if (data && data.code === 'Ok' && data.routes && data.routes[0]) {
             const primaryRoute = data.routes[0];
             const coordinates = primaryRoute.geometry.coordinates.map((c) => [c[1], c[0]]);
@@ -311,10 +315,13 @@ export default function DeliveryMap({
           fallbackPolyline();
         });
     } else {
-      setRouteInfo({ distanceKm: 0, durationMin: 0, loading: false });
+      Promise.resolve().then(() => {
+        if (!cancelled) setRouteInfo({ distanceKm: 0, durationMin: 0, loading: false });
+      });
     }
 
     function fallbackPolyline() {
+      if (cancelled) return;
       if (routeLayerRef.current) routeLayerRef.current.remove();
       routeLayerRef.current = L.polyline(latLngs, {
         color: '#2563eb',
@@ -331,6 +338,10 @@ export default function DeliveryMap({
       const bounds = L.latLngBounds(latLngs);
       map.fitBounds(bounds, { padding: [40, 40] });
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [stops, showRoute, warehouseCoords, warehouseName]);
 
   // Tạo Google Maps multi-stop URL cho tài xế dẫn đường

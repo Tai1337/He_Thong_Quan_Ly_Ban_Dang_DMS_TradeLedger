@@ -100,11 +100,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       // Ngắt kết nối socket của client cũ sau khi đã flush gói FORCE_LOGOUT
       const clientSocket = this.server.sockets.sockets.get(existingSocketId);
       if (clientSocket) {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
           if (clientSocket.connected) {
             clientSocket.disconnect(true);
           }
         }, 150);
+        timer.unref?.();
       }
     }
   }

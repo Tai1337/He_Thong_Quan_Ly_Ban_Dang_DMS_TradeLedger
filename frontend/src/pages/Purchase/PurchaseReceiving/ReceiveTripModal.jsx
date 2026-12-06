@@ -15,7 +15,10 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen && trip) {
+    if (!isOpen || !trip) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       const today = new Date().toISOString().slice(0, 10);
       const defaultExp = new Date();
       defaultExp.setFullYear(defaultExp.getFullYear() + 1);
@@ -42,7 +45,10 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
       setRows(initialRows);
       setNotes('');
       setError('');
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, trip]);
 
   if (!isOpen || !trip) return null;
@@ -197,8 +203,8 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
               Tổng số dòng kiểm đếm: <strong>{rows.length}</strong>
             </span>
             {!isCompletedTrip && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="btn-fill-all"
                 onClick={handleFillAllRemaining}
               >
@@ -247,7 +253,7 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
                         {row.isSplitRow ? '-' : row.quantityRemaining}
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <input 
+                        <input
                           type="number"
                           className="input-qty-receive"
                           min={0}
@@ -257,7 +263,7 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
                         />
                       </td>
                       <td>
-                        <input 
+                        <input
                           type="text"
                           className="input-lot"
                           disabled={isCompletedTrip}
@@ -267,7 +273,7 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
                         />
                       </td>
                       <td>
-                        <input 
+                        <input
                           type="date"
                           className="input-date"
                           disabled={isCompletedTrip}
@@ -276,7 +282,7 @@ const ReceiveTripModal = ({ isOpen, trip, onClose, onSuccess }) => {
                         />
                       </td>
                       <td>
-                        <input 
+                        <input
                           type="date"
                           className="input-date"
                           disabled={isCompletedTrip}

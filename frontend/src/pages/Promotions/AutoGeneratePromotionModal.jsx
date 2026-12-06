@@ -27,10 +27,10 @@ export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess 
 
   useEffect(() => {
     if (!isOpen) return;
-    setError('');
     let isMounted = true;
 
     const load = async () => {
+      setError('');
       try {
         const [prodRes, clearanceRes] = await Promise.all([
           getProducts({ limit: 150 }).catch(() => ({ data: [] })),
@@ -47,7 +47,9 @@ export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess 
         // ignore background fetch error
       }
     };
-    load();
+    Promise.resolve().then(() => {
+      if (isMounted) load();
+    });
     return () => {
       isMounted = false;
     };

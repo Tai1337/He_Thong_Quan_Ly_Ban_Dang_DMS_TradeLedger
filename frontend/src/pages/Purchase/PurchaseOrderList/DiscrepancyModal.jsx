@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getPurchaseOrderDiscrepancies } from '../../../services/api';
 import './DiscrepancyModal.css';
@@ -8,7 +8,7 @@ const DiscrepancyModal = ({ isOpen, onClose }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -19,13 +19,18 @@ const DiscrepancyModal = ({ isOpen, onClose }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      loadData();
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, loadData]);
 
   if (!isOpen) return null;
 

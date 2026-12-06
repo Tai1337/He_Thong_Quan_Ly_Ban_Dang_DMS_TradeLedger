@@ -40,35 +40,49 @@ export default function TripReportPrintModal({
   );
 
   useEffect(() => {
-    setSelectedOrderId(initialOrder?.id ? String(initialOrder.id) : 'ALL');
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) setSelectedOrderId(initialOrder?.id ? String(initialOrder.id) : 'ALL');
+    });
+    return () => {
+      active = false;
+    };
   }, [initialOrder, isOpen, reportType]);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    let mounted = true;
+
     if (initialTrip) {
-      setTrip(initialTrip);
-      setError('');
-      return;
+      Promise.resolve().then(() => {
+        if (!mounted) return;
+        setTrip(initialTrip);
+        setError('');
+      });
+      return () => {
+        mounted = false;
+      };
     }
 
     if (!tripId) return;
 
-    let mounted = true;
-    setLoading(true);
-    setError('');
-
-    getDeliveryTripDetail(tripId)
-      .then((data) => {
-        if (mounted) setTrip(data);
-      })
-      .catch((err) => {
-        console.error(err);
-        if (mounted) setError(err.message || 'Không thể tải dữ liệu chứng từ chuyến xe');
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+    Promise.resolve().then(() => {
+      if (!mounted) return;
+      setLoading(true);
+      setError('');
+      getDeliveryTripDetail(tripId)
+        .then((data) => {
+          if (mounted) setTrip(data);
+        })
+        .catch((err) => {
+          console.error(err);
+          if (mounted) setError(err.message || 'Không thể tải dữ liệu chứng từ chuyến xe');
+        })
+        .finally(() => {
+          if (mounted) setLoading(false);
+        });
+    });
 
     return () => {
       mounted = false;

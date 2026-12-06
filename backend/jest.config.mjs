@@ -44,6 +44,8 @@ const config = {
   },
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
+  maxWorkers: 2,
+  setupFilesAfterEnv: ['<rootDir>/../jest.setup.ts'],
 };
 
 export default config;

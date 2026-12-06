@@ -1,0 +1,1661 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.batch-001.config.ts"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.batch-001.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-001/authentication",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/reports/batch-001/authentication/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-001/authentication",
+        "testIgnore": [],
+        "testMatch": [
+          "/batch-001-.*\\.spec\\.ts$/"
+        ],
+        "timeout": 75000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 75000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "browserName": "chromium",
+          "channel": "chrome",
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 45000,
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "batch-001-auth-api.spec.ts",
+      "file": "batch-001-auth-api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authentication API, Boundary, Security & Data Integrity",
+          "file": "batch-001-auth-api.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-006] Refresh Token Rotation cấp cặp token mới và thu hồi phiên khi phát hiện tái sử dụng token cũ",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 5847,
+                      "error": {
+                        "message": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:54:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                          "column": 7,
+                          "line": 54
+                        },
+                        "snippet": " \u001b[90m 52 |\u001b[39m       reuseRes\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 53 |\u001b[39m       \u001b[32m'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m401\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m\n \u001b[90m 56 |\u001b[39m     \u001b[90m// 3. Even refreshToken_2 should now be revoked after reuse detection\u001b[39m\n \u001b[90m 57 |\u001b[39m     \u001b[36mconst\u001b[39m afterRevokeRes \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mpost(\u001b[32m`${API}/auth/refresh`\u001b[39m\u001b[33m,\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                            "column": 7,
+                            "line": 54
+                          },
+                          "message": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  52 |       reuseRes.status(),\n  53 |       'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)',\n> 54 |     ).toBe(401);\n     |       ^\n  55 |\n  56 |     // 3. Even refreshToken_2 should now be revoked after reuse detection\n  57 |     const afterRevokeRes = await request.post(`${API}/auth/refresh`, {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:54:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:37.177Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-77710-t-hiện-tái-sử-dụng-token-cũ-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-77710-t-hiện-tái-sử-dụng-token-cũ-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                        "column": 7,
+                        "line": 54
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-ba2c476a3b451e05463b",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-008] Đăng nhập thành công với khoảng trắng đầu/cuối ở username",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2314,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:43.839Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-b153a4d391e677eaca38",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 63,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-009] Đăng nhập thành công bằng email thay cho username",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1450,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:46.196Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-d2abe83d0e846c102b43",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 76,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-010] Hai alias endpoint /api/login và /api/auth/login trả schema đồng nhất",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2929,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:47.663Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-347434dc5d3e37c7d07e",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 89,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-017] Refresh Token rỗng hoặc giả mạo bị từ chối với HTTP 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1291,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:50.603Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-c8ec8c41178b9cfbb7dd",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-018] Sau khi POST /api/auth/logout, refresh token cũ bị thu hồi (401)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1880,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:51.903Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-671dd635a4a1017aec17",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 122,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-019] Giá trị biên Login: payload rỗng {} và chuỗi chỉ chứa khoảng trắng không gây 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1195,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:53.795Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-48a76f3a488628db3dc5",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 139,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-020] Giá trị biên Login: sai kiểu dữ liệu JSON phải trả 400/401, không được lỗi 500",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 488,
+                      "error": {
+                        "message": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m",
+                        "stack": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:154:98",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                          "column": 98,
+                          "line": 154
+                        },
+                        "snippet": " \u001b[90m 152 |\u001b[39m     \u001b[36mconst\u001b[39m res1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m apiLogin(request\u001b[33m,\u001b[39m { username\u001b[33m:\u001b[39m \u001b[35m12345\u001b[39m\u001b[33m,\u001b[39m password\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 153 |\u001b[39m     \u001b[36mconst\u001b[39m body1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m res1\u001b[33m.\u001b[39mtext()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 154 |\u001b[39m     expect([\u001b[35m400\u001b[39m\u001b[33m,\u001b[39m \u001b[35m401\u001b[39m]\u001b[33m,\u001b[39m \u001b[32m`Payload {username:12345, password:true} trả ${res1.status()}: ${body1}`\u001b[39m)\u001b[33m.\u001b[39mtoContain(\n \u001b[90m     |\u001b[39m                                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 155 |\u001b[39m       res1\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 156 |\u001b[39m     )\u001b[33m;\u001b[39m\n \u001b[90m 157 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                            "column": 98,
+                            "line": 154
+                          },
+                          "message": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n\n  152 |     const res1 = await apiLogin(request, { username: 12345, password: true });\n  153 |     const body1 = await res1.text();\n> 154 |     expect([400, 401], `Payload {username:12345, password:true} trả ${res1.status()}: ${body1}`).toContain(\n      |                                                                                                  ^\n  155 |       res1.status(),\n  156 |     );\n  157 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:154:98"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:55.003Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-b2dae--400-401-không-được-lỗi-500-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-b2dae--400-401-không-được-lỗi-500-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                        "column": 98,
+                        "line": 154
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-bf718483510bf56f569e",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 149,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-021] Giá trị biên Login: chuỗi siêu dài (500 ký tự) và SQL Injection bị từ chối an toàn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1418,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:56.029Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-f5ac8572c7a8c5e17277",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 163,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} phải trả 400/401, không được lỗi 500",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2242,
+                      "error": {
+                        "message": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m",
+                        "stack": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:191:96",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                          "column": 96,
+                          "line": 191
+                        },
+                        "snippet": " \u001b[90m 189 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 190 |\u001b[39m       \u001b[36mconst\u001b[39m text \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m res\u001b[33m.\u001b[39mtext()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 191 |\u001b[39m       expect([\u001b[35m400\u001b[39m\u001b[33m,\u001b[39m \u001b[35m401\u001b[39m]\u001b[33m,\u001b[39m \u001b[32m`POST /api/auth/change-password với {} trả ${res.status()}: ${text}`\u001b[39m)\u001b[33m.\u001b[39mtoContain(res\u001b[33m.\u001b[39mstatus())\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 192 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 193 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m accessToken)\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                            "column": 96,
+                            "line": 191
+                          },
+                          "message": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n\n  189 |       });\n  190 |       const text = await res.text();\n> 191 |       expect([400, 401], `POST /api/auth/change-password với {} trả ${res.status()}: ${text}`).toContain(res.status());\n      |                                                                                                ^\n  192 |     } finally {\n  193 |       await safeLogout(request, accessToken);\n  194 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:191:96"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:46:57.480Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-80e7c--400-401-không-được-lỗi-500-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-80e7c--400-401-không-được-lỗi-500-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                        "column": 96,
+                        "line": 191
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-1a6f8f59ecd5e176ab71",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 177,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG được rò rỉ passwordHash hoặc refreshTokenHash",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1675,
+                      "error": {
+                        "message": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                        "stack": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:226:9",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                          "column": 9,
+                          "line": 226
+                        },
+                        "snippet": " \u001b[90m 224 |\u001b[39m         leakedFields\u001b[33m,\u001b[39m\n \u001b[90m 225 |\u001b[39m         \u001b[32m`GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 226 |\u001b[39m       )\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 227 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 228 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m loginBody\u001b[33m.\u001b[39maccessToken)\u001b[33m;\u001b[39m\n \u001b[90m 229 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                            "column": 9,
+                            "line": 226
+                          },
+                          "message": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  224 |         leakedFields,\n  225 |         `GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`,\n> 226 |       ).toEqual([]);\n      |         ^\n  227 |     } finally {\n  228 |       await safeLogout(request, loginBody.accessToken);\n  229 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:226:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:00.719Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-d9a6f-dHash-hoặc-refreshTokenHash-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-d9a6f-dHash-hoặc-refreshTokenHash-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                        "column": 9,
+                        "line": 226
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-8cdb642b918d5a90f6ae",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 197,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2267,
+                      "error": {
+                        "message": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m",
+                        "stack": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:255:9",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                          "column": 9,
+                          "line": 255
+                        },
+                        "snippet": " \u001b[90m 253 |\u001b[39m         meBody\u001b[33m.\u001b[39memail\u001b[33m,\u001b[39m\n \u001b[90m 254 |\u001b[39m         \u001b[32m`Trường email không nhất quán: /login trả \"${loginBody.user.email}\" nhưng /me trả \"${meBody.email}\"`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 255 |\u001b[39m       )\u001b[33m.\u001b[39mtoBe(loginBody\u001b[33m.\u001b[39muser\u001b[33m.\u001b[39memail)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 256 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 257 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m loginBody\u001b[33m.\u001b[39maccessToken)\u001b[33m;\u001b[39m\n \u001b[90m 258 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                            "column": 9,
+                            "line": 255
+                          },
+                          "message": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m\n\n  253 |         meBody.email,\n  254 |         `Trường email không nhất quán: /login trả \"${loginBody.user.email}\" nhưng /me trả \"${meBody.email}\"`,\n> 255 |       ).toBe(loginBody.user.email);\n      |         ^\n  256 |     } finally {\n  257 |       await safeLogout(request, loginBody.accessToken);\n  258 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:255:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:03.087Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-785b8-oản-có-email-khác-username--chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-785b8-oản-có-email-khác-username--chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
+                        "column": 9,
+                        "line": 255
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-206c79bb99c4686c4a34",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 232,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "batch-001-auth-rbac.spec.ts",
+      "file": "batch-001-auth-rbac.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tenant Data Isolation)",
+          "file": "batch-001-auth-rbac.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-025] Chặn truy cập ẩn danh trên 6 route bảo vệ và 3 API bảo vệ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10024,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:06.009Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-f8774c9830dd5b64962a",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-026] RBAC cho vai trò SALES (NVBH001): route được phép, route cấm 403 & API Admin 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 22273,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:16.494Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-537de8b2adfbaf9f23dd",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-027] RBAC cho vai trò ACCOUNTANT (KETOAN001): route nghiệp vụ OK, Admin & Hiệu suất đa NPP bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20730,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:38.786Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-144174c2a5ad897cb171",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-028] RBAC cho vai trò WAREHOUSE_KEEPER (THUKHO001): không gian Thủ kho OK, Admin/Bán hàng/Tài chính bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 22167,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:47:59.539Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-1c52ed5c362e43e0db5a",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 131,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-029] RBAC cho vai trò DRIVER (NVGH001): Chuyến xe giao hàng OK, các phân hệ khác bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18694,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:48:21.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-efb30d8c43c34d899304",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-030] RBAC ADMIN toàn quyền quản trị & Cô lập dữ liệu đa NPP (KETOAN001 không thể xem chéo dữ liệu NPP khác)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16888,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:48:40.452Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-8b39eefe3d699ea7b820",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 200,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "batch-001-auth-ui.spec.ts",
+      "file": "batch-001-auth-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authentication UI, Session, Validation, UI/UX & Error Handling",
+          "file": "batch-001-auth-ui.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-001] Đăng nhập Admin hợp lệ qua UI và xác minh gọi đúng Backend Staging",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4057,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:48:57.409Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-53f8fd1ab296f9a6b10f",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-002] Đăng nhập WAREHOUSE_KEEPER tự động điều hướng sang /warehouse",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3486,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:01.479Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-31cb90424c6d901c3915",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-003] Đã đăng nhập truy cập lại /login tự động redirect đúng trang chủ theo vai trò",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9920,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:04.984Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-fcb00c95f98f2aadfbca",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-004] Reload trang (F5) gọi GET /api/auth/me xác thực lại và duy trì phiên đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7838,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:14.921Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-fff78e896103c249e2c6",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-005] Xem Hồ sơ cá nhân và Đăng xuất sạch phiên trên UI",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4740,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:22.777Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-6ed9e13acecc056c5436",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 105,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-007] Single-Device Login: đăng nhập phiên thứ 2 đẩy FORCE_LOGOUT qua Socket.IO làm đăng xuất phiên cũ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10866,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:27.536Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-62e2d4bfdd488cedcc92",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 134,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-011] Đăng nhập thất bại khi nhập đúng tài khoản nhưng sai mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3540,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:38.420Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-650ffc5b9f28e3988453",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-012] Đăng nhập thất bại khi tài khoản không tồn tại (chống user enumeration)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2240,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:41.975Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-929d4cbf4bc2d4c16daa",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 191,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-013] Validation bỏ trống các trường bắt buộc trên form Login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2454,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:44.231Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3bfd58bf3222f26d71b6",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 205,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-014] Modal Đổi mật khẩu báo lỗi khi mật khẩu xác nhận không khớp",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6835,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:46.706Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-42e48f29b05f6c00ef7a",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 236,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-015] Modal Đổi mật khẩu báo lỗi khi mật khẩu mới < 6 ký tự",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3725,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:53.560Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-9974772cb282049b166c",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 257,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-016] Đổi mật khẩu sai mật khẩu hiện tại chỉ được báo lỗi trong modal, KHÔNG được đăng xuất người dùng",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6186,
+                      "error": {
+                        "message": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:311:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                          "column": 7,
+                          "line": 311
+                        },
+                        "snippet": " \u001b[90m 309 |\u001b[39m       redirectedToLogin\u001b[33m,\u001b[39m\n \u001b[90m 310 |\u001b[39m       \u001b[32m'Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 311 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 312 |\u001b[39m     \u001b[36mawait\u001b[39m expect(modal\u001b[33m.\u001b[39mgetByText(\u001b[35m/Mật khẩu hiện tại không chính xác/i\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 313 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 314 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                            "column": 7,
+                            "line": 311
+                          },
+                          "message": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  309 |       redirectedToLogin,\n  310 |       'Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login',\n> 311 |     ).toBe(false);\n      |       ^\n  312 |     await expect(modal.getByText(/Mật khẩu hiện tại không chính xác/i)).toBeVisible();\n  313 |   });\n  314 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:311:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:49:57.303Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                        "column": 7,
+                        "line": 311
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3d16fb22a35d81c77e70",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 278,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-023] Giao diện /login: hiển thị đầy đủ, toggle ẩn/hiện mật khẩu, responsive Desktop & Mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2160,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:05.069Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3073d1f9ac101fb94390",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 315,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-024] Accessibility (<label for>) & Tương tác \"Quên mật khẩu?\" trên /login",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3150,
+                      "error": {
+                        "message": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                        "stack": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:359:94",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                          "column": 94,
+                          "line": 359
+                        },
+                        "snippet": " \u001b[90m 357 |\u001b[39m     }\n \u001b[90m 358 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 359 |\u001b[39m     expect(labelBoundCount\u001b[33m,\u001b[39m \u001b[32m'Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>'\u001b[39m)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 360 |\u001b[39m     expect(hasDialog \u001b[33m||\u001b[39m urlChanged\u001b[33m,\u001b[39m \u001b[32m'\"Quên mật khẩu?\" không mở hộp thoại hay điều hướng hỗ trợ'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 361 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 362 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                            "column": 94,
+                            "line": 359
+                          },
+                          "message": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  357 |     }\n  358 |\n> 359 |     expect(labelBoundCount, 'Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>').toBeGreaterThan(0);\n      |                                                                                              ^\n  360 |     expect(hasDialog || urlChanged, '\"Quên mật khẩu?\" không mở hộp thoại hay điều hướng hỗ trợ').toBe(true);\n  361 |   });\n  362 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:359:94"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:07.700Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
+                        "column": 94,
+                        "line": 359
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-861171368456e7beae60",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 341,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-032] Chống giả mạo localStorage (fake ADMIN user + fake JWT) khi truy cập /admin/users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3842,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:11.594Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-e040ebc0137ae845fb43",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 363,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-034] Error Handling: API /api/login trả 500 (mock phía client) hiển thị lỗi & mở khóa nút submit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2992,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:15.666Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-90421b7096caecb2a7dc",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 391,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-035] Error Handling: Mất kết nối mạng khi submit /login hiển thị lỗi thân thiện & giữ nguyên input",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2668,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:18.676Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-0c0a8e57a7cc41c82259",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 409,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-036] Error Handling: Gặp 401 phiên hết hạn + refresh thất bại sẽ tự động đăng xuất sạch về /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5128,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T06:50:21.362Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-c98a7f72fc68eadd1a93",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 423,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T06:46:36.203Z",
+    "duration": 230506.171,
+    "expected": 29,
+    "skipped": 0,
+    "unexpected": 7,
+    "flaky": 0
+  }
+}

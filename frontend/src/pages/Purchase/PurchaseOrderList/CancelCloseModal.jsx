@@ -10,10 +10,16 @@ const CancelCloseModal = ({ isOpen, onClose, onSuccess, order, actionType = 'CAN
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setReason('');
       setError('');
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen]);
 
   if (!isOpen || !order) return null;

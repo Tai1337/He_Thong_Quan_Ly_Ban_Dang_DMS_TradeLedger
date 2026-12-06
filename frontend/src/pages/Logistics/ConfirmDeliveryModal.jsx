@@ -33,7 +33,10 @@ export default function ConfirmDeliveryModal({
 
   // Khởi tạo state cho các mặt hàng khi order thay đổi
   useEffect(() => {
-    if (order && order.items) {
+    if (!order || !order.items) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       const initialItems = order.items.map(it => {
         const qty = Number(it.quantity || 0);
         return {
@@ -54,7 +57,10 @@ export default function ConfirmDeliveryModal({
       setNotes('');
       setError('');
       setPromoPreview(null);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [order]);
 
   const hadOriginalPromo = Boolean(
@@ -63,9 +69,14 @@ export default function ConfirmDeliveryModal({
 
   // Live preview tính lại Khuyến mãi & COD khi thay đổi SL thực giao ở chế độ Giao một phần
   useEffect(() => {
+    let cancelled = false;
     if (!isOpen || !order || deliveryResult !== 'DELIVERED_PARTIAL') {
-      setPromoPreview(null);
-      return undefined;
+      Promise.resolve().then(() => {
+        if (!cancelled) setPromoPreview(null);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     const paidItems = itemsState.filter((it) => !it.isPromotion);
@@ -76,16 +87,21 @@ export default function ConfirmDeliveryModal({
     );
 
     if (!hadOriginalPromo || deliveredPaid.length === 0) {
-      setPromoPreview({
-        grossDelivered,
-        newDiscount: 0,
-        newPayable: grossDelivered,
-        freeItems: [],
+      Promise.resolve().then(() => {
+        if (!cancelled) {
+          setPromoPreview({
+            grossDelivered,
+            newDiscount: 0,
+            newPayable: grossDelivered,
+            freeItems: [],
+          });
+        }
       });
-      return undefined;
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
         const distId = order.distributorId || getActiveDistributorId(undefined, { allowAll: false }) || 1;

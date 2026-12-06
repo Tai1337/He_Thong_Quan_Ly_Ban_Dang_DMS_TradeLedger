@@ -94,74 +94,81 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
   // Populate fields when opening in Create or Edit mode
   useEffect(() => {
     if (!isOpen) return;
-    setError('');
-    setSkuSearch('');
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setError('');
+      setSkuSearch('');
 
-    if (initialPromo) {
-      setPromotionType(initialPromo.promotionType);
-      setName(initialPromo.name || '');
-      setDescription(initialPromo.description || '');
-      setStartDate(String(initialPromo.startDate || '').slice(0, 10));
-      setEndDate(String(initialPromo.endDate || '').slice(0, 10));
-      setScope(initialPromo.scope || (initialPromo.distributorId ? 'DISTRIBUTOR' : 'ALL'));
-      setTargetDistributorId(initialPromo.distributorId ? String(initialPromo.distributorId) : '');
-      setCircularCode(initialPromo.circularCode || '');
-      setSendCircular(false);
+      if (initialPromo) {
+        setPromotionType(initialPromo.promotionType);
+        setName(initialPromo.name || '');
+        setDescription(initialPromo.description || '');
+        setStartDate(String(initialPromo.startDate || '').slice(0, 10));
+        setEndDate(String(initialPromo.endDate || '').slice(0, 10));
+        setScope(initialPromo.scope || (initialPromo.distributorId ? 'DISTRIBUTOR' : 'ALL'));
+        setTargetDistributorId(initialPromo.distributorId ? String(initialPromo.distributorId) : '');
+        setCircularCode(initialPromo.circularCode || '');
+        setSendCircular(false);
 
-      if (initialPromo.promotionType === 'PERCENTAGE' && initialPromo.percentageDiscount) {
-        const cfg = initialPromo.percentageDiscount;
-        setDiscountPercentItem(Number(cfg.discountPercent || 10));
-        setMinQuantity(Number(cfg.minQuantity || 1));
-        setMaxQuantityPerOrder(cfg.maxQuantityPerOrder ? String(cfg.maxQuantityPerOrder) : '');
-        setSelectedProductIds((cfg.products || []).map((p) => String(p.productId)));
-      } else if (initialPromo.promotionType === 'COMBO' && initialPromo.combo) {
-        setComboPrice(Number(initialPromo.combo.comboPrice || 0));
-        setComboItems(
-          (initialPromo.combo.items || []).map((it) => ({
-            productId: String(it.productId),
-            quantity: Number(it.quantity || 1),
-          })),
-        );
-      } else if (initialPromo.promotionType === 'BUY_N_GET_M' && initialPromo.buyNGetM) {
-        setBuyQuantity(Number(initialPromo.buyNGetM.buyQuantity || 1));
-        setFreeQuantity(Number(initialPromo.buyNGetM.freeQuantity || 1));
-        const firstPair = initialPromo.buyNGetM.items?.[0];
-        if (firstPair) {
-          setBuyProductId(String(firstPair.buyProductId));
-          setFreeProductId(String(firstPair.freeProductId));
+        if (initialPromo.promotionType === 'PERCENTAGE' && initialPromo.percentageDiscount) {
+          const cfg = initialPromo.percentageDiscount;
+          setDiscountPercentItem(Number(cfg.discountPercent || 10));
+          setMinQuantity(Number(cfg.minQuantity || 1));
+          setMaxQuantityPerOrder(cfg.maxQuantityPerOrder ? String(cfg.maxQuantityPerOrder) : '');
+          setSelectedProductIds((cfg.products || []).map((p) => String(p.productId)));
+        } else if (initialPromo.promotionType === 'COMBO' && initialPromo.combo) {
+          setComboPrice(Number(initialPromo.combo.comboPrice || 0));
+          setComboItems(
+            (initialPromo.combo.items || []).map((it) => ({
+              productId: String(it.productId),
+              quantity: Number(it.quantity || 1),
+            })),
+          );
+        } else if (initialPromo.promotionType === 'BUY_N_GET_M' && initialPromo.buyNGetM) {
+          setBuyQuantity(Number(initialPromo.buyNGetM.buyQuantity || 1));
+          setFreeQuantity(Number(initialPromo.buyNGetM.freeQuantity || 1));
+          const firstPair = initialPromo.buyNGetM.items?.[0];
+          if (firstPair) {
+            setBuyProductId(String(firstPair.buyProductId));
+            setFreeProductId(String(firstPair.freeProductId));
+          }
+        } else if (initialPromo.promotionType === 'INVOICE_DISCOUNT' && initialPromo.invoiceDiscount) {
+          const cfg = initialPromo.invoiceDiscount;
+          setMinOrderAmount(Number(cfg.minOrderAmount || 0));
+          if (cfg.discountAmount && Number(cfg.discountAmount) > 0) {
+            setDiscountType('FIXED');
+            setDiscountAmountInvoice(Number(cfg.discountAmount));
+          } else {
+            setDiscountType('PERCENT');
+            setDiscountPercentInvoice(Number(cfg.discountPercent || 2));
+          }
         }
-      } else if (initialPromo.promotionType === 'INVOICE_DISCOUNT' && initialPromo.invoiceDiscount) {
-        const cfg = initialPromo.invoiceDiscount;
-        setMinOrderAmount(Number(cfg.minOrderAmount || 0));
-        if (cfg.discountAmount && Number(cfg.discountAmount) > 0) {
-          setDiscountType('FIXED');
-          setDiscountAmountInvoice(Number(cfg.discountAmount));
-        } else {
-          setDiscountType('PERCENT');
-          setDiscountPercentInvoice(Number(cfg.discountPercent || 2));
-        }
+      } else {
+        setPromotionType('PERCENTAGE');
+        setName('');
+        setDescription('');
+        setStartDate(new Date().toISOString().split('T')[0]);
+        setEndDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+        setDiscountPercentItem(10);
+        setMinQuantity(1);
+        setMaxQuantityPerOrder('');
+        setSelectedProductIds([]);
+        setBuyQuantity(10);
+        setFreeQuantity(1);
+        setMinOrderAmount(5000000);
+        setDiscountType('PERCENT');
+        setDiscountPercentInvoice(2);
+        setDiscountAmountInvoice(100000);
+        setScope('ALL');
+        setTargetDistributorId('');
+        setCircularCode('');
+        setSendCircular(true);
       }
-    } else {
-      setPromotionType('PERCENTAGE');
-      setName('');
-      setDescription('');
-      setStartDate(new Date().toISOString().split('T')[0]);
-      setEndDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
-      setDiscountPercentItem(10);
-      setMinQuantity(1);
-      setMaxQuantityPerOrder('');
-      setSelectedProductIds([]);
-      setBuyQuantity(10);
-      setFreeQuantity(1);
-      setMinOrderAmount(5000000);
-      setDiscountType('PERCENT');
-      setDiscountPercentInvoice(2);
-      setDiscountAmountInvoice(100000);
-      setScope('ALL');
-      setTargetDistributorId('');
-      setCircularCode('');
-      setSendCircular(true);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, initialPromo]);
 
   const filteredProducts = useMemo(() => {

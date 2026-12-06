@@ -116,11 +116,23 @@ const PromotionClaimList = () => {
   }, [specificDistId, claimMonth]);
 
   useEffect(() => {
-    loadClaimsAndBalance();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadClaimsAndBalance();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadClaimsAndBalance]);
 
   useEffect(() => {
-    loadPreview();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadPreview();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadPreview]);
 
   const handleCreateClaim = async () => {
