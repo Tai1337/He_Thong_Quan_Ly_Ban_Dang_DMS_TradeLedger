@@ -1,0 +1,134 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: batch-001-auth-api.spec.ts >> BATCH-001 | Authentication API, Boundary, Security & Data Integrity >> [TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)
+- Location: playwright\tests\batch-001\authentication\batch-001-auth-api.spec.ts:232:3
+
+# Error details
+
+```
+Error: Trường email không nhất quán: /login trả "an.nguyen@dms.vn" nhưng /me trả "NVBH001"
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: "an.nguyen@dms.vn"
+Received: "NVBH001"
+```
+
+# Test source
+
+```ts
+  155 |       res1.status(),
+  156 |     );
+  157 | 
+  158 |     const res2 = await apiLogin(request, { username: { nested: 1 }, password: ['arr'] });
+  159 |     const body2 = await res2.text();
+  160 |     expect([400, 401], `Payload object/array trả ${res2.status()}: ${body2}`).toContain(res2.status());
+  161 |   });
+  162 | 
+  163 |   test('[TC-AUTH-B1-021] Giá trị biên Login: chuỗi siêu dài (500 ký tự) và SQL Injection bị từ chối an toàn 401', async ({
+  164 |     request,
+  165 |   }) => {
+  166 |     const longStr = 'a'.repeat(500);
+  167 |     const longRes = await apiLogin(request, { username: longStr, password: longStr });
+  168 |     expect([400, 401]).toContain(longRes.status());
+  169 | 
+  170 |     const sqliRes = await apiLogin(request, {
+  171 |       username: "' OR '1'='1' -- ",
+  172 |       password: "' OR '1'='1",
+  173 |     });
+  174 |     expect(sqliRes.status()).toBe(401);
+  175 |   });
+  176 | 
+  177 |   test('[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} phải trả 400/401, không được lỗi 500', async ({
+  178 |     request,
+  179 |   }) => {
+  180 |     const driver = getRoleAccounts().DRIVER;
+  181 |     const loginRes = await apiLogin(request, { username: driver.username, password: driver.password });
+  182 |     expect(loginRes.status()).toBe(200);
+  183 |     const { accessToken } = await loginRes.json();
+  184 | 
+  185 |     try {
+  186 |       const res = await request.post(`${API}/auth/change-password`, {
+  187 |         headers: { Authorization: `Bearer ${accessToken}` },
+  188 |         data: {},
+  189 |       });
+  190 |       const text = await res.text();
+  191 |       expect([400, 401], `POST /api/auth/change-password với {} trả ${res.status()}: ${text}`).toContain(res.status());
+  192 |     } finally {
+  193 |       await safeLogout(request, accessToken);
+  194 |     }
+  195 |   });
+  196 | 
+  197 |   test('[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG được rò rỉ passwordHash hoặc refreshTokenHash', async ({
+  198 |     request,
+  199 |   }) => {
+  200 |     const driver = getRoleAccounts().DRIVER;
+  201 |     const loginRes = await apiLogin(request, { username: driver.username, password: driver.password });
+  202 |     expect(loginRes.status()).toBe(200);
+  203 |     const loginBody = await loginRes.json();
+  204 | 
+  205 |     try {
+  206 |       expect(
+  207 |         Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'passwordHash'),
+  208 |         'POST /api/auth/login không được chứa passwordHash trong user',
+  209 |       ).toBe(false);
+  210 |       expect(
+  211 |         Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'refreshTokenHash'),
+  212 |         'POST /api/auth/login không được chứa refreshTokenHash trong user',
+  213 |       ).toBe(false);
+  214 | 
+  215 |       const meRes = await request.get(`${API}/auth/me`, {
+  216 |         headers: { Authorization: `Bearer ${loginBody.accessToken}` },
+  217 |       });
+  218 |       expect(meRes.status()).toBe(200);
+  219 |       const meBody = await meRes.json();
+  220 |       const leakedFields = ['passwordHash', 'refreshTokenHash'].filter((k) =>
+  221 |         Object.prototype.hasOwnProperty.call(meBody || {}, k),
+  222 |       );
+  223 |       expect(
+  224 |         leakedFields,
+  225 |         `GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`,
+  226 |       ).toEqual([]);
+  227 |     } finally {
+  228 |       await safeLogout(request, loginBody.accessToken);
+  229 |     }
+  230 |   });
+  231 | 
+  232 |   test('[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)', async ({
+  233 |     request,
+  234 |   }) => {
+  235 |     const sales = getRoleAccounts().SALES;
+  236 |     const loginRes = await apiLogin(request, { username: sales.username, password: sales.password });
+  237 |     expect(loginRes.status()).toBe(200);
+  238 |     const loginBody = await loginRes.json();
+  239 | 
+  240 |     try {
+  241 |       const meRes = await request.get(`${API}/auth/me`, {
+  242 |         headers: { Authorization: `Bearer ${loginBody.accessToken}` },
+  243 |       });
+  244 |       expect(meRes.status()).toBe(200);
+  245 |       const meBody = await meRes.json();
+  246 | 
+  247 |       expect(meBody.id).toBe(loginBody.user.id);
+  248 |       expect(meBody.username).toBe(loginBody.user.username);
+  249 |       expect(meBody.roleCode).toBe(loginBody.user.roleCode);
+  250 |       expect(meBody.distributorId).toBe(loginBody.user.distributorId);
+  251 |       expect(meBody.permissions).toEqual(loginBody.user.permissions);
+  252 |       expect(
+  253 |         meBody.email,
+  254 |         `Trường email không nhất quán: /login trả "${loginBody.user.email}" nhưng /me trả "${meBody.email}"`,
+> 255 |       ).toBe(loginBody.user.email);
+      |         ^ Error: Trường email không nhất quán: /login trả "an.nguyen@dms.vn" nhưng /me trả "NVBH001"
+  256 |     } finally {
+  257 |       await safeLogout(request, loginBody.accessToken);
+  258 |     }
+  259 |   });
+  260 | });
+  261 | 
+```
