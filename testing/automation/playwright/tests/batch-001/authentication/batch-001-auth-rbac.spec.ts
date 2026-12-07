@@ -23,14 +23,14 @@ async function logoutClean(page: Page, request: APIRequestContext, token?: strin
   if (token) {
     await request
       .post(`${API}/auth/logout`, { headers: { Authorization: `Bearer ${token}` } })
-      .catch(() => {});
+      .catch(() => { });
   }
   await page
     .evaluate(() => {
       localStorage.clear();
       sessionStorage.clear();
     })
-    .catch(() => {});
+    .catch(() => { });
 }
 
 test.describe('BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tenant Data Isolation)', () => {
@@ -167,6 +167,8 @@ test.describe('BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tena
 
     try {
       await page.waitForLoadState('networkidle');
+      // Kiểm chứng BUG-AUTH-009: DRIVER phải thấy menu và lối tắt Chuyến xe & Điều phối giao trên giao diện
+      await expect(page.getByText(/Chuyến xe & Điều phối giao/i).first()).toBeVisible();
       await page.screenshot({
         path: screenshotPath('BUG-AUTH-009-driver-missing-nav-menu.png'),
         fullPage: true,
@@ -250,8 +252,8 @@ test.describe('BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tena
           (r: any) => r?.distributorId != null && String(r.distributorId) !== dist1Id,
         );
         if (leakedRows.length > 0) {
-          await page.goto('/login').catch(() => {});
-          await page.screenshot({ path: screenshotPath('BUG-TC-AUTH-B1-030-cross-tenant-context.png') }).catch(() => {});
+          await page.goto('/login').catch(() => { });
+          await page.screenshot({ path: screenshotPath('BUG-TC-AUTH-B1-030-cross-tenant-context.png') }).catch(() => { });
         }
         expect(
           leakedRows.length,
@@ -263,10 +265,10 @@ test.describe('BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tena
     } finally {
       await request
         .post(`${API}/auth/logout`, { headers: { Authorization: `Bearer ${acc1Body.accessToken}` } })
-        .catch(() => {});
+        .catch(() => { });
       await request
         .post(`${API}/auth/logout`, { headers: { Authorization: `Bearer ${acc2Body.accessToken}` } })
-        .catch(() => {});
+        .catch(() => { });
     }
   });
 });

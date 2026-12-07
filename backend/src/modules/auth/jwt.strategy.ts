@@ -53,15 +53,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       ) || [];
 
     return {
-      ...user,
       id: user.id.toString(),
-      distributorId: user.distributorId?.toString(),
-      roleId: user.roleId.toString(),
-      email: user.username,
       username: user.username,
-      roleName: user.role?.name,
+      fullName: user.fullName,
+      phone: user.phone,
+      email: user.email || user.username,
+      status: user.status,
+      roleId: user.roleId.toString(),
       roleCode: user.role?.code,
+      roleName: user.role?.name,
       permissions,
+      distributorId: user.distributorId?.toString() || null,
+      distributor: user.distributor
+        ? {
+          id: user.distributor.id.toString(),
+          name: user.distributor.name,
+          code: user.distributor.code,
+        }
+        : null,
     };
   }
 }

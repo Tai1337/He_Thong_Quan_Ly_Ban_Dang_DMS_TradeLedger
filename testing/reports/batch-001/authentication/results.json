@@ -57,7 +57,7 @@
         "testMatch": {},
         "timeout": 75000,
         "use": {
-          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "baseURL": "http://localhost:5173",
           "browserName": "chromium",
           "channel": "chrome",
           "headless": true,
@@ -133,7 +133,7 @@
           "specs": [
             {
               "title": "[TC-AUTH-B1-006] Refresh Token Rotation cấp cặp token mới và thu hồi phiên khi phát hiện tái sử dụng token cũ",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -146,53 +146,18 @@
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 5847,
-                      "error": {
-                        "message": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
-                        "stack": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:54:7",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                          "column": 7,
-                          "line": 54
-                        },
-                        "snippet": " \u001b[90m 52 |\u001b[39m       reuseRes\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 53 |\u001b[39m       \u001b[32m'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m401\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m\n \u001b[90m 56 |\u001b[39m     \u001b[90m// 3. Even refreshToken_2 should now be revoked after reuse detection\u001b[39m\n \u001b[90m 57 |\u001b[39m     \u001b[36mconst\u001b[39m afterRevokeRes \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mpost(\u001b[32m`${API}/auth/refresh`\u001b[39m\u001b[33m,\u001b[39m {"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                            "column": 7,
-                            "line": 54
-                          },
-                          "message": "Error: Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  52 |       reuseRes.status(),\n  53 |       'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)',\n> 54 |     ).toBe(401);\n     |       ^\n  55 |\n  56 |     // 3. Even refreshToken_2 should now be revoked after reuse detection\n  57 |     const afterRevokeRes = await request.post(`${API}/auth/refresh`, {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:54:7"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1420,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:37.177Z",
+                      "startTime": "2026-12-07T16:27:40.828Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-77710-t-hiện-tái-sử-dụng-token-cũ-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-77710-t-hiện-tái-sử-dụng-token-cũ-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                        "column": 7,
-                        "line": 54
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "aa357b96d3ac637914c6-ba2c476a3b451e05463b",
@@ -213,15 +178,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2314,
+                      "duration": 71,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:43.839Z",
+                      "startTime": "2026-12-07T16:27:42.309Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -247,15 +212,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1450,
+                      "duration": 52,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:46.196Z",
+                      "startTime": "2026-12-07T16:27:42.436Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -281,15 +246,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2929,
+                      "duration": 61,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:47.663Z",
+                      "startTime": "2026-12-07T16:27:42.512Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -315,15 +280,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1291,
+                      "duration": 19,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:50.603Z",
+                      "startTime": "2026-12-07T16:27:42.586Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -349,15 +314,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1880,
+                      "duration": 34,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:51.903Z",
+                      "startTime": "2026-12-07T16:27:42.613Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -383,15 +348,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1195,
+                      "duration": 18,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:53.795Z",
+                      "startTime": "2026-12-07T16:27:42.658Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -406,7 +371,7 @@
             },
             {
               "title": "[TC-AUTH-B1-020] Giá trị biên Login: sai kiểu dữ liệu JSON phải trả 400/401, không được lỗi 500",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -417,55 +382,20 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 488,
-                      "error": {
-                        "message": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m",
-                        "stack": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:154:98",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                          "column": 98,
-                          "line": 154
-                        },
-                        "snippet": " \u001b[90m 152 |\u001b[39m     \u001b[36mconst\u001b[39m res1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m apiLogin(request\u001b[33m,\u001b[39m { username\u001b[33m:\u001b[39m \u001b[35m12345\u001b[39m\u001b[33m,\u001b[39m password\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 153 |\u001b[39m     \u001b[36mconst\u001b[39m body1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m res1\u001b[33m.\u001b[39mtext()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 154 |\u001b[39m     expect([\u001b[35m400\u001b[39m\u001b[33m,\u001b[39m \u001b[35m401\u001b[39m]\u001b[33m,\u001b[39m \u001b[32m`Payload {username:12345, password:true} trả ${res1.status()}: ${body1}`\u001b[39m)\u001b[33m.\u001b[39mtoContain(\n \u001b[90m     |\u001b[39m                                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 155 |\u001b[39m       res1\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 156 |\u001b[39m     )\u001b[33m;\u001b[39m\n \u001b[90m 157 |\u001b[39m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                            "column": 98,
-                            "line": 154
-                          },
-                          "message": "Error: Payload {username:12345, password:true} trả 500: {\"error\":\"identifier.trim is not a function\",\"message\":\"identifier.trim is not a function\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:46:56.624Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n\n  152 |     const res1 = await apiLogin(request, { username: 12345, password: true });\n  153 |     const body1 = await res1.text();\n> 154 |     expect([400, 401], `Payload {username:12345, password:true} trả ${res1.status()}: ${body1}`).toContain(\n      |                                                                                                  ^\n  155 |       res1.status(),\n  156 |     );\n  157 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:154:98"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 20,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:55.003Z",
+                      "startTime": "2026-12-07T16:27:42.686Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-b2dae--400-401-không-được-lỗi-500-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-b2dae--400-401-không-được-lỗi-500-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                        "column": 98,
-                        "line": 154
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "aa357b96d3ac637914c6-bf718483510bf56f569e",
@@ -486,15 +416,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 2,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1418,
+                      "duration": 29,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:56.029Z",
+                      "startTime": "2026-12-07T16:27:42.717Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -509,7 +439,7 @@
             },
             {
               "title": "[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} phải trả 400/401, không được lỗi 500",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -520,55 +450,20 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 2,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 2242,
-                      "error": {
-                        "message": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m",
-                        "stack": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:191:96",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                          "column": 96,
-                          "line": 191
-                        },
-                        "snippet": " \u001b[90m 189 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 190 |\u001b[39m       \u001b[36mconst\u001b[39m text \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m res\u001b[33m.\u001b[39mtext()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 191 |\u001b[39m       expect([\u001b[35m400\u001b[39m\u001b[33m,\u001b[39m \u001b[35m401\u001b[39m]\u001b[33m,\u001b[39m \u001b[32m`POST /api/auth/change-password với {} trả ${res.status()}: ${text}`\u001b[39m)\u001b[33m.\u001b[39mtoContain(res\u001b[33m.\u001b[39mstatus())\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 192 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 193 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m accessToken)\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m     }"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                            "column": 96,
-                            "line": 191
-                          },
-                          "message": "Error: POST /api/auth/change-password với {} trả 500: {\"error\":\"Illegal arguments: undefined, string\",\"message\":\"Illegal arguments: undefined, string\",\"statusCode\":500,\"timestamp\":\"2026-12-06T06:47:00.433Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[400, 401]\u001b[39m\n\n  189 |       });\n  190 |       const text = await res.text();\n> 191 |       expect([400, 401], `POST /api/auth/change-password với {} trả ${res.status()}: ${text}`).toContain(res.status());\n      |                                                                                                ^\n  192 |     } finally {\n  193 |       await safeLogout(request, accessToken);\n  194 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:191:96"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 30,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:46:57.480Z",
+                      "startTime": "2026-12-07T16:27:42.759Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-80e7c--400-401-không-được-lỗi-500-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-80e7c--400-401-không-được-lỗi-500-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                        "column": 96,
-                        "line": 191
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "aa357b96d3ac637914c6-1a6f8f59ecd5e176ab71",
@@ -578,7 +473,7 @@
             },
             {
               "title": "[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG được rò rỉ passwordHash hoặc refreshTokenHash",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -589,55 +484,20 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 3,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 1675,
-                      "error": {
-                        "message": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
-                        "stack": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:226:9",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                          "column": 9,
-                          "line": 226
-                        },
-                        "snippet": " \u001b[90m 224 |\u001b[39m         leakedFields\u001b[33m,\u001b[39m\n \u001b[90m 225 |\u001b[39m         \u001b[32m`GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 226 |\u001b[39m       )\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 227 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 228 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m loginBody\u001b[33m.\u001b[39maccessToken)\u001b[33m;\u001b[39m\n \u001b[90m 229 |\u001b[39m     }"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                            "column": 9,
-                            "line": 226
-                          },
-                          "message": "Error: GET /api/auth/me rò rỉ trường bảo mật nội bộ: passwordHash, refreshTokenHash\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"passwordHash\",\u001b[39m\n\u001b[31m+   \"refreshTokenHash\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  224 |         leakedFields,\n  225 |         `GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`,\n> 226 |       ).toEqual([]);\n      |         ^\n  227 |     } finally {\n  228 |       await safeLogout(request, loginBody.accessToken);\n  229 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:226:9"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:00.719Z",
+                      "startTime": "2026-12-07T16:27:42.800Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-d9a6f-dHash-hoặc-refreshTokenHash-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-d9a6f-dHash-hoặc-refreshTokenHash-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                        "column": 9,
-                        "line": 226
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "aa357b96d3ac637914c6-8cdb642b918d5a90f6ae",
@@ -647,7 +507,7 @@
             },
             {
               "title": "[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -658,55 +518,20 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 4,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 2267,
-                      "error": {
-                        "message": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m",
-                        "stack": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:255:9",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                          "column": 9,
-                          "line": 255
-                        },
-                        "snippet": " \u001b[90m 253 |\u001b[39m         meBody\u001b[33m.\u001b[39memail\u001b[33m,\u001b[39m\n \u001b[90m 254 |\u001b[39m         \u001b[32m`Trường email không nhất quán: /login trả \"${loginBody.user.email}\" nhưng /me trả \"${meBody.email}\"`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 255 |\u001b[39m       )\u001b[33m.\u001b[39mtoBe(loginBody\u001b[33m.\u001b[39muser\u001b[33m.\u001b[39memail)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 256 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 257 |\u001b[39m       \u001b[36mawait\u001b[39m safeLogout(request\u001b[33m,\u001b[39m loginBody\u001b[33m.\u001b[39maccessToken)\u001b[33m;\u001b[39m\n \u001b[90m 258 |\u001b[39m     }"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                            "column": 9,
-                            "line": 255
-                          },
-                          "message": "Error: Trường email không nhất quán: /login trả \"an.nguyen@dms.vn\" nhưng /me trả \"NVBH001\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"an.nguyen@dms.vn\"\u001b[39m\nReceived: \u001b[31m\"NVBH001\"\u001b[39m\n\n  253 |         meBody.email,\n  254 |         `Trường email không nhất quán: /login trả \"${loginBody.user.email}\" nhưng /me trả \"${meBody.email}\"`,\n> 255 |       ).toBe(loginBody.user.email);\n      |         ^\n  256 |     } finally {\n  257 |       await safeLogout(request, loginBody.accessToken);\n  258 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts:255:9"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:03.087Z",
+                      "startTime": "2026-12-07T16:27:42.835Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-785b8-oản-có-email-khác-username--chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-api-BATCH-0-785b8-oản-có-email-khác-username--chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-api.spec.ts",
-                        "column": 9,
-                        "line": 255
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "aa357b96d3ac637914c6-206c79bb99c4686c4a34",
@@ -744,15 +569,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10024,
+                      "duration": 5414,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:06.009Z",
+                      "startTime": "2026-12-07T16:27:42.898Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -778,15 +603,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 22273,
+                      "duration": 6994,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:16.494Z",
+                      "startTime": "2026-12-07T16:27:49.642Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -812,15 +637,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 20730,
+                      "duration": 8409,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:38.786Z",
+                      "startTime": "2026-12-07T16:27:56.686Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -846,15 +671,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 22167,
+                      "duration": 6172,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:47:59.539Z",
+                      "startTime": "2026-12-07T16:28:05.123Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -880,15 +705,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 18694,
+                      "duration": 5255,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:48:21.737Z",
+                      "startTime": "2026-12-07T16:28:11.311Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -914,15 +739,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 16888,
+                      "duration": 3599,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:48:40.452Z",
+                      "startTime": "2026-12-07T16:28:16.582Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -932,7 +757,7 @@
               ],
               "id": "8aed654e85c5aae37046-8b39eefe3d699ea7b820",
               "file": "batch-001-auth-rbac.spec.ts",
-              "line": 200,
+              "line": 202,
               "column": 3
             }
           ]
@@ -965,15 +790,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4057,
+                      "duration": 1261,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:48:57.409Z",
+                      "startTime": "2026-12-07T16:28:20.238Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -999,15 +824,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3486,
+                      "duration": 1237,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:01.479Z",
+                      "startTime": "2026-12-07T16:28:21.512Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1033,15 +858,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9920,
+                      "duration": 3899,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:04.984Z",
+                      "startTime": "2026-12-07T16:28:22.764Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1067,15 +892,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7838,
+                      "duration": 2011,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:14.921Z",
+                      "startTime": "2026-12-07T16:28:26.678Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1101,15 +926,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4740,
+                      "duration": 1603,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:22.777Z",
+                      "startTime": "2026-12-07T16:28:28.705Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1135,15 +960,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10866,
+                      "duration": 6054,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:27.536Z",
+                      "startTime": "2026-12-07T16:28:30.324Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1169,15 +994,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3540,
+                      "duration": 1246,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:38.420Z",
+                      "startTime": "2026-12-07T16:28:36.400Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1187,7 +1012,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-650ffc5b9f28e3988453",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 174,
+              "line": 176,
               "column": 3
             },
             {
@@ -1203,15 +1028,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2240,
+                      "duration": 1350,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:41.975Z",
+                      "startTime": "2026-12-07T16:28:37.661Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1221,7 +1046,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-929d4cbf4bc2d4c16daa",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 191,
+              "line": 193,
               "column": 3
             },
             {
@@ -1237,15 +1062,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2454,
+                      "duration": 1538,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:44.231Z",
+                      "startTime": "2026-12-07T16:28:39.027Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1255,7 +1080,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-3bfd58bf3222f26d71b6",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 205,
+              "line": 207,
               "column": 3
             },
             {
@@ -1271,15 +1096,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6835,
+                      "duration": 1800,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:46.706Z",
+                      "startTime": "2026-12-07T16:28:40.588Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1289,7 +1114,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-42e48f29b05f6c00ef7a",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 236,
+              "line": 238,
               "column": 3
             },
             {
@@ -1305,15 +1130,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3725,
+                      "duration": 1481,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:53.560Z",
+                      "startTime": "2026-12-07T16:28:42.421Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1323,12 +1148,12 @@
               ],
               "id": "9780756f6ba30c34c3b4-9974772cb282049b166c",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 257,
+              "line": 259,
               "column": 3
             },
             {
               "title": "[TC-AUTH-B1-016] Đổi mật khẩu sai mật khẩu hiện tại chỉ được báo lỗi trong modal, KHÔNG được đăng xuất người dùng",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -1339,65 +1164,25 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 5,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 6186,
-                      "error": {
-                        "message": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
-                        "stack": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:311:7",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                          "column": 7,
-                          "line": 311
-                        },
-                        "snippet": " \u001b[90m 309 |\u001b[39m       redirectedToLogin\u001b[33m,\u001b[39m\n \u001b[90m 310 |\u001b[39m       \u001b[32m'Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 311 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 312 |\u001b[39m     \u001b[36mawait\u001b[39m expect(modal\u001b[33m.\u001b[39mgetByText(\u001b[35m/Mật khẩu hiện tại không chính xác/i\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 313 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 314 |\u001b[39m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                            "column": 7,
-                            "line": 311
-                          },
-                          "message": "Error: Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  309 |       redirectedToLogin,\n  310 |       'Nhập sai mật khẩu hiện tại trong modal Đổi mật khẩu đã gây đăng xuất cưỡng bức về /login',\n> 311 |     ).toBe(false);\n      |       ^\n  312 |     await expect(modal.getByText(/Mật khẩu hiện tại không chính xác/i)).toBeVisible();\n  313 |   });\n  314 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:311:7"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 2955,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:49:57.303Z",
+                      "startTime": "2026-12-07T16:28:43.918Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-f2dbc-G-được-đăng-xuất-người-dùng-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                        "column": 7,
-                        "line": 311
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "9780756f6ba30c34c3b4-3d16fb22a35d81c77e70",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 278,
+              "line": 280,
               "column": 3
             },
             {
@@ -1413,15 +1198,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2160,
+                      "duration": 1637,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:05.069Z",
+                      "startTime": "2026-12-07T16:28:46.888Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1431,12 +1216,12 @@
               ],
               "id": "9780756f6ba30c34c3b4-3073d1f9ac101fb94390",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 315,
+              "line": 317,
               "column": 3
             },
             {
               "title": "[TC-AUTH-B1-024] Accessibility (<label for>) & Tương tác \"Quên mật khẩu?\" trên /login",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -1447,65 +1232,25 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 3150,
-                      "error": {
-                        "message": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
-                        "stack": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:359:94",
-                        "location": {
-                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                          "column": 94,
-                          "line": 359
-                        },
-                        "snippet": " \u001b[90m 357 |\u001b[39m     }\n \u001b[90m 358 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 359 |\u001b[39m     expect(labelBoundCount\u001b[33m,\u001b[39m \u001b[32m'Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>'\u001b[39m)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 360 |\u001b[39m     expect(hasDialog \u001b[33m||\u001b[39m urlChanged\u001b[33m,\u001b[39m \u001b[32m'\"Quên mật khẩu?\" không mở hộp thoại hay điều hướng hỗ trợ'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 361 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 362 |\u001b[39m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                            "column": 94,
-                            "line": 359
-                          },
-                          "message": "Error: Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  357 |     }\n  358 |\n> 359 |     expect(labelBoundCount, 'Label \"Tên đăng nhập / Email\" chưa gắn htmlFor/id với <input>').toBeGreaterThan(0);\n      |                                                                                              ^\n  360 |     expect(hasDialog || urlChanged, '\"Quên mật khẩu?\" không mở hộp thoại hay điều hướng hỗ trợ').toBe(true);\n  361 |   });\n  362 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts:359:94"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 1768,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:07.700Z",
+                      "startTime": "2026-12-07T16:28:48.539Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results\\batch-001-auth-ui-BATCH-00-06a14-ác-Quên-mật-khẩu-trên-login-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication\\batch-001-auth-ui.spec.ts",
-                        "column": 94,
-                        "line": 359
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "9780756f6ba30c34c3b4-861171368456e7beae60",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 341,
+              "line": 343,
               "column": 3
             },
             {
@@ -1521,15 +1266,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3842,
+                      "duration": 1840,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:11.594Z",
+                      "startTime": "2026-12-07T16:28:50.321Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1539,7 +1284,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-e040ebc0137ae845fb43",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 363,
+              "line": 365,
               "column": 3
             },
             {
@@ -1555,15 +1300,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2992,
+                      "duration": 1282,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:15.666Z",
+                      "startTime": "2026-12-07T16:28:52.175Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1573,7 +1318,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-90421b7096caecb2a7dc",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 391,
+              "line": 393,
               "column": 3
             },
             {
@@ -1589,15 +1334,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2668,
+                      "duration": 1242,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:18.676Z",
+                      "startTime": "2026-12-07T16:28:53.473Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1607,7 +1352,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-0c0a8e57a7cc41c82259",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 409,
+              "line": 411,
               "column": 3
             },
             {
@@ -1623,15 +1368,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 7,
+                      "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5128,
+                      "duration": 2198,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-06T06:50:21.362Z",
+                      "startTime": "2026-12-07T16:28:54.729Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1641,7 +1386,7 @@
               ],
               "id": "9780756f6ba30c34c3b4-c98a7f72fc68eadd1a93",
               "file": "batch-001-auth-ui.spec.ts",
-              "line": 423,
+              "line": 425,
               "column": 3
             }
           ]
@@ -1651,11 +1396,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-06T06:46:36.203Z",
-    "duration": 230506.171,
-    "expected": 29,
+    "startTime": "2026-12-07T16:27:40.094Z",
+    "duration": 77493.442,
+    "expected": 36,
     "skipped": 0,
-    "unexpected": 7,
+    "unexpected": 0,
     "flaky": 0
   }
 }

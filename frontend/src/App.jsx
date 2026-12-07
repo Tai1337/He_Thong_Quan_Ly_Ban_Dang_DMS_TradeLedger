@@ -84,7 +84,10 @@ function RealtimeSocketBridge({ user, onForceLogout }) {
       socket.on('connect', registerSocket);
 
       socket.on('FORCE_LOGOUT', (data) => {
-        alert(data.reason);
+        notifyRef.current.warning(
+          data?.reason || 'Tài khoản của bạn vừa đăng nhập trên một thiết bị khác. Phiên hiện tại đã kết thúc.',
+          'Phiên đăng nhập kết thúc',
+        );
         onForceLogoutRef.current();
       });
 

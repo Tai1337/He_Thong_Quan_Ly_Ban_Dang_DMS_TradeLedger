@@ -70,8 +70,14 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('throws BadRequestException if identifier or password is not a string', async () => {
+      await expect(service.login(12345 as any, true as any)).rejects.toThrow(BadRequestException);
+      await expect(service.login({ nested: 1 } as any, ['arr'] as any)).rejects.toThrow(BadRequestException);
+    });
+
     it('throws UnauthorizedException if identifier or password is missing', async () => {
       await expect(service.login('', '123456')).rejects.toThrow(UnauthorizedException);
+      await expect(service.login('   ', '123456')).rejects.toThrow(UnauthorizedException);
       await expect(service.login('admin', '')).rejects.toThrow(UnauthorizedException);
     });
 
@@ -177,269 +183,278 @@ describe('AuthService', () => {
       await expect(service.refreshTokens('some-token')).rejects.toThrow(UnauthorizedException);
     });
 
-    it('revokes refresh token hash when token reuse/mismatch is detected', async () => {
-      jwtService.verify.mockReturnValue({ sub: '10' });
-      const storedHash = await bcrypt.hash('other-token', 4);
-      prisma.user.findUnique.mockResolvedValue({
-        id: 10n,
-        status: true,
-        refreshTokenHash: storedHash,
+    it('revokes refresh token hash when long JWT (>72 bytes) reuse/mismatch is detected', async () => {
+      const commonPrefix = `${'a'.repeat(36)}.${'b'.repeat(48)}`;
+      const oldJwt = `${commonPrefix}.1111-old-token-signature-part-aaaaaa`;
+      const newJwt = `${commonPrefix}.2222-new-token-signature-part-bbbbbb`;
+      expect(oldJwt.length).toBeGreaterThan(100);
+      expect(oldJwt.slice(0, 72)).toBe(newJwt.slice(0, 72));
+
+        jwtService.verify.mockReturnValue({ sub: '10' });
+        const storedHash = service.hashRefreshToken(newJwt);
+        prisma.user.findUnique.mockResolvedValue({
+          id: 10n,
+          status: true,
+          refreshTokenHash: storedHash,
+        });
+
+        await expect(service.refreshTokens(oldJwt)).rejects.toThrow(UnauthorizedException);
+        expect(prisma.user.update).toHaveBeenCalledWith({
+          where: { id: 10n },
+          data: { refreshTokenHash: null },
+        });
       });
 
-      await expect(service.refreshTokens('reused-token')).rejects.toThrow(UnauthorizedException);
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 10n },
-        data: { refreshTokenHash: null },
-      });
-    });
-
-    it('rotates and returns new token pair when refresh token matches', async () => {
-      const validRefresh = 'valid-refresh-token';
-      const storedHash = await bcrypt.hash(validRefresh, 4);
-      jwtService.verify.mockReturnValue({ sub: '10' });
-      prisma.user.findUnique.mockResolvedValue({
-        id: 10n,
-        username: 'admin',
-        status: true,
-        roleId: 1n,
-        distributorId: null,
-        refreshTokenHash: storedHash,
-      });
-      jwtService.signAsync
-        .mockResolvedValueOnce('new-access')
-        .mockResolvedValueOnce('new-refresh');
-
-      const result = await service.refreshTokens(validRefresh);
-
-      expect(result).toEqual({
-        accessToken: 'new-access',
-        refreshToken: 'new-refresh',
-        expiresIn: 900,
-      });
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 10n },
-        data: { refreshTokenHash: expect.any(String) },
-      });
-    });
-  });
-
-  describe('logout & hashPassword', () => {
-    it('does nothing when userId is empty', async () => {
-      await service.logout('');
-      expect(prisma.user.update).not.toHaveBeenCalled();
-    });
-
-    it('clears refreshTokenHash on logout and ignores db errors', async () => {
-      prisma.user.update.mockResolvedValueOnce({});
-      await service.logout('7');
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 7n },
-        data: { refreshTokenHash: null },
-      });
-
-      prisma.user.update.mockRejectedValueOnce(new Error('not found'));
-      await expect(service.logout('999')).resolves.toBeUndefined();
-    });
-
-    it('hashes password using bcrypt', async () => {
-      const hash = await service.hashPassword('secret123');
-      expect(await bcrypt.compare('secret123', hash)).toBe(true);
-    });
-  });
-
-  describe('roles and permissions', () => {
-    it('returns serialized roles and permissions', async () => {
-      prisma.role.findMany.mockResolvedValue([
-        { id: 1n, code: 'ADMIN', name: 'Quản trị', _count: { users: 2, rolePermissions: 38 } },
-      ]);
-      prisma.permission.findMany.mockResolvedValue([
-        { id: 10n, resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
-      ]);
-
-      expect(await service.getAllRoles()).toEqual([
-        { id: '1', code: 'ADMIN', name: 'Quản trị', userCount: 2, permissionCount: 38 },
-      ]);
-      expect(await service.getAllPermissions()).toEqual([
-        { id: '10', resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
-      ]);
-    });
-
-    it('gets and updates role permissions', async () => {
-      prisma.role.findUnique.mockResolvedValueOnce(null);
-      await expect(service.getRolePermissions('99')).rejects.toThrow(UnauthorizedException);
-
-      prisma.role.findUnique.mockResolvedValueOnce({
-        id: 2n,
-        code: 'SALES',
-        name: 'Sales',
-        rolePermissions: [
-          { permissionId: 11n, permission: { resource: 'sales_orders', action: 'create' } },
-        ],
-      });
-      const rolePerms = await service.getRolePermissions('2');
-      expect(rolePerms).toEqual({
-        roleId: '2',
-        roleCode: 'SALES',
-        roleName: 'Sales',
-        permissionIds: ['11'],
-        permissionKeys: ['sales_orders:create'],
-      });
-
-      prisma.role.findUnique.mockResolvedValueOnce(null);
-      await expect(service.updateRolePermissions('99', ['1'])).rejects.toThrow(UnauthorizedException);
-
-      prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, name: 'Sales' });
-      const updateRes = await service.updateRolePermissions('2', ['11', '12']);
-      expect(prisma.rolePermission.deleteMany).toHaveBeenCalledWith({ where: { roleId: 2n } });
-      expect(prisma.rolePermission.createMany).toHaveBeenCalledWith({
-        data: [
-          { roleId: 2n, permissionId: 11n },
-          { roleId: 2n, permissionId: 12n },
-        ],
-      });
-      expect(updateRes.message).toContain('2 quyền');
-    });
-  });
-
-  describe('user management', () => {
-    it('lists users with HQ, distributorId, roleCode, and search filters', async () => {
-      prisma.user.findMany.mockResolvedValue([
-        {
-          id: 1n,
+      it('rotates and returns new token pair when refresh token matches', async () => {
+        const validRefresh = 'valid-refresh-token-long-enough-for-hmac-sha256-verification';
+        const storedHash = service.hashRefreshToken(validRefresh);
+        jwtService.verify.mockReturnValue({ sub: '10' });
+        prisma.user.findUnique.mockResolvedValue({
+          id: 10n,
           username: 'admin',
-          fullName: 'Admin',
-          email: 'admin@dms.vn',
-          phone: null,
           status: true,
           roleId: 1n,
-          role: { code: 'ADMIN', name: 'Admin' },
+          distributorId: null,
+          refreshTokenHash: storedHash,
+        });
+        jwtService.signAsync
+          .mockResolvedValueOnce('new-access')
+          .mockResolvedValueOnce('new-refresh');
+
+        const result = await service.refreshTokens(validRefresh);
+
+        expect(result).toEqual({
+          accessToken: 'new-access',
+          refreshToken: 'new-refresh',
+          expiresIn: 900,
+        });
+        expect(prisma.user.update).toHaveBeenCalledWith({
+          where: { id: 10n },
+          data: { refreshTokenHash: service.hashRefreshToken('new-refresh') },
+        });
+      });
+    });
+
+    describe('logout & hashPassword', () => {
+      it('does nothing when userId is empty', async () => {
+        await service.logout('');
+        expect(prisma.user.update).not.toHaveBeenCalled();
+      });
+
+      it('clears refreshTokenHash on logout and ignores db errors', async () => {
+        prisma.user.update.mockResolvedValueOnce({});
+        await service.logout('7');
+        expect(prisma.user.update).toHaveBeenCalledWith({
+          where: { id: 7n },
+          data: { refreshTokenHash: null },
+        });
+
+        prisma.user.update.mockRejectedValueOnce(new Error('not found'));
+        await expect(service.logout('999')).resolves.toBeUndefined();
+      });
+
+      it('hashes password using bcrypt', async () => {
+        const hash = await service.hashPassword('secret123');
+        expect(await bcrypt.compare('secret123', hash)).toBe(true);
+      });
+    });
+
+    describe('roles and permissions', () => {
+      it('returns serialized roles and permissions', async () => {
+        prisma.role.findMany.mockResolvedValue([
+          { id: 1n, code: 'ADMIN', name: 'Quản trị', _count: { users: 2, rolePermissions: 38 } },
+        ]);
+        prisma.permission.findMany.mockResolvedValue([
+          { id: 10n, resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
+        ]);
+
+        expect(await service.getAllRoles()).toEqual([
+          { id: '1', code: 'ADMIN', name: 'Quản trị', userCount: 2, permissionCount: 38 },
+        ]);
+        expect(await service.getAllPermissions()).toEqual([
+          { id: '10', resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
+        ]);
+      });
+
+      it('gets and updates role permissions', async () => {
+        prisma.role.findUnique.mockResolvedValueOnce(null);
+        await expect(service.getRolePermissions('99')).rejects.toThrow(UnauthorizedException);
+
+        prisma.role.findUnique.mockResolvedValueOnce({
+          id: 2n,
+          code: 'SALES',
+          name: 'Sales',
+          rolePermissions: [
+            { permissionId: 11n, permission: { resource: 'sales_orders', action: 'create' } },
+          ],
+        });
+        const rolePerms = await service.getRolePermissions('2');
+        expect(rolePerms).toEqual({
+          roleId: '2',
+          roleCode: 'SALES',
+          roleName: 'Sales',
+          permissionIds: ['11'],
+          permissionKeys: ['sales_orders:create'],
+        });
+
+        prisma.role.findUnique.mockResolvedValueOnce(null);
+        await expect(service.updateRolePermissions('99', ['1'])).rejects.toThrow(UnauthorizedException);
+
+        prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, name: 'Sales' });
+        const updateRes = await service.updateRolePermissions('2', ['11', '12']);
+        expect(prisma.rolePermission.deleteMany).toHaveBeenCalledWith({ where: { roleId: 2n } });
+        expect(prisma.rolePermission.createMany).toHaveBeenCalledWith({
+          data: [
+            { roleId: 2n, permissionId: 11n },
+            { roleId: 2n, permissionId: 12n },
+          ],
+        });
+        expect(updateRes.message).toContain('2 quyền');
+      });
+    });
+
+    describe('user management', () => {
+      it('lists users with HQ, distributorId, roleCode, and search filters', async () => {
+        prisma.user.findMany.mockResolvedValue([
+          {
+            id: 1n,
+            username: 'admin',
+            fullName: 'Admin',
+            email: 'admin@dms.vn',
+            phone: null,
+            status: true,
+            roleId: 1n,
+            role: { code: 'ADMIN', name: 'Admin' },
+            distributorId: null,
+            distributor: null,
+            createdAt: new Date('2026-01-01'),
+          },
+        ]);
+
+        const hqUsers = await service.getAllUsers({ distributorId: 'HQ', roleCode: 'ADMIN', search: 'admin' });
+        expect(prisma.user.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({
+              distributorId: null,
+              role: { code: 'ADMIN' },
+              OR: expect.any(Array),
+            }),
+          }),
+        );
+        expect(hqUsers[0].distributorCode).toBe('HQ');
+
+        await service.getAllUsers({ distributorId: '3' });
+        expect(prisma.user.findMany).toHaveBeenLastCalledWith(
+          expect.objectContaining({ where: { distributorId: 3n } }),
+        );
+      });
+
+      it('validates and creates users for ADMIN and non-ADMIN roles', async () => {
+        await expect(service.createUser({ username: '', fullName: 'A', roleId: '1' })).rejects.toThrow(
+          BadRequestException,
+        );
+
+        prisma.user.findFirst.mockResolvedValueOnce({ id: 1n });
+        await expect(service.createUser({ username: 'dup', fullName: 'Dup', roleId: '1' })).rejects.toThrow(
+          BadRequestException,
+        );
+
+        prisma.user.findFirst.mockResolvedValueOnce(null);
+        prisma.role.findUnique.mockResolvedValueOnce(null);
+        await expect(service.createUser({ username: 'u1', fullName: 'U1', roleId: '99' })).rejects.toThrow(
+          BadRequestException,
+        );
+
+        // Non-ADMIN without distributorId
+        prisma.user.findFirst.mockResolvedValueOnce(null);
+        prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
+        await expect(service.createUser({ username: 'u2', fullName: 'U2', roleId: '2' })).rejects.toThrow(
+          BadRequestException,
+        );
+
+        // Non-ADMIN with non-existent distributor
+        prisma.user.findFirst.mockResolvedValueOnce(null);
+        prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
+        prisma.distributor.findUnique.mockResolvedValueOnce(null);
+        await expect(
+          service.createUser({ username: 'u2', fullName: 'U2', roleId: '2', distributorId: '999' }),
+        ).rejects.toThrow(BadRequestException);
+
+        // Valid non-ADMIN creation
+        prisma.user.findFirst.mockResolvedValueOnce(null);
+        prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
+        prisma.distributor.findUnique.mockResolvedValueOnce({ id: 5n, name: 'NPP 5' });
+        prisma.user.create.mockResolvedValueOnce({
+          id: 20n,
+          username: 'sales01',
+          fullName: 'Sales 01',
+          role: { name: 'Sales' },
+          distributorId: 5n,
+          distributor: { name: 'NPP 5' },
+        });
+
+        const created = await service.createUser({
+          username: 'sales01',
+          fullName: 'Sales 01',
+          email: 'sales01@npp.vn',
+          roleId: '2',
+          distributorId: '5',
+        });
+        expect(created).toMatchObject({ id: '20', username: 'sales01', distributorId: '5' });
+      });
+
+      it('updates user role, distributor, and password with guard clauses', async () => {
+        prisma.user.findUnique.mockResolvedValueOnce(null);
+        await expect(service.updateUser('99', { fullName: 'New' })).rejects.toThrow(NotFoundException);
+
+        prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
+        prisma.role.findUnique.mockResolvedValueOnce(null);
+        await expect(service.updateUser('5', { roleId: '99' })).rejects.toThrow(BadRequestException);
+
+        prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
+        prisma.role.findUnique.mockResolvedValueOnce({ id: 1n, code: 'ADMIN', name: 'Admin' });
+        prisma.user.update.mockResolvedValueOnce({
+          id: 5n,
+          username: 'u5',
+          fullName: 'Admin U5',
+          roleId: 1n,
+          role: { name: 'Admin' },
           distributorId: null,
           distributor: null,
-          createdAt: new Date('2026-01-01'),
-        },
-      ]);
+        });
 
-      const hqUsers = await service.getAllUsers({ distributorId: 'HQ', roleCode: 'ADMIN', search: 'admin' });
-      expect(prisma.user.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            distributorId: null,
-            role: { code: 'ADMIN' },
-            OR: expect.any(Array),
-          }),
-        }),
-      );
-      expect(hqUsers[0].distributorCode).toBe('HQ');
-
-      await service.getAllUsers({ distributorId: '3' });
-      expect(prisma.user.findMany).toHaveBeenLastCalledWith(
-        expect.objectContaining({ where: { distributorId: 3n } }),
-      );
-    });
-
-    it('validates and creates users for ADMIN and non-ADMIN roles', async () => {
-      await expect(service.createUser({ username: '', fullName: 'A', roleId: '1' })).rejects.toThrow(
-        BadRequestException,
-      );
-
-      prisma.user.findFirst.mockResolvedValueOnce({ id: 1n });
-      await expect(service.createUser({ username: 'dup', fullName: 'Dup', roleId: '1' })).rejects.toThrow(
-        BadRequestException,
-      );
-
-      prisma.user.findFirst.mockResolvedValueOnce(null);
-      prisma.role.findUnique.mockResolvedValueOnce(null);
-      await expect(service.createUser({ username: 'u1', fullName: 'U1', roleId: '99' })).rejects.toThrow(
-        BadRequestException,
-      );
-
-      // Non-ADMIN without distributorId
-      prisma.user.findFirst.mockResolvedValueOnce(null);
-      prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
-      await expect(service.createUser({ username: 'u2', fullName: 'U2', roleId: '2' })).rejects.toThrow(
-        BadRequestException,
-      );
-
-      // Non-ADMIN with non-existent distributor
-      prisma.user.findFirst.mockResolvedValueOnce(null);
-      prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
-      prisma.distributor.findUnique.mockResolvedValueOnce(null);
-      await expect(
-        service.createUser({ username: 'u2', fullName: 'U2', roleId: '2', distributorId: '999' }),
-      ).rejects.toThrow(BadRequestException);
-
-      // Valid non-ADMIN creation
-      prisma.user.findFirst.mockResolvedValueOnce(null);
-      prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
-      prisma.distributor.findUnique.mockResolvedValueOnce({ id: 5n, name: 'NPP 5' });
-      prisma.user.create.mockResolvedValueOnce({
-        id: 20n,
-        username: 'sales01',
-        fullName: 'Sales 01',
-        role: { name: 'Sales' },
-        distributorId: 5n,
-        distributor: { name: 'NPP 5' },
+        const updated = await service.updateUser('5', {
+          fullName: 'Admin U5',
+          roleId: '1',
+          password: 'newpassword',
+        });
+        expect(updated.distributorId).toBeNull();
+        expect(updated.roleId).toBe('1');
       });
 
-      const created = await service.createUser({
-        username: 'sales01',
-        fullName: 'Sales 01',
-        email: 'sales01@npp.vn',
-        roleId: '2',
-        distributorId: '5',
+      it('toggles user status and changes password', async () => {
+        prisma.user.findUnique.mockResolvedValueOnce(null);
+        await expect(service.toggleUserStatus('99')).rejects.toThrow(UnauthorizedException);
+
+        prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, status: true });
+        prisma.user.update.mockResolvedValueOnce({ id: 3n, status: false });
+        const toggleRes = await service.toggleUserStatus('3');
+        expect(toggleRes.status).toBe(false);
+
+        const oldHash = await bcrypt.hash('oldpass', 4);
+        await expect(service.changePassword('3', undefined as any, 'newpass')).rejects.toThrow(BadRequestException);
+        await expect(service.changePassword('3', 'oldpass', '123')).rejects.toThrow(BadRequestException);
+
+        prisma.user.findUnique.mockResolvedValueOnce(null);
+        await expect(service.changePassword('99', 'oldpass', 'newpass')).rejects.toThrow(UnauthorizedException);
+
+        prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
+        await expect(service.changePassword('3', 'wrong', 'newpass')).rejects.toThrow(BadRequestException);
+
+        prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
+        prisma.user.update.mockResolvedValueOnce({});
+        const changeRes = await service.changePassword('3', 'oldpass', 'newpass');
+        expect(changeRes.message).toContain('thành công');
       });
-      expect(created).toMatchObject({ id: '20', username: 'sales01', distributorId: '5' });
-    });
-
-    it('updates user role, distributor, and password with guard clauses', async () => {
-      prisma.user.findUnique.mockResolvedValueOnce(null);
-      await expect(service.updateUser('99', { fullName: 'New' })).rejects.toThrow(NotFoundException);
-
-      prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
-      prisma.role.findUnique.mockResolvedValueOnce(null);
-      await expect(service.updateUser('5', { roleId: '99' })).rejects.toThrow(BadRequestException);
-
-      prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
-      prisma.role.findUnique.mockResolvedValueOnce({ id: 1n, code: 'ADMIN', name: 'Admin' });
-      prisma.user.update.mockResolvedValueOnce({
-        id: 5n,
-        username: 'u5',
-        fullName: 'Admin U5',
-        roleId: 1n,
-        role: { name: 'Admin' },
-        distributorId: null,
-        distributor: null,
-      });
-
-      const updated = await service.updateUser('5', {
-        fullName: 'Admin U5',
-        roleId: '1',
-        password: 'newpassword',
-      });
-      expect(updated.distributorId).toBeNull();
-      expect(updated.roleId).toBe('1');
-    });
-
-    it('toggles user status and changes password', async () => {
-      prisma.user.findUnique.mockResolvedValueOnce(null);
-      await expect(service.toggleUserStatus('99')).rejects.toThrow(UnauthorizedException);
-
-      prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, status: true });
-      prisma.user.update.mockResolvedValueOnce({ id: 3n, status: false });
-      const toggleRes = await service.toggleUserStatus('3');
-      expect(toggleRes.status).toBe(false);
-
-      const oldHash = await bcrypt.hash('oldpass', 4);
-      prisma.user.findUnique.mockResolvedValueOnce(null);
-      await expect(service.changePassword('99', 'oldpass', 'newpass')).rejects.toThrow(UnauthorizedException);
-
-      prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
-      await expect(service.changePassword('3', 'wrong', 'newpass')).rejects.toThrow(UnauthorizedException);
-
-      prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
-      prisma.user.update.mockResolvedValueOnce({});
-      const changeRes = await service.changePassword('3', 'oldpass', 'newpass');
-      expect(changeRes.message).toContain('thành công');
     });
   });
-});
