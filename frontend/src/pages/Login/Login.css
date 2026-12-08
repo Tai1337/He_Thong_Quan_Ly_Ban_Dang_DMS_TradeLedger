@@ -25,6 +25,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -175,6 +176,10 @@
 }
 
 .forgot-password {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
   font-size: 12.5px;
   color: var(--primary-color, #4f46e5);
   font-weight: 500;
@@ -184,6 +189,110 @@
 
 .forgot-password:hover {
   text-decoration: underline;
+}
+
+.login-forgot-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.login-forgot-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.login-forgot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.login-forgot-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-forgot-icon {
+  color: #0066da;
+}
+
+.login-forgot-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.login-forgot-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.login-forgot-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.login-forgot-body {
+  padding: 18px 20px;
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.login-forgot-body p {
+  margin: 0 0 12px;
+}
+
+.login-forgot-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-forgot-footer {
+  padding: 12px 20px 16px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #f1f5f9;
+}
+
+.login-forgot-ok-btn {
+  background: #0066da;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-forgot-ok-btn:hover {
+  background: #0052b3;
 }
 
 .login-button {
@@ -235,9 +344,19 @@
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-4px);
+  }
+
+  75% {
+    transform: translateX(4px);
+  }
 }
 
 .demo-credentials {
@@ -264,4 +383,3 @@
   padding: 2px 6px;
   border-radius: 4px;
 }
-

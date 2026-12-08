@@ -12,6 +12,8 @@ import {
   HttpCode,
   HttpStatus,
   UnauthorizedException,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -20,40 +22,41 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller(['auth', ''])
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
+
+  private getCookieOptions(maxAge: number) {
+    const isProd = process.env.NODE_ENV === 'production';
+    return {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
+      maxAge,
+      path: '/',
+    };
+  }
 
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: false }))
   async login(
     @Body() loginDto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const identifier = loginDto.username || loginDto.email || '';
+    const identifier = loginDto.username ?? loginDto.email ?? '';
     const password = loginDto.password;
 
     const result = await this.authService.login(identifier, password);
 
     // Gắn Access Token vào httpOnly cookie nhằm chống tấn công XSS
-    res.cookie('access_token', result.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 15 * 60 * 1000, // 15 phút
-      path: '/',
-    });
+    res.cookie('access_token', result.accessToken, this.getCookieOptions(15 * 60 * 1000));
 
     // Gắn Refresh Token vào httpOnly cookie
-    res.cookie('refresh_token', result.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
-      path: '/',
-    });
+    res.cookie('refresh_token', result.refreshToken, this.getCookieOptions(7 * 24 * 60 * 60 * 1000));
 
     return result;
   }
@@ -61,6 +64,7 @@ export class AuthController {
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: false }))
   async refresh(
     @Body() body: RefreshTokenDto,
     @Req() req: Request,
@@ -77,21 +81,8 @@ export class AuthController {
     const tokens = await this.authService.refreshTokens(refreshToken);
 
     // Cập nhật lại cookie
-    res.cookie('access_token', tokens.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 15 * 60 * 1000,
-      path: '/',
-    });
-
-    res.cookie('refresh_token', tokens.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-    });
+    res.cookie('access_token', tokens.accessToken, this.getCookieOptions(15 * 60 * 1000));
+    res.cookie('refresh_token', tokens.refreshToken, this.getCookieOptions(7 * 24 * 60 * 60 * 1000));
 
     return tokens;
   }
@@ -106,9 +97,15 @@ export class AuthController {
       await this.authService.logout(user.id);
     }
 
+    const isProd = process.env.NODE_ENV === 'production';
+    const clearOpts = {
+      path: '/',
+      secure: isProd,
+      sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
+    };
     // Xóa httpOnly cookies
-    res.clearCookie('access_token', { path: '/' });
-    res.clearCookie('refresh_token', { path: '/' });
+    res.clearCookie('access_token', clearOpts);
+    res.clearCookie('refresh_token', clearOpts);
 
     return { message: 'Đăng xuất thành công' };
   }
@@ -201,13 +198,13 @@ export class AuthController {
    * Đổi mật khẩu cá nhân
    */
   @Post('change-password')
+  @UsePipes(new ValidationPipe({ transform: false }))
   async changePassword(
     @CurrentUser() user: any,
-    @Body('oldPassword') oldPass: string,
-    @Body('newPassword') newPass: string,
+    @Body() body: ChangePasswordDto,
   ) {
     if (!user?.id) throw new UnauthorizedException('Phiên đăng nhập không hợp lệ');
-    return this.authService.changePassword(user.id, oldPass, newPass);
+    return this.authService.changePassword(user.id, body.oldPassword, body.newPassword);
   }
 }
 

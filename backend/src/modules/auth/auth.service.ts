@@ -7,6 +7,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventsGateway } from '../../events/events.gateway';
 
@@ -29,7 +30,14 @@ export class AuthService {
    * Áp dụng Single-Device Login: forceLogout phiên cũ qua Socket.IO
    */
   async login(identifier: string, pass: string) {
-    if (!identifier || !pass) {
+    if (
+      (identifier !== undefined && identifier !== null && typeof identifier !== 'string') ||
+      (pass !== undefined && pass !== null && typeof pass !== 'string')
+    ) {
+      throw new BadRequestException('Thông tin đăng nhập phải là chuỗi hợp lệ');
+    }
+
+    if (!identifier || !identifier.trim() || !pass) {
       throw new UnauthorizedException('Vui lòng nhập đầy đủ thông tin đăng nhập');
     }
 
@@ -90,8 +98,9 @@ export class AuthService {
       distributorId: user.distributorId?.toString(),
     });
 
-    // Hash refresh token bằng bcrypt (salt rounds = 10) trước khi lưu vào CSDL
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, this.saltRounds);
+    // Băm refresh token bằng HMAC-SHA256 trước khi lưu vào CSDL
+    // (tránh giới hạn cắt 72 bytes của bcrypt trên chuỗi JWT dài)
+    const hashedRefreshToken = this.hashRefreshToken(refreshToken);
 
     await this.prisma.user.update({
       where: { id: user.id },
@@ -117,10 +126,10 @@ export class AuthService {
       distributorId: user.distributorId?.toString() || null,
       distributor: user.distributor
         ? {
-            id: user.distributor.id.toString(),
-            name: user.distributor.name,
-            code: user.distributor.code,
-          }
+          id: user.distributor.id.toString(),
+          name: user.distributor.name,
+          code: user.distributor.code,
+        }
         : null,
     };
 
@@ -161,8 +170,8 @@ export class AuthService {
       throw new UnauthorizedException('Phiên đăng nhập không tồn tại hoặc đã bị thu hồi');
     }
 
-    // So sánh refresh token gửi lên với hash lưu trong CSDL
-    const isRefreshTokenValid = await bcrypt.compare(
+    // So sánh refresh token gửi lên với HMAC-SHA256 lưu trong CSDL (timing-safe)
+    const isRefreshTokenValid = this.verifyRefreshTokenHash(
       refreshToken,
       user.refreshTokenHash,
     );
@@ -184,11 +193,8 @@ export class AuthService {
       distributorId: user.distributorId?.toString(),
     });
 
-    // Hash refresh token mới và cập nhật CSDL
-    const newHashedRefreshToken = await bcrypt.hash(
-      tokens.refreshToken,
-      this.saltRounds,
-    );
+    // Băm refresh token mới bằng HMAC-SHA256 và cập nhật CSDL
+    const newHashedRefreshToken = this.hashRefreshToken(tokens.refreshToken);
 
     await this.prisma.user.update({
       where: { id: user.id },
@@ -225,7 +231,25 @@ export class AuthService {
   }
 
   /**
-   * Sinh cặp Access Token (15m) & Refresh Token (7d)
+   * Băm refresh token bằng HMAC-SHA256 (an toàn với JWT > 72 bytes)
+   */
+  hashRefreshToken(token: string): string {
+    return crypto
+      .createHmac('sha256', this.jwtSecret)
+      .update(token)
+      .digest('hex');
+  }
+
+  private verifyRefreshTokenHash(token: string, storedHash: string): boolean {
+    const expected = this.hashRefreshToken(token);
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(storedHash, 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+
+  /**
+   * Sinh cặp Access Token (15m) & Refresh Token (7d) kèm jti duy nhất
    */
   private async generateTokens(user: {
     id: string;
@@ -238,11 +262,13 @@ export class AuthService {
       username: user.username,
       roleId: user.roleId,
       distributorId: user.distributorId,
+      jti: crypto.randomUUID(),
     };
 
     const refreshPayload = {
       sub: user.id,
       username: user.username,
+      jti: crypto.randomUUID(),
     };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -603,6 +629,13 @@ export class AuthService {
    * Đổi mật khẩu cá nhân
    */
   async changePassword(userId: string, oldPass: string, newPass: string) {
+    if (typeof oldPass !== 'string' || !oldPass) {
+      throw new BadRequestException('Vui lòng nhập mật khẩu hiện tại');
+    }
+    if (typeof newPass !== 'string' || newPass.length < 6) {
+      throw new BadRequestException('Mật khẩu mới phải có ít nhất 6 ký tự');
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: BigInt(userId) },
     });
@@ -613,7 +646,7 @@ export class AuthService {
 
     const isValid = await bcrypt.compare(oldPass, user.passwordHash);
     if (!isValid) {
-      throw new UnauthorizedException('Mật khẩu hiện tại không chính xác');
+      throw new BadRequestException('Mật khẩu hiện tại không chính xác');
     }
 
     const newHash = await bcrypt.hash(newPass, this.saltRounds);

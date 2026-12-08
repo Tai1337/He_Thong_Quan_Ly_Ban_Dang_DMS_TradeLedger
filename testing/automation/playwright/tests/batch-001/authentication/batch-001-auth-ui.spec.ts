@@ -15,7 +15,7 @@ async function clearClientState(page: Page) {
       localStorage.clear();
       sessionStorage.clear();
     })
-    .catch(() => {});
+    .catch(() => { });
 }
 
 test.describe('BATCH-001 | Authentication UI, Session, Validation, UI/UX & Error Handling', () => {
@@ -152,9 +152,11 @@ test.describe('BATCH-001 | Authentication UI, Session, Validation, UI/UX & Error
       await fillAndSubmitLogin(pageB, driver.username, driver.password);
       await pageB.waitForURL((u) => !u.pathname.includes('/login'));
 
-      // Phiên A phải tự chuyển về /login và hiển thị thông báo cảnh báo thiết bị khác (DOM Toast / Dialog)
+      // Phiên A phải tự chuyển về /login và hiển thị thông báo cảnh báo thiết bị khác (không hiện màu xanh "Thành công" - BUG-AUTH-008)
       await expect(pageA).toHaveURL(/\/login/, { timeout: 20_000 });
       await expect(pageA.getByText(/thiết bị khác/i)).toBeVisible({ timeout: 10_000 });
+      await expect(pageA.getByText('Phiên đăng nhập kết thúc')).toBeVisible({ timeout: 10_000 });
+      await expect(pageA.getByText('Thành công', { exact: true })).not.toBeVisible();
       await pageA.screenshot({
         path: screenshotPath('EVIDENCE-TC-AUTH-B1-007-force-logout-toast.png'),
         fullPage: true,
