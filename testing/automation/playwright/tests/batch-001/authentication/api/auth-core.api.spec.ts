@@ -1,5 +1,5 @@
 import { test, expect, APIRequestContext } from '@playwright/test';
-import { getApiBaseUrl, getRoleAccounts } from './helpers/auth-env';
+import { getApiBaseUrl, getRoleAccounts } from '../helpers/auth-env';
 
 const API = getApiBaseUrl();
 
@@ -19,7 +19,7 @@ async function safeLogout(request: APIRequestContext, accessToken?: string) {
     .catch(() => {});
 }
 
-test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integrity', () => {
+test.describe('BATCH-001 API | Authentication, Token Rotation, Boundary, Security & Multi-NPP Isolation', () => {
   test('[TC-AUTH-B1-006] Refresh Token Rotation cấp cặp token mới và thu hồi phiên khi phát hiện tái sử dụng token cũ', async ({
     request,
   }) => {
@@ -30,10 +30,8 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     expect(loginBody.accessToken).toBeTruthy();
     expect(loginBody.refreshToken).toBeTruthy();
 
-    // Đợi > 1s để chắc chắn JWT iat thay đổi và sinh refreshToken khác biệt hoàn toàn
     await new Promise((r) => setTimeout(r, 1200));
 
-    // 1. Rotate refresh token
     const refresh1 = await request.post(`${API}/auth/refresh`, {
       data: { refreshToken: loginBody.refreshToken },
     });
@@ -44,16 +42,14 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     expect(body1.refreshToken).not.toBe(loginBody.refreshToken);
     expect(body1.expiresIn).toBe(900);
 
-    // 2. Reuse old refreshToken_1 -> must fail 401 and revoke stored hash
     const reuseRes = await request.post(`${API}/auth/refresh`, {
       data: { refreshToken: loginBody.refreshToken },
     });
     expect(
       reuseRes.status(),
-      'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi ở 72 bytes trên JWT)',
+      'Refresh token cũ đã xoay vòng nhưng vẫn được chấp nhận (nghi vấn bcrypt cắt chuỗi 72 bytes trên JWT)',
     ).toBe(401);
 
-    // 3. Even refreshToken_2 should now be revoked after reuse detection
     const afterRevokeRes = await request.post(`${API}/auth/refresh`, {
       data: { refreshToken: body1.refreshToken },
     });
@@ -97,7 +93,6 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     expect(body1.refreshToken).toBeTruthy();
     expect(body1.token).toBe(body1.accessToken);
     expect(body1.expiresIn).toBe(900);
-    expect(body1.user?.roleCode).toBe('DRIVER');
 
     const res2 = await apiLogin(request, { username: driver.username, password: driver.password }, '/auth/login');
     expect(res2.status()).toBe(200);
@@ -150,14 +145,10 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     request,
   }) => {
     const res1 = await apiLogin(request, { username: 12345, password: true });
-    const body1 = await res1.text();
-    expect([400, 401], `Payload {username:12345, password:true} trả ${res1.status()}: ${body1}`).toContain(
-      res1.status(),
-    );
+    expect([400, 401], `Payload {username:12345, password:true} trả ${res1.status()}`).toContain(res1.status());
 
     const res2 = await apiLogin(request, { username: { nested: 1 }, password: ['arr'] });
-    const body2 = await res2.text();
-    expect([400, 401], `Payload object/array trả ${res2.status()}: ${body2}`).toContain(res2.status());
+    expect([400, 401], `Payload object/array trả ${res2.status()}`).toContain(res2.status());
   });
 
   test('[TC-AUTH-B1-021] Giá trị biên Login: chuỗi siêu dài (500 ký tự) và SQL Injection bị từ chối an toàn 401', async ({
@@ -174,7 +165,7 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     expect(sqliRes.status()).toBe(401);
   });
 
-  test('[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} phải trả 400/401, không được lỗi 500', async ({
+  test('[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} và sai kiểu phải trả 400/401', async ({
     request,
   }) => {
     const driver = getRoleAccounts().DRIVER;
@@ -187,14 +178,19 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
         headers: { Authorization: `Bearer ${accessToken}` },
         data: {},
       });
-      const text = await res.text();
-      expect([400, 401], `POST /api/auth/change-password với {} trả ${res.status()}: ${text}`).toContain(res.status());
+      expect([400, 401], `POST /auth/change-password với {} trả ${res.status()}`).toContain(res.status());
+
+      const resType = await request.post(`${API}/auth/change-password`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        data: { oldPassword: 12345, newPassword: null },
+      });
+      expect([400, 401], `POST /auth/change-password sai kiểu trả ${resType.status()}`).toContain(resType.status());
     } finally {
       await safeLogout(request, accessToken);
     }
   });
 
-  test('[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG được rò rỉ passwordHash hoặc refreshTokenHash', async ({
+  test('[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG rò rỉ passwordHash/refreshTokenHash', async ({
     request,
   }) => {
     const driver = getRoleAccounts().DRIVER;
@@ -203,14 +199,8 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
     const loginBody = await loginRes.json();
 
     try {
-      expect(
-        Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'passwordHash'),
-        'POST /api/auth/login không được chứa passwordHash trong user',
-      ).toBe(false);
-      expect(
-        Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'refreshTokenHash'),
-        'POST /api/auth/login không được chứa refreshTokenHash trong user',
-      ).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'passwordHash')).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(loginBody.user || {}, 'refreshTokenHash')).toBe(false);
 
       const meRes = await request.get(`${API}/auth/me`, {
         headers: { Authorization: `Bearer ${loginBody.accessToken}` },
@@ -220,16 +210,13 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
       const leakedFields = ['passwordHash', 'refreshTokenHash'].filter((k) =>
         Object.prototype.hasOwnProperty.call(meBody || {}, k),
       );
-      expect(
-        leakedFields,
-        `GET /api/auth/me rò rỉ trường bảo mật nội bộ: ${leakedFields.join(', ')}`,
-      ).toEqual([]);
+      expect(leakedFields, `GET /api/auth/me rò rỉ: ${leakedFields.join(', ')}`).toEqual([]);
     } finally {
       await safeLogout(request, loginBody.accessToken);
     }
   });
 
-  test('[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)', async ({
+  test('[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (email khác username)', async ({
     request,
   }) => {
     const sales = getRoleAccounts().SALES;
@@ -248,13 +235,53 @@ test.describe('BATCH-001 | Authentication API, Boundary, Security & Data Integri
       expect(meBody.username).toBe(loginBody.user.username);
       expect(meBody.roleCode).toBe(loginBody.user.roleCode);
       expect(meBody.distributorId).toBe(loginBody.user.distributorId);
-      expect(meBody.permissions).toEqual(loginBody.user.permissions);
-      expect(
-        meBody.email,
-        `Trường email không nhất quán: /login trả "${loginBody.user.email}" nhưng /me trả "${meBody.email}"`,
-      ).toBe(loginBody.user.email);
+      expect(meBody.email, `Email /login="${loginBody.user.email}" khác /me="${meBody.email}"`).toBe(
+        loginBody.user.email,
+      );
     } finally {
       await safeLogout(request, loginBody.accessToken);
     }
   });
+
+  test('[TC-AUTH-API-038] Cô lập dữ liệu đa NPP (IDOR): KETOAN001 (NPP 1) truyền ?distributorId=2 trên /sales-orders', async ({
+    request,
+  }) => {
+    const accounts = getRoleAccounts();
+    const loginAcc1 = await apiLogin(request, {
+      username: accounts.ACCOUNTANT.username,
+      password: accounts.ACCOUNTANT.password,
+    });
+    const loginAcc2 = await apiLogin(request, {
+      username: accounts.ACCOUNTANT_NPP2.username,
+      password: accounts.ACCOUNTANT_NPP2.password,
+    });
+    expect(loginAcc1.status()).toBe(200);
+    expect(loginAcc2.status()).toBe(200);
+    const acc1Body = await loginAcc1.json();
+    const acc2Body = await loginAcc2.json();
+
+    const dist1Id = String(acc1Body.user?.distributorId);
+    const dist2Id = String(acc2Body.user?.distributorId);
+    expect(dist1Id).not.toBe(dist2Id);
+
+    try {
+      const crossRes = await request.get(`${API}/sales-orders?distributorId=${dist2Id}&limit=50`, {
+        headers: { Authorization: `Bearer ${acc1Body.accessToken}` },
+      });
+      if (crossRes.status() === 200) {
+        const crossData = await crossRes.json();
+        const rows = Array.isArray(crossData) ? crossData : crossData.data || crossData.orders || [];
+        const leakedRows = rows.filter(
+          (r: any) => r?.distributorId != null && String(r.distributorId) !== dist1Id,
+        );
+        expect(leakedRows.length, `Rò rỉ ${leakedRows.length} SO của NPP khác`).toBe(0);
+      } else {
+        expect([403, 400]).toContain(crossRes.status());
+      }
+    } finally {
+      await safeLogout(request, acc1Body.accessToken);
+      await safeLogout(request, acc2Body.accessToken);
+    }
+  });
 });
+

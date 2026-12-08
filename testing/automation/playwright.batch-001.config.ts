@@ -10,7 +10,7 @@ const reportRoot = path.resolve(__dirname, '../reports/batch-001/authentication'
 
 export default defineConfig({
   testDir: path.resolve(__dirname, './playwright/tests/batch-001/authentication'),
-  testMatch: /batch-001-.*\.spec\.ts$/,
+  testMatch: /.*\.(api|e2e)\.spec\.ts$/,
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -38,7 +38,13 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'auth-api',
+      testMatch: /api\/.*\.api\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+    },
+    {
+      name: 'auth-e2e',
+      testMatch: /e2e\/.*\.e2e\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     },
   ],
