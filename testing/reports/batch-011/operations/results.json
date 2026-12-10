@@ -1,0 +1,2784 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.batch-011.config.ts",
+      "--workers=1"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.batch-011.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-011",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b11-api",
+        "name": "b11-api",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-011",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/api\\/.*\\.api\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b11-e2e",
+        "name": "b11-e2e",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-011",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/e2e\\/.*\\.e2e\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b11-api",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b11-api"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b11-e2e",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b11-e2e"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/batch-011/operations/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "operations\\api\\operations-health-notif.api.spec.ts",
+      "file": "operations/api/operations-health-notif.api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-011 API — Sales Routes, Notifications & Health (24 TCs — Zero Staging DB Mutation)",
+          "file": "operations/api/operations-health-notif.api.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-OPS-API-001: GET /health công khai (không cần token) trả 200 với status=ok & database=up",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 370,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:16.802Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-eaf042e3ad865fbaf12c",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-002: GET /health phản hồi ổn định, không lộ stack trace hay thông tin nhạy cảm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 188,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:21.457Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-2073ff883f599e05d43e",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 54,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-003: Unauthenticated GET /sales-routes & /sales-routes/weekly bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 303,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:21.655Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-43e82b819a68019f5777",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-004: Unauthenticated GET /notifications & /notifications/unread-count bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 269,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:21.969Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-891a33f24731ebbf01af",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 74,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-005: ACCOUNTANT & ADMIN đọc GET /sales-routes và GET /sales-routes/weekly trả 200 đúng cấu trúc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 370,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:22.248Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-e633462cfc84f7e0a105",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 84,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-006: RBAC — DRIVER và WAREHOUSE_KEEPER không được đọc GET /sales-routes & /weekly (phải trả 403)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1342,
+                      "error": {
+                        "message": "Error: BUG: DRIVER đọc được GET /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: BUG: DRIVER đọc được GET /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:100:77",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 77,
+                          "line": 100
+                        },
+                        "snippet": " \u001b[90m  98 |\u001b[39m     \u001b[36mconst\u001b[39m rDriver \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/sales-routes?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(driver\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n \u001b[90m  99 |\u001b[39m     \u001b[36mconst\u001b[39m rWh \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/sales-routes/weekly?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(warehouse\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 100 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rDriver\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: DRIVER đọc được GET /sales-routes'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 101 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rWh\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: WAREHOUSE_KEEPER đọc được GET /sales-routes/weekly'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 102 |\u001b[39m     expect(rDriver\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 103 |\u001b[39m     expect(rWh\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 77,
+                            "line": 100
+                          },
+                          "message": "Error: BUG: DRIVER đọc được GET /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n   98 |     const rDriver = await request.get(`${API_URL}/sales-routes?distributorId=1`, { headers: authHeaders(driver.accessToken) });\n   99 |     const rWh = await request.get(`${API_URL}/sales-routes/weekly?distributorId=1`, { headers: authHeaders(warehouse.accessToken) });\n> 100 |     expect.soft(rDriver.status(), 'BUG: DRIVER đọc được GET /sales-routes').toBe(403);\n      |                                                                             ^\n  101 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER đọc được GET /sales-routes/weekly').toBe(403);\n  102 |     expect(rDriver.status()).toBe(403);\n  103 |     expect(rWh.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:100:77"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 90,
+                            "line": 101
+                          },
+                          "message": "Error: BUG: WAREHOUSE_KEEPER đọc được GET /sales-routes/weekly\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n   99 |     const rWh = await request.get(`${API_URL}/sales-routes/weekly?distributorId=1`, { headers: authHeaders(warehouse.accessToken) });\n  100 |     expect.soft(rDriver.status(), 'BUG: DRIVER đọc được GET /sales-routes').toBe(403);\n> 101 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER đọc được GET /sales-routes/weekly').toBe(403);\n      |                                                                                          ^\n  102 |     expect(rDriver.status()).toBe(403);\n  103 |     expect(rWh.status()).toBe(403);\n  104 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:101:90"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 30,
+                            "line": 102
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  100 |     expect.soft(rDriver.status(), 'BUG: DRIVER đọc được GET /sales-routes').toBe(403);\n  101 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER đọc được GET /sales-routes/weekly').toBe(403);\n> 102 |     expect(rDriver.status()).toBe(403);\n      |                              ^\n  103 |     expect(rWh.status()).toBe(403);\n  104 |   });\n  105 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:102:30"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:22.631Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--2ec49-routes-weekly-phải-trả-403--b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--2ec49-routes-weekly-phải-trả-403--b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 77,
+                        "line": 100
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-207326c84ded63026df6",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 97,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-007: CRITICAL IDOR — NPP 2 (kt_kf1292) gọi GET /sales-routes?distributorId=1 không được đọc tuyến NPP 1",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 212,
+                      "error": {
+                        "message": "Error: BUG CRITICAL IDOR: NPP 2 đọc được tuyến bán hàng của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG CRITICAL IDOR: NPP 2 đọc được tuyến bán hàng của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:113:84",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 84,
+                          "line": 113
+                        },
+                        "snippet": " \u001b[90m 111 |\u001b[39m       \u001b[36mconst\u001b[39m body \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m res\u001b[33m.\u001b[39mjson()\u001b[33m;\u001b[39m\n \u001b[90m 112 |\u001b[39m       \u001b[36mconst\u001b[39m leaked \u001b[33m=\u001b[39m \u001b[33mArray\u001b[39m\u001b[33m.\u001b[39misArray(body) \u001b[33m&&\u001b[39m body\u001b[33m.\u001b[39msome((r\u001b[33m:\u001b[39m any) \u001b[33m=>\u001b[39m \u001b[33mString\u001b[39m(r\u001b[33m.\u001b[39mdistributorId \u001b[33m??\u001b[39m \u001b[32m'1'\u001b[39m) \u001b[33m===\u001b[39m \u001b[32m'1'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 113 |\u001b[39m       expect(leaked\u001b[33m,\u001b[39m \u001b[32m'BUG CRITICAL IDOR: NPP 2 đọc được tuyến bán hàng của NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 114 |\u001b[39m     } \u001b[36melse\u001b[39m {\n \u001b[90m 115 |\u001b[39m       expect(res\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 116 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 84,
+                            "line": 113
+                          },
+                          "message": "Error: BUG CRITICAL IDOR: NPP 2 đọc được tuyến bán hàng của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  111 |       const body = await res.json();\n  112 |       const leaked = Array.isArray(body) && body.some((r: any) => String(r.distributorId ?? '1') === '1');\n> 113 |       expect(leaked, 'BUG CRITICAL IDOR: NPP 2 đọc được tuyến bán hàng của NPP 1').toBe(false);\n      |                                                                                    ^\n  114 |     } else {\n  115 |       expect(res.status()).toBe(403);\n  116 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:113:84"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:24.850Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--04348--không-được-đọc-tuyến-NPP-1-b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--04348--không-được-đọc-tuyến-NPP-1-b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 84,
+                        "line": 113
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-136e74d7088350f5ccec",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 106,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-008: BVA — GET /sales-routes?distributorId=abc và /weekly?salesRepId=abc phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 344,
+                      "error": {
+                        "message": "Error: BUG: distributorId=abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: distributorId=abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:122:70",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 70,
+                          "line": 122
+                        },
+                        "snippet": " \u001b[90m 120 |\u001b[39m     \u001b[36mconst\u001b[39m r1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/sales-routes?distributorId=abc`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(admin\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n \u001b[90m 121 |\u001b[39m     \u001b[36mconst\u001b[39m r2 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/sales-routes/weekly?salesRepId=abc`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(admin\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 122 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(r1\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: distributorId=abc gây crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 123 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(r2\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: salesRepId=abc gây crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 124 |\u001b[39m     expect(r1\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 125 |\u001b[39m     expect(r2\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 70,
+                            "line": 122
+                          },
+                          "message": "Error: BUG: distributorId=abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  120 |     const r1 = await request.get(`${API_URL}/sales-routes?distributorId=abc`, { headers: authHeaders(admin.accessToken) });\n  121 |     const r2 = await request.get(`${API_URL}/sales-routes/weekly?salesRepId=abc`, { headers: authHeaders(admin.accessToken) });\n> 122 |     expect.soft(r1.status(), 'BUG: distributorId=abc gây crash 500').toBe(400);\n      |                                                                      ^\n  123 |     expect.soft(r2.status(), 'BUG: salesRepId=abc gây crash 500').toBe(400);\n  124 |     expect(r1.status()).toBe(400);\n  125 |     expect(r2.status()).toBe(400);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:122:70"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 67,
+                            "line": 123
+                          },
+                          "message": "Error: BUG: salesRepId=abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  121 |     const r2 = await request.get(`${API_URL}/sales-routes/weekly?salesRepId=abc`, { headers: authHeaders(admin.accessToken) });\n  122 |     expect.soft(r1.status(), 'BUG: distributorId=abc gây crash 500').toBe(400);\n> 123 |     expect.soft(r2.status(), 'BUG: salesRepId=abc gây crash 500').toBe(400);\n      |                                                                   ^\n  124 |     expect(r1.status()).toBe(400);\n  125 |     expect(r2.status()).toBe(400);\n  126 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:123:67"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 25,
+                            "line": 124
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  122 |     expect.soft(r1.status(), 'BUG: distributorId=abc gây crash 500').toBe(400);\n  123 |     expect.soft(r2.status(), 'BUG: salesRepId=abc gây crash 500').toBe(400);\n> 124 |     expect(r1.status()).toBe(400);\n      |                         ^\n  125 |     expect(r2.status()).toBe(400);\n  126 |   });\n  127 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:124:25"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:30.007Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--48d08-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--48d08-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 70,
+                        "line": 122
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-338e5531884a5f332546",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 119,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-009: RBAC — DRIVER, WAREHOUSE_KEEPER, SALES gửi POST /sales-routes (payload thiếu name an toàn) phải bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 424,
+                      "error": {
+                        "message": "Error: BUG: DRIVER không bị chặn 403 khi POST /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m",
+                        "stack": "Error: BUG: DRIVER không bị chặn 403 khi POST /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:136:91",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 91,
+                          "line": 136
+                        },
+                        "snippet": " \u001b[90m 134 |\u001b[39m     \u001b[36mconst\u001b[39m rWh \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mpost(\u001b[32m`${API_URL}/sales-routes`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(warehouse\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m data\u001b[33m:\u001b[39m safeInvalidBody })\u001b[33m;\u001b[39m\n \u001b[90m 135 |\u001b[39m     \u001b[36mconst\u001b[39m rSales \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mpost(\u001b[32m`${API_URL}/sales-routes`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(sales\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m data\u001b[33m:\u001b[39m safeInvalidBody })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 136 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rDriver\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: DRIVER không bị chặn 403 khi POST /sales-routes'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 137 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rWh\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 138 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rSales\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: SALES không bị chặn 403 khi POST /sales-routes'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 139 |\u001b[39m     expect(rDriver\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 91,
+                            "line": 136
+                          },
+                          "message": "Error: BUG: DRIVER không bị chặn 403 khi POST /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  134 |     const rWh = await request.post(`${API_URL}/sales-routes`, { headers: authHeaders(warehouse.accessToken), data: safeInvalidBody });\n  135 |     const rSales = await request.post(`${API_URL}/sales-routes`, { headers: authHeaders(sales.accessToken), data: safeInvalidBody });\n> 136 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi POST /sales-routes').toBe(403);\n      |                                                                                           ^\n  137 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes').toBe(403);\n  138 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi POST /sales-routes').toBe(403);\n  139 |     expect(rDriver.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:136:91"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 97,
+                            "line": 137
+                          },
+                          "message": "Error: BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  135 |     const rSales = await request.post(`${API_URL}/sales-routes`, { headers: authHeaders(sales.accessToken), data: safeInvalidBody });\n  136 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi POST /sales-routes').toBe(403);\n> 137 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes').toBe(403);\n      |                                                                                                 ^\n  138 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi POST /sales-routes').toBe(403);\n  139 |     expect(rDriver.status()).toBe(403);\n  140 |     expect(rWh.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:137:97"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 89,
+                            "line": 138
+                          },
+                          "message": "Error: BUG: SALES không bị chặn 403 khi POST /sales-routes\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  136 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi POST /sales-routes').toBe(403);\n  137 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes').toBe(403);\n> 138 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi POST /sales-routes').toBe(403);\n      |                                                                                         ^\n  139 |     expect(rDriver.status()).toBe(403);\n  140 |     expect(rWh.status()).toBe(403);\n  141 |     expect(rSales.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:138:89"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 30,
+                            "line": 139
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  137 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi POST /sales-routes').toBe(403);\n  138 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi POST /sales-routes').toBe(403);\n> 139 |     expect(rDriver.status()).toBe(403);\n      |                              ^\n  140 |     expect(rWh.status()).toBe(403);\n  141 |     expect(rSales.status()).toBe(403);\n  142 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:139:30"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:35.753Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--cf51a-me-an-toàn-phải-bị-chặn-403-b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--cf51a-me-an-toàn-phải-bị-chặn-403-b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 91,
+                        "line": 136
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-965ac53d7bd12a5abbaf",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 131,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-010: POST /sales-routes thiếu name hoặc thiếu salesRepId trả 400 BadRequest",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 323,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:40.967Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-9f0749ecf539d78366e4",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-011: CRITICAL IDOR — NPP 2 gửi POST /sales-routes với distributorId=1 (thiếu name để an toàn DB) phải bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 215,
+                      "error": {
+                        "message": "Error: BUG CRITICAL IDOR: NPP 2 gửi distributorId=1 không bị chặn 403 trước khi vào service\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m",
+                        "stack": "Error: BUG CRITICAL IDOR: NPP 2 gửi distributorId=1 không bị chặn 403 trước khi vào service\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:162:114",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 114,
+                          "line": 162
+                        },
+                        "snippet": " \u001b[90m 160 |\u001b[39m       data\u001b[33m:\u001b[39m { distributorId\u001b[33m:\u001b[39m \u001b[32m'1'\u001b[39m\u001b[33m,\u001b[39m name\u001b[33m:\u001b[39m \u001b[32m''\u001b[39m\u001b[33m,\u001b[39m salesRepId\u001b[33m:\u001b[39m \u001b[32m''\u001b[39m }\u001b[33m,\u001b[39m\n \u001b[90m 161 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 162 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG CRITICAL IDOR: NPP 2 gửi distributorId=1 không bị chặn 403 trước khi vào service'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 163 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 164 |\u001b[39m\n \u001b[90m 165 |\u001b[39m   test(\u001b[32m'TC-OPS-API-012: BVA — POST /sales-routes với salesRepId=\"abc\" phải trả 400 (không crash 500 BigInt)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 114,
+                            "line": 162
+                          },
+                          "message": "Error: BUG CRITICAL IDOR: NPP 2 gửi distributorId=1 không bị chặn 403 trước khi vào service\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  160 |       data: { distributorId: '1', name: '', salesRepId: '' },\n  161 |     });\n> 162 |     expect(res.status(), 'BUG CRITICAL IDOR: NPP 2 gửi distributorId=1 không bị chặn 403 trước khi vào service').toBe(403);\n      |                                                                                                                  ^\n  163 |   });\n  164 |\n  165 |   test('TC-OPS-API-012: BVA — POST /sales-routes với salesRepId=\"abc\" phải trả 400 (không crash 500 BigInt)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:162:114"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:46.008Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--d28dd-an-toàn-DB-phải-bị-chặn-403-b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--d28dd-an-toàn-DB-phải-bị-chặn-403-b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 114,
+                        "line": 162
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-dd3aed351cc3ac498c97",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-012: BVA — POST /sales-routes với salesRepId=\"abc\" phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 212,
+                      "error": {
+                        "message": "Error: BUG: salesRepId=\"abc\" gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: salesRepId=\"abc\" gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:170:65",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 65,
+                          "line": 170
+                        },
+                        "snippet": " \u001b[90m 168 |\u001b[39m       data\u001b[33m:\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Tuyến BVA'\u001b[39m\u001b[33m,\u001b[39m salesRepId\u001b[33m:\u001b[39m \u001b[32m'abc'\u001b[39m\u001b[33m,\u001b[39m stops\u001b[33m:\u001b[39m [] }\u001b[33m,\u001b[39m\n \u001b[90m 169 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 170 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: salesRepId=\"abc\" gây crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 171 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 172 |\u001b[39m\n \u001b[90m 173 |\u001b[39m   \u001b[90m// =========================================================================\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 65,
+                            "line": 170
+                          },
+                          "message": "Error: BUG: salesRepId=\"abc\" gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  168 |       data: { name: 'Tuyến BVA', salesRepId: 'abc', stops: [] },\n  169 |     });\n> 170 |     expect(res.status(), 'BUG: salesRepId=\"abc\" gây crash 500').toBe(400);\n      |                                                                 ^\n  171 |   });\n  172 |\n  173 |   // =========================================================================\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:170:65"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:47.166Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--b8f55-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--b8f55-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 65,
+                        "line": 170
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-eadfd2e386d9e4f5dfe4",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 165,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-013: RBAC — DRIVER, WAREHOUSE_KEEPER, SALES gọi PUT /sales-routes/999999999 phải bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 434,
+                      "error": {
+                        "message": "Error: BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:180:94",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 94,
+                          "line": 180
+                        },
+                        "snippet": " \u001b[90m 178 |\u001b[39m     \u001b[36mconst\u001b[39m rWh \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mput(\u001b[32m`${API_URL}/sales-routes/999999999`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(warehouse\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m data\u001b[33m:\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'X'\u001b[39m } })\u001b[33m;\u001b[39m\n \u001b[90m 179 |\u001b[39m     \u001b[36mconst\u001b[39m rSales \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mput(\u001b[32m`${API_URL}/sales-routes/999999999`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(sales\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m data\u001b[33m:\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'X'\u001b[39m } })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 180 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rDriver\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 181 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rWh\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 182 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rSales\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 183 |\u001b[39m     expect(rDriver\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 94,
+                            "line": 180
+                          },
+                          "message": "Error: BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  178 |     const rWh = await request.put(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(warehouse.accessToken), data: { name: 'X' } });\n  179 |     const rSales = await request.put(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(sales.accessToken), data: { name: 'X' } });\n> 180 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n      |                                                                                              ^\n  181 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n  182 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n  183 |     expect(rDriver.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:180:94"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 100,
+                            "line": 181
+                          },
+                          "message": "Error: BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  179 |     const rSales = await request.put(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(sales.accessToken), data: { name: 'X' } });\n  180 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n> 181 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n      |                                                                                                    ^\n  182 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n  183 |     expect(rDriver.status()).toBe(403);\n  184 |     expect(rWh.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:181:100"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 92,
+                            "line": 182
+                          },
+                          "message": "Error: BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  180 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n  181 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n> 182 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n      |                                                                                            ^\n  183 |     expect(rDriver.status()).toBe(403);\n  184 |     expect(rWh.status()).toBe(403);\n  185 |     expect(rSales.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:182:92"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 30,
+                            "line": 183
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  181 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n  182 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi PUT /sales-routes/:id').toBe(403);\n> 183 |     expect(rDriver.status()).toBe(403);\n      |                              ^\n  184 |     expect(rWh.status()).toBe(403);\n  185 |     expect(rSales.status()).toBe(403);\n  186 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:183:30"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:53.311Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--541cb--999999999-phải-bị-chặn-403-b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--541cb--999999999-phải-bị-chặn-403-b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 94,
+                        "line": 180
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-c05660aff1a2ba205640",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 176,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-014: RBAC — DRIVER, WAREHOUSE_KEEPER, SALES gọi DELETE /sales-routes/999999999 phải bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 455,
+                      "error": {
+                        "message": "Error: BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:192:97",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 97,
+                          "line": 192
+                        },
+                        "snippet": " \u001b[90m 190 |\u001b[39m     \u001b[36mconst\u001b[39m rWh \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mdelete(\u001b[32m`${API_URL}/sales-routes/999999999`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(warehouse\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n \u001b[90m 191 |\u001b[39m     \u001b[36mconst\u001b[39m rSales \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mdelete(\u001b[32m`${API_URL}/sales-routes/999999999`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(sales\u001b[33m.\u001b[39maccessToken) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 192 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rDriver\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 193 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rWh\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rSales\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 195 |\u001b[39m     expect(rDriver\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 97,
+                            "line": 192
+                          },
+                          "message": "Error: BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  190 |     const rWh = await request.delete(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(warehouse.accessToken) });\n  191 |     const rSales = await request.delete(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(sales.accessToken) });\n> 192 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n      |                                                                                                 ^\n  193 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n  194 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n  195 |     expect(rDriver.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:192:97"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 103,
+                            "line": 193
+                          },
+                          "message": "Error: BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  191 |     const rSales = await request.delete(`${API_URL}/sales-routes/999999999`, { headers: authHeaders(sales.accessToken) });\n  192 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n> 193 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n      |                                                                                                       ^\n  194 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n  195 |     expect(rDriver.status()).toBe(403);\n  196 |     expect(rWh.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:193:103"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 95,
+                            "line": 194
+                          },
+                          "message": "Error: BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  192 |     expect.soft(rDriver.status(), 'BUG: DRIVER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n  193 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n> 194 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n      |                                                                                               ^\n  195 |     expect(rDriver.status()).toBe(403);\n  196 |     expect(rWh.status()).toBe(403);\n  197 |     expect(rSales.status()).toBe(403);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:194:95"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 30,
+                            "line": 195
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  193 |     expect.soft(rWh.status(), 'BUG: WAREHOUSE_KEEPER không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n  194 |     expect.soft(rSales.status(), 'BUG: SALES không bị chặn 403 khi DELETE /sales-routes/:id').toBe(403);\n> 195 |     expect(rDriver.status()).toBe(403);\n      |                              ^\n  196 |     expect(rWh.status()).toBe(403);\n  197 |     expect(rSales.status()).toBe(403);\n  198 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:195:30"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:33:58.891Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--5419b--999999999-phải-bị-chặn-403-b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--5419b--999999999-phải-bị-chặn-403-b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 97,
+                        "line": 192
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-129da6e8b69b2d360d7f",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 188,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-015: PUT & DELETE /sales-routes/999999999 không tồn tại trả 404 NotFound",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 337,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:04.225Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-aa7f1d4ae79e2965b5b7",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 200,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-016: BVA — PUT & DELETE /sales-routes/abc phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 327,
+                      "error": {
+                        "message": "Error: BUG: PUT /sales-routes/abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: PUT /sales-routes/abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:220:76",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 76,
+                          "line": 220
+                        },
+                        "snippet": " \u001b[90m 218 |\u001b[39m       headers\u001b[33m:\u001b[39m authHeaders(accountant\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m\n \u001b[90m 219 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 220 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rPut\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: PUT /sales-routes/abc gây crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 221 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(rDel\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: DELETE /sales-routes/abc gây crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 222 |\u001b[39m     expect(rPut\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 223 |\u001b[39m     expect(rDel\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 76,
+                            "line": 220
+                          },
+                          "message": "Error: BUG: PUT /sales-routes/abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  218 |       headers: authHeaders(accountant.accessToken),\n  219 |     });\n> 220 |     expect.soft(rPut.status(), 'BUG: PUT /sales-routes/abc gây crash 500').toBe(400);\n      |                                                                            ^\n  221 |     expect.soft(rDel.status(), 'BUG: DELETE /sales-routes/abc gây crash 500').toBe(400);\n  222 |     expect(rPut.status()).toBe(400);\n  223 |     expect(rDel.status()).toBe(400);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:220:76"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 79,
+                            "line": 221
+                          },
+                          "message": "Error: BUG: DELETE /sales-routes/abc gây crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  219 |     });\n  220 |     expect.soft(rPut.status(), 'BUG: PUT /sales-routes/abc gây crash 500').toBe(400);\n> 221 |     expect.soft(rDel.status(), 'BUG: DELETE /sales-routes/abc gây crash 500').toBe(400);\n      |                                                                               ^\n  222 |     expect(rPut.status()).toBe(400);\n  223 |     expect(rDel.status()).toBe(400);\n  224 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:221:79"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 27,
+                            "line": 222
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  220 |     expect.soft(rPut.status(), 'BUG: PUT /sales-routes/abc gây crash 500').toBe(400);\n  221 |     expect.soft(rDel.status(), 'BUG: DELETE /sales-routes/abc gây crash 500').toBe(400);\n> 222 |     expect(rPut.status()).toBe(400);\n      |                           ^\n  223 |     expect(rDel.status()).toBe(400);\n  224 |   });\n  225 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:222:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:08.725Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--1570a-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--1570a-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 76,
+                        "line": 220
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-b268d0a9b61fc3c639dd",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 212,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-017: Tất cả các vai trò (ADMIN, ACCOUNTANT, WAREHOUSE, SALES, DRIVER) đọc được GET /notifications của riêng mình",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 652,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:10.866Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-20bf005298fd4f052a94",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 229,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-018: GET /notifications/unread-count trả số đếm >= 0 hợp lệ cho các vai trò",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 647,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:15.440Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-d119f91ebe95125d1d35",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 246,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-019: GET /notifications?unread=true lọc đúng chỉ các thông báo chưa đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 227,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:16.100Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-86c9bfaa3922fc39cbff",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 258,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-020: BVA — GET /notifications với limit=-5, limit=abc, page=0 không crash 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 433,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:16.340Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-33ebb8f7922a34a7e691",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 272,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-021: PATCH /notifications/999999999/read (ID không tồn tại) không crash 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 206,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:16.783Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-db041f5c0f0fc630e3f3",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 281,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-022: BVA — PATCH /notifications/abc/read phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 210,
+                      "error": {
+                        "message": "Error: BUG: PATCH /notifications/abc/read gây crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: PATCH /notifications/abc/read gây crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:292:85",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                          "column": 85,
+                          "line": 292
+                        },
+                        "snippet": " \u001b[90m 290 |\u001b[39m       headers\u001b[33m:\u001b[39m authHeaders(accountant\u001b[33m.\u001b[39maccessToken)\u001b[33m,\u001b[39m\n \u001b[90m 291 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 292 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: PATCH /notifications/abc/read gây crash 500 BigInt'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 293 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 294 |\u001b[39m\n \u001b[90m 295 |\u001b[39m   test(\u001b[32m'TC-OPS-API-023: Unauthenticated PATCH /notifications/read-all & PATCH /notifications/1/read bị chặn 401'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                            "column": 85,
+                            "line": 292
+                          },
+                          "message": "Error: BUG: PATCH /notifications/abc/read gây crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  290 |       headers: authHeaders(accountant.accessToken),\n  291 |     });\n> 292 |     expect(res.status(), 'BUG: PATCH /notifications/abc/read gây crash 500 BigInt').toBe(400);\n      |                                                                                     ^\n  293 |   });\n  294 |\n  295 |   test('TC-OPS-API-023: Unauthenticated PATCH /notifications/read-all & PATCH /notifications/1/read bị chặn 401', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts:292:85"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:16.998Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--f5be0-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-api-operations--f5be0-400-không-crash-500-BigInt--b11-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\api\\operations-health-notif.api.spec.ts",
+                        "column": 85,
+                        "line": 292
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-6e4b55b5ae1a13708136",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 288,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-023: Unauthenticated PATCH /notifications/read-all & PATCH /notifications/1/read bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 283,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:18.088Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-7f7fe4ce658f3259be78",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 295,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-API-024: Cách ly thông báo giữa 2 user — User B đánh dấu ID không thuộc mình không làm thay đổi trạng thái của User A (và kiểm tra route ID hiện hữu)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-api",
+                  "projectName": "b11-api",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 300,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:22.656Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b7fc4a6f1dbd9113fe4e-98051d0a7fcc8abb8b9d",
+              "file": "operations/api/operations-health-notif.api.spec.ts",
+              "line": 302,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+      "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-011 E2E — Lịch Phân Luồng Bán Hàng (/operations/calendar)",
+          "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-OPS-E2E-001: Default State — Hiển thị tiêu đề, cột lọc trái, lưới 7 ngày Thứ 2..Chủ nhật và thẻ tuyến NVBH",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 60,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:23.837Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-13c86180491640df4090",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-002: Chuyển chế độ xem Lịch tuần <-> Theo nhân sự (SalesMatrixView) hiển thị ma trận NVBH x 7 ngày",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 66,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.023Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-9e1cf079cc09c31801f2",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 32,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-003: Lọc theo Nhân viên bán hàng gửi đúng query salesRepId & chỉ hiện tuyến của NVBH đó",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 86,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.106Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-d20291e0e9b8c99f9da4",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 40,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-004: Điều hướng Tuần trước / Tuần sau / Hôm nay cập nhật nhãn tuần chính xác",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 86,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.203Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-7aa11092d4b0b42931ec",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-005: Nút Làm mới gọi lại API /sales-routes/weekly thành công",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 43,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.297Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-22ca790320f5919e2418",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-006: Click thẻ tuyến mở DetailPanel hiển thị đúng thứ tự điểm ghé cửa hàng & nút đóng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 64,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.350Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-98966b96cc9b5e99d4fa",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-007: Confirm Dialog Xóa tuyến — Nhánh Hủy bỏ đóng popup, 0 DELETE, giữ nguyên panel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 268,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.424Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-3364802e629d729610bc",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-008: Confirm Dialog Xóa tuyến — Nhánh Xác nhận gọi DELETE /sales-routes/301 (mock) & hiện toast",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 251,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.705Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-c996485ddc41783a5072",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-009: Form Thêm tuyến bán hàng — Decision Table validate thiếu tên tuyến, chỉ khoảng trắng, thiếu NVBH (0 POST)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 155,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:27.970Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-c5de7214b1c5347a850d",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 102,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-010: Form Thêm tuyến — Thêm/Xóa điểm ghé, Submit hợp lệ (mock POST) & Double-Click Guard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 972,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:28.152Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-0775cfbf0cf287bc26a0",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 129,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-011: Sửa tuyến hiện có (__pick list -> form sửa -> mock PUT /sales-routes/301)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2989,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:29.133Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-b636aac3bef1e7c3a4bd",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 155,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-012: Chống XSS trên ô Tên tuyến (không thực thi script khi nhập payload)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 72,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:32.131Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-2de77e7a9752b5e1745a",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 176,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-013: Phím Esc phải đóng được panel Chi tiết/Form tuyến (kiểm tra BUG thiếu phím Esc)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 97,
+                      "error": {
+                        "message": "Error: BUG: JobCardCalendar thiếu xử lý phím Esc đóng panel\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG: JobCardCalendar thiếu xử lý phím Esc đóng panel\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:194:82",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                          "column": 82,
+                          "line": 194
+                        },
+                        "snippet": " \u001b[90m 192 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'button.cal-cancel-btn'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 193 |\u001b[39m     }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 194 |\u001b[39m     expect(stillVisible\u001b[33m,\u001b[39m \u001b[32m'BUG: JobCardCalendar thiếu xử lý phím Esc đóng panel'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 195 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 196 |\u001b[39m\n \u001b[90m 197 |\u001b[39m   test(\u001b[32m'TC-OPS-E2E-014: Lỗi API 500 trên /sales-routes/weekly hiển thị thông báo lỗi sạch + F5 tải lại ổn định'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                            "column": 82,
+                            "line": 194
+                          },
+                          "message": "Error: BUG: JobCardCalendar thiếu xử lý phím Esc đóng panel\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  192 |       await page.locator('button.cal-cancel-btn').click();\n  193 |     }\n> 194 |     expect(stillVisible, 'BUG: JobCardCalendar thiếu xử lý phím Esc đóng panel').toBe(false);\n      |                                                                                  ^\n  195 |   });\n  196 |\n  197 |   test('TC-OPS-E2E-014: Lỗi API 500 trên /sales-routes/weekly hiển thị thông báo lỗi sạch + F5 tải lại ổn định', async () => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:194:82"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:32.214Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--c64af-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--c64af-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--c64af-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                        "column": 82,
+                        "line": 194
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-fa085c50a5785a2fd3ac",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 186,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-014: Lỗi API 500 trên /sales-routes/weekly hiển thị thông báo lỗi sạch + F5 tải lại ổn định",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 425,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:33.066Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-d1dd51505f04616da7f9",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 197,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-011 E2E — Biểu Đồ Tiến Độ Vận Hành Gantt (/operations/gantt)",
+          "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+          "line": 213,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-OPS-E2E-015: Default State — Hiển thị đủ tiêu đề, 3 nút hành động, 5 thẻ KPI & các thanh tiến độ Gantt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 71,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:36.351Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-b2a42c8cc5abfdf4b4ce",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 229,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-016: Lọc theo từng thẻ KPI (PO_INBOUND, DELIVERY_OUTBOUND, SALES_UNASSIGNED, INVENTORY_COUNT, ALL)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 238,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:38.883Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-3dfbbf63a34f3d98f3ba",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 237,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-017: Điều hướng Tháng trước / Tháng sau / Tháng hiện tại cập nhật input month và tải lại API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 184,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:39.132Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-b759c4d40020656a7152",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 256,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-018: Tìm kiếm theo mã chứng từ, tên đại lý (Tạp hóa Minh Anh) và nút Xóa tìm kiếm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 71,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:39.331Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-562e6aba36514dd8be3e",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 268,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-019: Chống XSS trên ô tìm kiếm Gantt (không thực thi script, hiện trạng thái rỗng an toàn)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 51,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:39.415Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-97b5a70e6c4c5294d56f",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 279,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-020: Click thanh Gantt mở Modal chi tiết chứng từ, hiển thị nhóm đơn SO & nút Đóng hoạt động",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 88,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:39.474Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-e1f6304d024adf80f0da",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 290,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-021: Phím Esc phải đóng được Gantt Detail Modal (kiểm tra BUG thiếu phím Esc)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 144,
+                      "error": {
+                        "message": "Error: BUG: TaskGantt Detail Modal thiếu xử lý phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG: TaskGantt Detail Modal thiếu xử lý phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:306:78",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                          "column": 78,
+                          "line": 306
+                        },
+                        "snippet": " \u001b[90m 304 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.gantt-close-btn'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 305 |\u001b[39m     }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 306 |\u001b[39m     expect(stillVisible\u001b[33m,\u001b[39m \u001b[32m'BUG: TaskGantt Detail Modal thiếu xử lý phím Esc'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 307 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 308 |\u001b[39m\n \u001b[90m 309 |\u001b[39m   test(\u001b[32m'TC-OPS-E2E-022: HIGH BUG — Tạo nhanh phiếu kiểm kê đầu tháng trên Gantt không được crash TypeError \"notify is not a function\"'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                            "column": 78,
+                            "line": 306
+                          },
+                          "message": "Error: BUG: TaskGantt Detail Modal thiếu xử lý phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  304 |       await page.locator('.gantt-close-btn').click();\n  305 |     }\n> 306 |     expect(stillVisible, 'BUG: TaskGantt Detail Modal thiếu xử lý phím Esc').toBe(false);\n      |                                                                              ^\n  307 |   });\n  308 |\n  309 |   test('TC-OPS-E2E-022: HIGH BUG — Tạo nhanh phiếu kiểm kê đầu tháng trên Gantt không được crash TypeError \"notify is not a function\"', async () => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:306:78"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:39.575Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--ca757-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--ca757-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--ca757-iểm-tra-BUG-thiếu-phím-Esc--b11-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                        "column": 78,
+                        "line": 306
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-5f9006542671651a075c",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 298,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-022: HIGH BUG — Tạo nhanh phiếu kiểm kê đầu tháng trên Gantt không được crash TypeError \"notify is not a function\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 597,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:40.578Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-f81ff4dc6edf2a76be8f",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 309,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-023: Dropdown loại kế hoạch đồng bộ với thẻ KPI đang active",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:43.976Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-1f47ca9e4f724a9e1ca6",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 334,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-024: Lỗi API 500 trên /reports/operations-gantt hiển thị banner lỗi rõ ràng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 266,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:44.030Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-8a7c15f3912c571bb348",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 340,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-025: F5 Refresh & Responsive 1280px không vỡ layout toàn trang",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 552,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:44.307Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-0f9c651c384397eee0c6",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 352,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-011 E2E — RBAC Matrix & Multi-NPP Isolation",
+          "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+          "line": 364,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-OPS-E2E-026: ADMIN truy cập thành công cả /operations/calendar và /operations/gantt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3515,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:44.960Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-ef5231a0b391a849d556",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 365,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-027: RBAC UI LEAK — SALES vào /operations/calendar không được thấy nút Thêm/Sửa tuyến bán hàng",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2426,
+                      "error": {
+                        "message": "Error: BUG RBAC UI LEAK: SALES thấy nút Thêm tuyến bán hàng trên JobCardCalendar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG RBAC UI LEAK: SALES thấy nút Thêm tuyến bán hàng trên JobCardCalendar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:380:104",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                          "column": 104,
+                          "line": 380
+                        },
+                        "snippet": " \u001b[90m 378 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'h1.calendar-title'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Phân Luồng Bán Hàng'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m20_000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 379 |\u001b[39m     \u001b[36mconst\u001b[39m addBtnVisible \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'button.filter-block-add-btn'\u001b[39m\u001b[33m,\u001b[39m { hasText\u001b[33m:\u001b[39m \u001b[32m'Thêm tuyến bán hàng'\u001b[39m })\u001b[33m.\u001b[39misVisible()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 380 |\u001b[39m     expect(addBtnVisible\u001b[33m,\u001b[39m \u001b[32m'BUG RBAC UI LEAK: SALES thấy nút Thêm tuyến bán hàng trên JobCardCalendar'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 381 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 382 |\u001b[39m\n \u001b[90m 383 |\u001b[39m   test(\u001b[32m'TC-OPS-E2E-028: RBAC UI LEAK — SALES vào /operations/gantt không được thấy nút Đặt hàng PO & Điều phối chuyến xe'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                            "column": 104,
+                            "line": 380
+                          },
+                          "message": "Error: BUG RBAC UI LEAK: SALES thấy nút Thêm tuyến bán hàng trên JobCardCalendar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  378 |     await expect(page.locator('h1.calendar-title')).toContainText('Phân Luồng Bán Hàng', { timeout: 20_000 });\n  379 |     const addBtnVisible = await page.locator('button.filter-block-add-btn', { hasText: 'Thêm tuyến bán hàng' }).isVisible();\n> 380 |     expect(addBtnVisible, 'BUG RBAC UI LEAK: SALES thấy nút Thêm tuyến bán hàng trên JobCardCalendar').toBe(false);\n      |                                                                                                        ^\n  381 |   });\n  382 |\n  383 |   test('TC-OPS-E2E-028: RBAC UI LEAK — SALES vào /operations/gantt không được thấy nút Đặt hàng PO & Điều phối chuyến xe', async ({ page }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:380:104"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:48.494Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--f86c2-nút-Thêm-Sửa-tuyến-bán-hàng-b11-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--f86c2-nút-Thêm-Sửa-tuyến-bán-hàng-b11-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                        "column": 104,
+                        "line": 380
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-cb8f6d17f6a5d8b1f4b1",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 374,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-028: RBAC UI LEAK — SALES vào /operations/gantt không được thấy nút Đặt hàng PO & Điều phối chuyến xe",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2939,
+                      "error": {
+                        "message": "Error: BUG RBAC UI LEAK: SALES thấy nút Đặt hàng PO / Điều phối chuyến xe trên Gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG RBAC UI LEAK: SALES thấy nút Đặt hàng PO / Điều phối chuyến xe trên Gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:390:125",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                          "column": 125,
+                          "line": 390
+                        },
+                        "snippet": " \u001b[90m 388 |\u001b[39m     \u001b[36mconst\u001b[39m poBtnVisible \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.gantt-head-actions button'\u001b[39m\u001b[33m,\u001b[39m { hasText\u001b[33m:\u001b[39m \u001b[32m'Đặt hàng PO'\u001b[39m })\u001b[33m.\u001b[39misVisible()\u001b[33m;\u001b[39m\n \u001b[90m 389 |\u001b[39m     \u001b[36mconst\u001b[39m tripBtnVisible \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.gantt-head-actions button'\u001b[39m\u001b[33m,\u001b[39m { hasText\u001b[33m:\u001b[39m \u001b[32m'Điều phối chuyến xe'\u001b[39m })\u001b[33m.\u001b[39misVisible()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 390 |\u001b[39m     expect(poBtnVisible \u001b[33m||\u001b[39m tripBtnVisible\u001b[33m,\u001b[39m \u001b[32m'BUG RBAC UI LEAK: SALES thấy nút Đặt hàng PO / Điều phối chuyến xe trên Gantt'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 391 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 392 |\u001b[39m\n \u001b[90m 393 |\u001b[39m   test(\u001b[32m'TC-OPS-E2E-029: WAREHOUSE_KEEPER bị chặn khỏi /operations/calendar và /operations/gantt'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                            "column": 125,
+                            "line": 390
+                          },
+                          "message": "Error: BUG RBAC UI LEAK: SALES thấy nút Đặt hàng PO / Điều phối chuyến xe trên Gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  388 |     const poBtnVisible = await page.locator('.gantt-head-actions button', { hasText: 'Đặt hàng PO' }).isVisible();\n  389 |     const tripBtnVisible = await page.locator('.gantt-head-actions button', { hasText: 'Điều phối chuyến xe' }).isVisible();\n> 390 |     expect(poBtnVisible || tripBtnVisible, 'BUG RBAC UI LEAK: SALES thấy nút Đặt hàng PO / Điều phối chuyến xe trên Gantt').toBe(false);\n      |                                                                                                                             ^\n  391 |   });\n  392 |\n  393 |   test('TC-OPS-E2E-029: WAREHOUSE_KEEPER bị chặn khỏi /operations/calendar và /operations/gantt', async ({ page }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:390:125"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:51.654Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--473c8-hàng-PO-Điều-phối-chuyến-xe-b11-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--473c8-hàng-PO-Điều-phối-chuyến-xe-b11-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                        "column": 125,
+                        "line": 390
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-6aa6a592af18f349b4ae",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 383,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-029: WAREHOUSE_KEEPER bị chặn khỏi /operations/calendar và /operations/gantt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 15,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2540,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:55.530Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-0117e16a238417ac025f",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 393,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-030: DRIVER bị chặn khỏi /operations/calendar và /operations/gantt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 15,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2416,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:34:58.477Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-f2d9217656124568cf44",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 401,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-031: Multi-NPP Isolation — kt_kf1292 (NPP 2) tải Gantt & tạo nhanh kiểm kê phải truyền distributorId=2 (phát hiện BUG hardcode =1)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 15,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2815,
+                      "error": {
+                        "message": "Error: BUG HIGH: TaskGantt.jsx:191 hardcode distributorId=1 khi NPP 2 tạo phiếu kiểm kê\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"distributorId=2\"\u001b[39m\nReceived string:    \u001b[31m\"https://dms-tradeledger-backend-staging.onrender.com/api/inventory/counts?distributorId=1\"\u001b[39m",
+                        "stack": "Error: BUG HIGH: TaskGantt.jsx:191 hardcode distributorId=1 khi NPP 2 tạo phiếu kiểm kê\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"distributorId=2\"\u001b[39m\nReceived string:    \u001b[31m\"https://dms-tradeledger-backend-staging.onrender.com/api/inventory/counts?distributorId=1\"\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:425:106",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                          "column": 106,
+                          "line": 425
+                        },
+                        "snippet": " \u001b[90m 423 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.gantt-detail-foot button'\u001b[39m\u001b[33m,\u001b[39m { hasText\u001b[33m:\u001b[39m \u001b[32m'Khởi tạo phiếu kiểm kê đầu tháng'\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 424 |\u001b[39m     \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m countUrl)\u001b[33m.\u001b[39mtoContain(\u001b[32m'/api/inventory/counts'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 425 |\u001b[39m     expect(countUrl\u001b[33m,\u001b[39m \u001b[32m'BUG HIGH: TaskGantt.jsx:191 hardcode distributorId=1 khi NPP 2 tạo phiếu kiểm kê'\u001b[39m)\u001b[33m.\u001b[39mtoContain(\u001b[32m'distributorId=2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 426 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 427 |\u001b[39m\n \u001b[90m 428 |\u001b[39m   test(\u001b[32m'TC-OPS-E2E-032: Chưa đăng nhập truy cập /operations/calendar & /operations/gantt bị chuyển hướng /login'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                            "column": 106,
+                            "line": 425
+                          },
+                          "message": "Error: BUG HIGH: TaskGantt.jsx:191 hardcode distributorId=1 khi NPP 2 tạo phiếu kiểm kê\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"distributorId=2\"\u001b[39m\nReceived string:    \u001b[31m\"https://dms-tradeledger-backend-staging.onrender.com/api/inventory/counts?distributorId=1\"\u001b[39m\n\n  423 |     await page.locator('.gantt-detail-foot button', { hasText: 'Khởi tạo phiếu kiểm kê đầu tháng' }).click();\n  424 |     await expect.poll(() => countUrl).toContain('/api/inventory/counts');\n> 425 |     expect(countUrl, 'BUG HIGH: TaskGantt.jsx:191 hardcode distributorId=1 khi NPP 2 tạo phiếu kiểm kê').toContain('distributorId=2');\n      |                                                                                                          ^\n  426 |   });\n  427 |\n  428 |   test('TC-OPS-E2E-032: Chưa đăng nhập truy cập /operations/calendar & /operations/gantt bị chuyển hướng /login', async ({ page }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts:425:106"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:35:00.914Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--91c0c-2-phát-hiện-BUG-hardcode-1--b11-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\operations-e2e-operations--91c0c-2-phát-hiện-BUG-hardcode-1--b11-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-011\\operations\\e2e\\operations-calendar-gantt.e2e.spec.ts",
+                        "column": 106,
+                        "line": 425
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-58aa37ada591b5c32717",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 409,
+              "column": 3
+            },
+            {
+              "title": "TC-OPS-E2E-032: Chưa đăng nhập truy cập /operations/calendar & /operations/gantt bị chuyển hướng /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b11-e2e",
+                  "projectName": "b11-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1414,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:35:04.435Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff0db9a66651617e89d1-432b009fb952fb61fff7",
+              "file": "operations/e2e/operations-calendar-gantt.e2e.spec.ts",
+              "line": 428,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T02:33:16.109Z",
+    "duration": 110167.98999999999,
+    "expected": 41,
+    "skipped": 0,
+    "unexpected": 15,
+    "flaky": 0
+  }
+}
