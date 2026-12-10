@@ -1,0 +1,3113 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.batch-012.config.ts",
+      "--workers=1"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.batch-012.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-012",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b12-api",
+        "name": "b12-api",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-012",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/api\\/.*\\.api\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b12-e2e",
+        "name": "b12-e2e",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-012",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/e2e\\/.*\\.e2e\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b12-api",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b12-api"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b12-e2e",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1366,
+            "height": 860
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b12-e2e"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/batch-012/shop/results.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../reports/batch-012/shop/html-report",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "shop\\api\\shop-catalog-media.api.spec.ts",
+      "file": "shop/api/shop-catalog-media.api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-012 API — Shop Storefront, Customer Auth, Cart & Media RBAC (28 TCs — Zero Staging DB Mutation)",
+          "file": "shop/api/shop-catalog-media.api.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-API-001: GET /shop/distributors công khai trả 200 kèm danh sách NPP & kho",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 228,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:29.308Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-3dd8989d3a60b4a389e7",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-002: GET /shop/banners công khai trả 200 danh sách banner đang kích hoạt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 208,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:33.674Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-6f91911c6653f53e33c5",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-003: GET /shop/categories công khai trả 200 kèm số lượng sản phẩm theo ngành hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 201,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:33.894Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-acaa98be854e43f360ee",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-004: GET /shop/promotions công khai (không lọc và lọc ?distributorId=1) trả 200",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 573,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:34.105Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-93d828648f806f25e61a",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-005: GET /shop/products hỗ trợ phân trang, lọc inStockOnly, sortBy & minPrice/maxPrice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 210,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:34.689Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-70903fd57e075977beb9",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-006: GET /shop/products?accountType=STORE áp dụng chiết khấu giá sỉ B2B (-12%) so với CONSUMER",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 391,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:34.912Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-0c0a58b6a8c76f9a28cb",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 99,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-007: GET /shop/products/:id với ID sản phẩm hợp lệ trả 200 kèm quy cách & sản phẩm liên quan",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 306,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:35.313Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-4de41c8ca50580762afb",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 114,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-008: GET /shop/products/999999999 không tồn tại trả 404 NotFound",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 485,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:35.629Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-8a4b0dffcfa8b229ca01",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 125,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-009: BVA — GET /shop/promotions?distributorId=abc phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 236,
+                      "error": {
+                        "message": "Error: BUG: GET /shop/promotions?distributorId=abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: GET /shop/promotions?distributorId=abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:135:90",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 90,
+                          "line": 135
+                        },
+                        "snippet": " \u001b[90m 133 |\u001b[39m   test(\u001b[32m'TC-SHOP-API-009: BVA — GET /shop/promotions?distributorId=abc phải trả 400 (không crash 500 BigInt)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {\n \u001b[90m 134 |\u001b[39m     \u001b[36mconst\u001b[39m res \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/shop/promotions?distributorId=abc`\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 135 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: GET /shop/promotions?distributorId=abc crash 500 BigInt'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 136 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 137 |\u001b[39m\n \u001b[90m 138 |\u001b[39m   test(\u001b[32m'TC-SHOP-API-010: BVA — GET /shop/products?categoryId=abc & ?distributorId=abc phải trả 400 (không crash 500 BigInt)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 90,
+                            "line": 135
+                          },
+                          "message": "Error: BUG: GET /shop/promotions?distributorId=abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  133 |   test('TC-SHOP-API-009: BVA — GET /shop/promotions?distributorId=abc phải trả 400 (không crash 500 BigInt)', async ({ request }) => {\n  134 |     const res = await request.get(`${API_URL}/shop/promotions?distributorId=abc`);\n> 135 |     expect(res.status(), 'BUG: GET /shop/promotions?distributorId=abc crash 500 BigInt').toBe(400);\n      |                                                                                          ^\n  136 |   });\n  137 |\n  138 |   test('TC-SHOP-API-010: BVA — GET /shop/products?categoryId=abc & ?distributorId=abc phải trả 400 (không crash 500 BigInt)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:135:90"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:36.128Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-6f900-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-6f900-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 90,
+                        "line": 135
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-c82be8388b02f41ce5c9",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 133,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-010: BVA — GET /shop/products?categoryId=abc & ?distributorId=abc phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 417,
+                      "error": {
+                        "message": "Error: BUG: categoryId=abc crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: categoryId=abc crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:141:63",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 63,
+                          "line": 141
+                        },
+                        "snippet": " \u001b[90m 139 |\u001b[39m     \u001b[36mconst\u001b[39m r1 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/shop/products?categoryId=abc`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 140 |\u001b[39m     \u001b[36mconst\u001b[39m r2 \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/shop/products?distributorId=abc`\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 141 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(r1\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: categoryId=abc crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 142 |\u001b[39m     expect\u001b[33m.\u001b[39msoft(r2\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: distributorId=abc crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 143 |\u001b[39m     expect(r1\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 144 |\u001b[39m     expect(r2\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 63,
+                            "line": 141
+                          },
+                          "message": "Error: BUG: categoryId=abc crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  139 |     const r1 = await request.get(`${API_URL}/shop/products?categoryId=abc`);\n  140 |     const r2 = await request.get(`${API_URL}/shop/products?distributorId=abc`);\n> 141 |     expect.soft(r1.status(), 'BUG: categoryId=abc crash 500').toBe(400);\n      |                                                               ^\n  142 |     expect.soft(r2.status(), 'BUG: distributorId=abc crash 500').toBe(400);\n  143 |     expect(r1.status()).toBe(400);\n  144 |     expect(r2.status()).toBe(400);\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:141:63"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 66,
+                            "line": 142
+                          },
+                          "message": "Error: BUG: distributorId=abc crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  140 |     const r2 = await request.get(`${API_URL}/shop/products?distributorId=abc`);\n  141 |     expect.soft(r1.status(), 'BUG: categoryId=abc crash 500').toBe(400);\n> 142 |     expect.soft(r2.status(), 'BUG: distributorId=abc crash 500').toBe(400);\n      |                                                                  ^\n  143 |     expect(r1.status()).toBe(400);\n  144 |     expect(r2.status()).toBe(400);\n  145 |   });\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:142:66"
+                        },
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 25,
+                            "line": 143
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  141 |     expect.soft(r1.status(), 'BUG: categoryId=abc crash 500').toBe(400);\n  142 |     expect.soft(r2.status(), 'BUG: distributorId=abc crash 500').toBe(400);\n> 143 |     expect(r1.status()).toBe(400);\n      |                         ^\n  144 |     expect(r2.status()).toBe(400);\n  145 |   });\n  146 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:143:25"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:37.373Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-ab504-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-ab504-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 63,
+                        "line": 141
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-3862238fb6d7f9ca1894",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 138,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-011: BVA — GET /shop/products/abc phải trả 400 (không crash 500 BigInt)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 198,
+                      "error": {
+                        "message": "Error: BUG: GET /shop/products/abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: GET /shop/products/abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:149:74",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 74,
+                          "line": 149
+                        },
+                        "snippet": " \u001b[90m 147 |\u001b[39m   test(\u001b[32m'TC-SHOP-API-011: BVA — GET /shop/products/abc phải trả 400 (không crash 500 BigInt)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {\n \u001b[90m 148 |\u001b[39m     \u001b[36mconst\u001b[39m res \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/shop/products/abc`\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 149 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: GET /shop/products/abc crash 500 BigInt'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 150 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 151 |\u001b[39m\n \u001b[90m 152 |\u001b[39m   test(\u001b[32m'TC-SHOP-API-012: POST /shop/cart/evaluate tính tạm tính & khuyến mãi hợp lệ (items rỗng & items hợp lệ)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 74,
+                            "line": 149
+                          },
+                          "message": "Error: BUG: GET /shop/products/abc crash 500 BigInt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  147 |   test('TC-SHOP-API-011: BVA — GET /shop/products/abc phải trả 400 (không crash 500 BigInt)', async ({ request }) => {\n  148 |     const res = await request.get(`${API_URL}/shop/products/abc`);\n> 149 |     expect(res.status(), 'BUG: GET /shop/products/abc crash 500 BigInt').toBe(400);\n      |                                                                          ^\n  150 |   });\n  151 |\n  152 |   test('TC-SHOP-API-012: POST /shop/cart/evaluate tính tạm tính & khuyến mãi hợp lệ (items rỗng & items hợp lệ)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:149:74"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:42.769Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-44a65-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-44a65-400-không-crash-500-BigInt--b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 74,
+                        "line": 149
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-506865cf17d0f87bfca1",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 147,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-012: POST /shop/cart/evaluate tính tạm tính & khuyến mãi hợp lệ (items rỗng & items hợp lệ)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 203,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:48.533Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-05cefaeab85de47f4984",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 152,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-013: BVA — POST /shop/cart/evaluate với productId=\"abc\" hoặc distributorId=\"abc\" phải trả 400 (không crash 500)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 246,
+                      "error": {
+                        "message": "Error: BUG: POST /shop/cart/evaluate với productId=\"abc\" crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: BUG: POST /shop/cart/evaluate với productId=\"abc\" crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:173:89",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 89,
+                          "line": 173
+                        },
+                        "snippet": " \u001b[90m 171 |\u001b[39m       data\u001b[33m:\u001b[39m { accountType\u001b[33m:\u001b[39m \u001b[32m'STORE'\u001b[39m\u001b[33m,\u001b[39m distributorId\u001b[33m:\u001b[39m \u001b[32m'abc'\u001b[39m\u001b[33m,\u001b[39m items\u001b[33m:\u001b[39m [{ productId\u001b[33m:\u001b[39m \u001b[32m'abc'\u001b[39m\u001b[33m,\u001b[39m quantity\u001b[33m:\u001b[39m \u001b[35m1\u001b[39m }] }\u001b[33m,\u001b[39m\n \u001b[90m 172 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 173 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'BUG: POST /shop/cart/evaluate với productId=\"abc\" crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 174 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 175 |\u001b[39m\n \u001b[90m 176 |\u001b[39m   \u001b[90m// =========================================================================\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 89,
+                            "line": 173
+                          },
+                          "message": "Error: BUG: POST /shop/cart/evaluate với productId=\"abc\" crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  171 |       data: { accountType: 'STORE', distributorId: 'abc', items: [{ productId: 'abc', quantity: 1 }] },\n  172 |     });\n> 173 |     expect(res.status(), 'BUG: POST /shop/cart/evaluate với productId=\"abc\" crash 500').toBe(400);\n      |                                                                                         ^\n  174 |   });\n  175 |\n  176 |   // =========================================================================\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:173:89"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:52.530Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-a0557-ải-trả-400-không-crash-500--b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-a0557-ải-trả-400-không-crash-500--b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 89,
+                        "line": 173
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-b3578e1c178430e1ad3c",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 169,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-014: GET /shop/auth/me & PATCH /shop/auth/resubmit từ chối 401 khi không có Customer JWT",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 282,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:54.621Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-2539319044291768bbea",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 179,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-015: POST /shop/orders & GET /shop/my-orders từ chối 401 khi chưa đăng nhập khách hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 277,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:58.302Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-ea426986f40688cc78f9",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 186,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-016: ERP Staff JWT (ADMIN) không được dùng thay cho CustomerJwtGuard trên /shop/auth/me & /shop/my-orders (401)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 550,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:58.589Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-100492ffeb23aacb46e9",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-017: POST /shop/auth/login với SĐT không tồn tại hoặc sai mật khẩu trả 401/400 (không lộ stack trace)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 318,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:59.150Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-607adbd9880470c3ea28",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 200,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-018: POST /shop/auth/register thiếu trường bắt buộc trả 400 BadRequest (không tạo rác DB)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 210,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:59.479Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-f0a9b8f5aee691071854",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 211,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-019: POST /shop/auth/check-availability với SĐT chưa tồn tại trả 200/201 valid=true",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 210,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:59.702Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-3e377e5a18a1daf9394b",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 218,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-020: POST /shop/auth/check-availability với định dạng SĐT/Email sai trả về fieldErrors rõ ràng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 197,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:48:59.922Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-a19d7f6fa01df0b764b0",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 228,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-021: GET /shop/orders/KHONG-TON-TAI-999 trả 404 NotFound",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 781,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:00.129Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-046d33bc67e40f1f80d7",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 238,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-022: HIGH SECURITY — GET /shop/orders/:orderCode công khai không được rò rỉ PII (SĐT/địa chỉ chi tiết) khi không xác thực",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 250,
+                      "error": {
+                        "message": "Error: BUG HIGH PII LEAK: @Public() GET /shop/orders/SO-202611-3002 trả thông tin địa chỉ/SĐT khách hàng không cần xác thực\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG HIGH PII LEAK: @Public() GET /shop/orders/SO-202611-3002 trả thông tin địa chỉ/SĐT khách hàng không cần xác thực\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:255:9",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 9,
+                          "line": 255
+                        },
+                        "snippet": " \u001b[90m 253 |\u001b[39m         leaksPii\u001b[33m,\u001b[39m\n \u001b[90m 254 |\u001b[39m         \u001b[32m`BUG HIGH PII LEAK: @Public() GET /shop/orders/${targetCode} trả thông tin địa chỉ/SĐT khách hàng không cần xác thực`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 255 |\u001b[39m       )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 256 |\u001b[39m     } \u001b[36melse\u001b[39m {\n \u001b[90m 257 |\u001b[39m       expect([\u001b[35m401\u001b[39m\u001b[33m,\u001b[39m \u001b[35m403\u001b[39m\u001b[33m,\u001b[39m \u001b[35m404\u001b[39m])\u001b[33m.\u001b[39mtoContain(res\u001b[33m.\u001b[39mstatus())\u001b[33m;\u001b[39m\n \u001b[90m 258 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 9,
+                            "line": 255
+                          },
+                          "message": "Error: BUG HIGH PII LEAK: @Public() GET /shop/orders/SO-202611-3002 trả thông tin địa chỉ/SĐT khách hàng không cần xác thực\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  253 |         leaksPii,\n  254 |         `BUG HIGH PII LEAK: @Public() GET /shop/orders/${targetCode} trả thông tin địa chỉ/SĐT khách hàng không cần xác thực`,\n> 255 |       ).toBe(false);\n      |         ^\n  256 |     } else {\n  257 |       expect([401, 403, 404]).toContain(res.status());\n  258 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:255:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:00.930Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-accbf-chi-tiết-khi-không-xác-thực-b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-accbf-chi-tiết-khi-không-xác-thực-b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 9,
+                        "line": 255
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-1cafe2c6187074f187e3",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 243,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-023: GET /media/cloudinary-config công khai trả 200 và KHÔNG lộ apiSecret",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 186,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:02.979Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-df82fec7cc1c084f14fe",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 264,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-024: POST /media/registration-upload thiếu imageData trả 400 BadRequest",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 204,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:07.108Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-839efab1cdfcec3ad8b9",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 271,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-025: POST /media/admin-signature & /media/admin-upload từ chối 401 khi chưa đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 306,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:07.325Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-f7e0bfb9e8a619940f48",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 276,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-026: RBAC — SALES, WAREHOUSE_KEEPER, DRIVER bị chặn 403 trên POST /media/admin-signature & /media/admin-upload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 812,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:07.643Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-97c7971ba6183f0dac2a",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 283,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-027: ADMIN & ACCOUNTANT gọi POST /media/admin-upload thiếu imageData trả 400 (được phép qua Guard)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 345,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:08.466Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-18621a7dcd67f78d6887",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 298,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-API-028: HIGH SECURITY — @Public() POST /media/registration-signature không được cấp chữ ký Cloudinary vô điều kiện không xác thực/CAPTCHA",
+              "ok": false,
+              "tags": [
+                "Public()"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-api",
+                  "projectName": "b12-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 263,
+                      "error": {
+                        "message": "Error: BUG HIGH: @Public() POST /media/registration-signature cấp chữ ký Cloudinary không có rate-limit/CAPTCHA/token\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG HIGH: @Public() POST /media/registration-signature cấp chữ ký Cloudinary không có rate-limit/CAPTCHA/token\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:318:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                          "column": 7,
+                          "line": 318
+                        },
+                        "snippet": " \u001b[90m 316 |\u001b[39m       issuedUnprotectedSig\u001b[33m,\u001b[39m\n \u001b[90m 317 |\u001b[39m       \u001b[32m'BUG HIGH: @Public() POST /media/registration-signature cấp chữ ký Cloudinary không có rate-limit/CAPTCHA/token'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 318 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 319 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 320 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 321 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                            "column": 7,
+                            "line": 318
+                          },
+                          "message": "Error: BUG HIGH: @Public() POST /media/registration-signature cấp chữ ký Cloudinary không có rate-limit/CAPTCHA/token\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  316 |       issuedUnprotectedSig,\n  317 |       'BUG HIGH: @Public() POST /media/registration-signature cấp chữ ký Cloudinary không có rate-limit/CAPTCHA/token',\n> 318 |     ).toBe(false);\n      |       ^\n  319 |   });\n  320 | });\n  321 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts:318:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:08.822Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-dc074-kiện-không-xác-thực-CAPTCHA-b12-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-api-shop-catalog-medi-dc074-kiện-không-xác-thực-CAPTCHA-b12-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\api\\shop-catalog-media.api.spec.ts",
+                        "column": 7,
+                        "line": 318
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1ea8267f1ce189d26500-6e401920592f0f2ccc75",
+              "file": "shop/api/shop-catalog-media.api.spec.ts",
+              "line": 311,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "shop\\e2e\\shop-checkout-payment-account.e2e.spec.ts",
+      "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-012 E2E — Giỏ Hàng & Thanh Toán (/shop/checkout)",
+          "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+          "line": 17,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-027: Giỏ hàng trống hiển thị Empty Card & liên kết về danh mục",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2448,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:11.146Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-47478b1b16e17f42cf01",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 18,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-028: Khách chưa đăng nhập (Guest) có SP trong giỏ thấy banner yêu cầu đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1311,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:14.072Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-ab49431b79e589371577",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-029: Tài khoản PENDING_APPROVAL thấy banner đỏ chưa được duyệt và bị chặn đặt hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1316,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:15.400Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-27605cc7db915cb7c0f7",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 32,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-030: Tài khoản APPROVED (STORE) thấy đơn giá sỉ -12%, chiết khấu & quà tặng từ /shop/cart/evaluate",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1406,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:16.742Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-9c89b01a840d72158e32",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 42,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-031: Tăng/giảm số lượng & xóa sản phẩm trong giỏ cập nhật lại tổng tiền và trạng thái giỏ trống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1392,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:18.164Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-15392c66123769a37a1f",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-032: Xóa trắng địa chỉ giao hàng không cho đặt hàng (0 POST /shop/orders)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1238,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:19.570Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-aa5f7ecb2855a81b43c5",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-033: Chuyển đổi phương thức thanh toán VIETQR <-> COD & đặt đơn VIETQR (mock POST + Double-Click Guard)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1669,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:20.829Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-351247badd6ae275253f",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-034: Đặt đơn COD điều hướng sang trang thanh toán COD & xóa sạch giỏ hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1181,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:22.521Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-ef746e037f0090992fc4",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-035: Chống XSS trong ô Ghi chú giao hàng trên Checkout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1265,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:23.720Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-24e0eb6f66a5dd5bb576",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 119,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-012 E2E — Thanh Toán VietQR & COD (/shop/payment/:orderCode)",
+          "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+          "line": 136,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-036: VietQR PENDING hiển thị ảnh QR, đồng hồ đếm ngược, thông tin ngân hàng & nút Chép STK/Số tiền/Nội dung",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1176,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:25.003Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-03f1971af5d3ca508a94",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 137,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-037: VietQR EXPIRED hiển thị nhãn \"Hết hạn\" và nút \"Tạo lại mã QR\" gọi POST /regenerate-vietqr",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2440,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:26.197Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-01afcecf2fcedcfdc222",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 147,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-038: Luồng giả lập thanh toán Sandbox chuyển màn hình sang \"Thanh toán VietQR thành công!\" & COD = 0 đ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1028,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:28.657Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-65f7b722ab77f6e17e7c",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 160,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-039: Trạng thái đơn đã thanh toán (PAID) hiển thị biên nhận & liên kết Theo dõi giao hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1068,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:29.701Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-5a886e46413803163fc7",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-040: Trạng thái đơn COD hiển thị hộp xác nhận COD thành công & NPP phụ trách",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1150,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:30.787Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-fa54bd090ddd5dfcad27",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 181,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-041: Mã đơn không tồn tại (/shop/payment/NOTFOUND-999) hiển thị thông báo lỗi sạch",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1074,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:31.956Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-635681490e21cd1e432a",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 188,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-012 E2E — Trung Tâm Khách Hàng (/shop/account), Resubmit & Responsive",
+          "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+          "line": 198,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-042: Guest truy cập /shop/account hiển thị thẻ mời Đăng nhập / Đăng ký",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 961,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:33.045Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-b51753537245b164662d",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 199,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-043: Tài khoản PENDING_APPROVAL hiển thị banner chờ duyệt & nút \"Bổ sung hồ sơ\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1338,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:34.018Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-7ed59d0c6d4487893a2d",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 206,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-044: Tài khoản REJECTED hiển thị lý do từ chối từ Admin, mở form chỉnh sửa & gửi duyệt lại (mock PATCH /resubmit)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1309,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:35.372Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-38cae025d1d317149a70",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 215,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-045: Tài khoản APPROVED hiển thị mã điểm bán, NPP phụ trách & lịch sử đơn hàng từ /shop/my-orders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1580,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:36.697Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-3cf79207012ce3d56079",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 234,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-046: Nút Đăng xuất trên ShopShell xóa phiên khách hàng và chuyển về /shop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1369,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:38.299Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-d79676edf9e6e6f53e29",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 245,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-047: F5 Refresh trên /shop/account giữ nguyên phiên đăng nhập khách hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1532,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:39.685Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-4cde8d0bc6c1b2ce9135",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 257,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-048: Responsive 1280px trên /shop & /shop/account không tràn ngang (horizontal overflow)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1461,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:41.230Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d319fd75dc418202621-dbfa8ef792670a0e1a80",
+              "file": "shop/e2e/shop-checkout-payment-account.e2e.spec.ts",
+              "line": 266,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "shop\\e2e\\shop-storefront-auth.e2e.spec.ts",
+      "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-012 E2E — Web Bán Hàng B2B Storefront (/shop)",
+          "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-001: Default State — Hiển thị Header, thanh tìm kiếm, Danh mục, Khuyến mãi & lưới 3 sản phẩm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 190,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:42.746Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-de1661d363cfa74907be",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-002: Chọn danh mục \"Thực Phẩm Khô\" lọc đúng SP & hiển thị chip đang lọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 929,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:43.935Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-4cf6ab6e71c7c988d589",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 31,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-003: Sắp xếp theo Giá Thấp đến Cao & Mới nhất cập nhật thứ tự sản phẩm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 200,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:44.876Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-0ad9c586ee16be83fd61",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-004: Popover lọc giá — Preset \"Dưới 200.000 đ\" lọc đúng SP & hiển thị chip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 132,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:45.093Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-1b7d051ec36a74949850",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-005: Popover lọc giá — Nhập custom min > max báo lỗi toast không áp dụng; nhập khoảng hợp lệ lọc đúng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 172,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:45.236Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-4e2ee382e5d6fba81e59",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-006: Toggle \"Chỉ hiện còn hàng\" & nút \"Xóa lọc\" đặt lại toàn bộ bộ lọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 203,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:45.418Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-863880093fff12cf2229",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-007: Tìm kiếm theo tên/SKU & chống XSS trên ô tìm kiếm Header",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1023,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:45.631Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-1942944c8f6edab30f6b",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-008: Chuyển chế độ Lưới <-> Đặt nhanh B2B (Matrix), nhập SL=3 & thêm vào giỏ tăng badge giỏ hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 119,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:46.663Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-e411a5de1feb08aa95d9",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-009: Sản phẩm hết hàng (Aquafina) vô hiệu hóa nút Thêm vào giỏ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:46.792Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-0995d6f7c3c025210167",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 108,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-010: Nút \"Xem thêm sản phẩm\" (Load More) tải trang 2 và nối thêm sản phẩm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 47,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:46.807Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-0b846ba0a1b3bc0d8234",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 114,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-011: Modal \"Tra cứu mã đơn\" (ShopShell) — Mã hợp lệ hiện thông tin đơn, mã sai báo lỗi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 179,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:46.864Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-687fb90bad07cc884386",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 120,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-012: Phím Esc phải đóng được Modal Tra cứu mã đơn (kiểm tra BUG thiếu phím Esc)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 137,
+                      "error": {
+                        "message": "Error: BUG: ShopShell Modal Tra cứu mã đơn thiếu phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG: ShopShell Modal Tra cứu mã đơn thiếu phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\e2e\\shop-storefront-auth.e2e.spec.ts:140:77",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\e2e\\shop-storefront-auth.e2e.spec.ts",
+                          "column": 77,
+                          "line": 140
+                        },
+                        "snippet": " \u001b[90m 138 |\u001b[39m     \u001b[36mconst\u001b[39m stillOpen \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.tl-modal-card'\u001b[39m)\u001b[33m.\u001b[39misVisible()\u001b[33m;\u001b[39m\n \u001b[90m 139 |\u001b[39m     \u001b[36mif\u001b[39m (stillOpen) \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.tl-modal-head .tl-icon-btn'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 140 |\u001b[39m     expect(stillOpen\u001b[33m,\u001b[39m \u001b[32m'BUG: ShopShell Modal Tra cứu mã đơn thiếu phím Esc'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 141 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 142 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 143 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\e2e\\shop-storefront-auth.e2e.spec.ts",
+                            "column": 77,
+                            "line": 140
+                          },
+                          "message": "Error: BUG: ShopShell Modal Tra cứu mã đơn thiếu phím Esc\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  138 |     const stillOpen = await page.locator('.tl-modal-card').isVisible();\n  139 |     if (stillOpen) await page.locator('.tl-modal-head .tl-icon-btn').click();\n> 140 |     expect(stillOpen, 'BUG: ShopShell Modal Tra cứu mã đơn thiếu phím Esc').toBe(false);\n      |                                                                             ^\n  141 |   });\n  142 | });\n  143 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\e2e\\shop-storefront-auth.e2e.spec.ts:140:77"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:47.057Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-e2e-shop-storefront-a-3e1cf-iểm-tra-BUG-thiếu-phím-Esc--b12-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-e2e-shop-storefront-a-3e1cf-iểm-tra-BUG-thiếu-phím-Esc--b12-e2e\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\shop-e2e-shop-storefront-a-3e1cf-iểm-tra-BUG-thiếu-phím-Esc--b12-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-012\\shop\\e2e\\shop-storefront-auth.e2e.spec.ts",
+                        "column": 77,
+                        "line": 140
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-b2ab1205e055eff7b320",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 134,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-012 E2E — Chi Tiết Sản Phẩm (/shop/product/:id)",
+          "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+          "line": 147,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-013: Hiển thị đầy đủ SKU, giá, quy cách 1 THÙNG = 24 LON, tồn kho FEFO & sản phẩm cùng ngành hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 373,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:48.065Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-e9603ad8f2b935be50da",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 162,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-014: Chuyển đổi thumbnail Thùng / Kiện <-> Đơn vị lẻ hoạt động mượt",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 68,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:49.700Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-a7a822c01b92560a202f",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 169,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-015: Tăng/giảm số lượng (biên min=1) cập nhật Tạm tính và Thêm vào giỏ tăng badge",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 92,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:49.782Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-4ac4ae1fc4e5d9cd0bd8",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 176,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-016: Sản phẩm hết hàng (ID 1002) khóa cả nút Thêm vào giỏ và Đặt mua ngay",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 399,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:49.882Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-b7b182dde63cdb63e7a3",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 189,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-017: Truy cập ID sản phẩm không tồn tại (/shop/product/999999) hiện màn hình lỗi sạch",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 357,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:50.295Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-c43b895bd08a43ad493b",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 196,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "BATCH-012 E2E — Đăng Nhập & Đăng Ký Khách Hàng B2B/B2C (/shop/auth)",
+          "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+          "line": 206,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-SHOP-E2E-018: Default State Đăng nhập — Nút submit khóa khi trống, nút mắt ẩn/hiện mật khẩu hoạt động",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 70,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:50.801Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-102bf563534a09eb8413",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 221,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-019: Đăng nhập sai mật khẩu hiển thị banner lỗi màu đỏ và ở lại /shop/auth",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 147,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:51.675Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-9ce66ec7e7ae39729fdb",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 233,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-020: Đăng nhập hợp lệ (mock APPROVED) lưu session & chuyển hướng về /shop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 66,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:51.835Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-a9dd16147b8b6bae0985",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 241,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-021: Tab Đăng ký Bước 1 — Decision Table (SĐT sai, Email sai, MK < 6, xác nhận MK lệch) báo lỗi inline",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 789,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:51.912Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-07bbc9232c4066014f51",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 250,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-022: Tab Đăng ký Bước 1 — Trùng SĐT phía server (check-availability) chặn sang Bước 2",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 128,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:52.714Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-c5bd95b836e31deed1ae",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 267,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-023: Tab Đăng ký Bước 1 hợp lệ chuyển sang Bước 2 (Hồ sơ Điểm bán B2B)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 64,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:52.857Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-7177f151afb953d9ece6",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 281,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-024: Tab Đăng ký Bước 2 — Decision Table (STORE thiếu Tên CH & CCCD sai độ dài & MST sai) báo lỗi inline",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 181,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:52.935Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-9dc9faddf837c81dc663",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 290,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-025: Tab Đăng ký Bước 2 — Chuyển loại tài khoản sang Cá nhân B2C (CONSUMER) không bắt buộc Tên cửa hàng & CCCD",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 192,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:53.143Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-df8494d099c6c4fae984",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 309,
+              "column": 3
+            },
+            {
+              "title": "TC-SHOP-E2E-026: Tab Đăng ký Bước 3 — Validate thiếu địa chỉ / tọa độ GPS chặn gửi POST /shop/auth/register",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b12-e2e",
+                  "projectName": "b12-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 44,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:49:53.346Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d250093c3aac7de1604-896b35c556e36a6fb5a7",
+              "file": "shop/e2e/shop-storefront-auth.e2e.spec.ts",
+              "line": 323,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T02:48:28.497Z",
+    "duration": 85205.355,
+    "expected": 69,
+    "skipped": 0,
+    "unexpected": 7,
+    "flaky": 0
+  }
+}
