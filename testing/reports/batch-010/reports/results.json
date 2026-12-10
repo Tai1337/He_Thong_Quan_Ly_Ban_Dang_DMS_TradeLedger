@@ -1,0 +1,3571 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.batch-010.config.ts",
+      "--workers=1"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.batch-010.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-010",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b10-api",
+        "name": "b10-api",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-010",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/api\\/.*\\.api\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "b10-e2e",
+        "name": "b10-e2e",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-010",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\/e2e\\/.*\\.e2e\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b10-api",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b10-api"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "b10-e2e",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://dms-tradeledger-frontend-staging.onrender.com",
+          "channel": "chrome",
+          "headless": true,
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "ignoreHTTPSErrors": true,
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "b10-e2e"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/batch-010/reports/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "reports\\api\\payments-webhook.api.spec.ts",
+      "file": "reports/api/payments-webhook.api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-010 API — Payments, VietQR, Webhooks (SePay/PayOS), Sandbox Exposure & Manual Confirm (Zero DB Mutation)",
+          "file": "reports/api/payments-webhook.api.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-RPT-API-023: GET /payments/orders/NON-EXISTENT-999999 trả 404 (không 500)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3338,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:03.799Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-99c7a1bb823556c5a4f5",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-024: GET /payments/orders/:orderCode với ký tự đặc biệt / XSS trả 404 (không 500)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 510,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:12.262Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-d640230cfd0e8ddefce1",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-025: SECURITY — Kiểm tra GET /payments/orders/:orderCode trên Staging không lộ sandboxEnabled=true công khai",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 595,
+                      "error": {
+                        "message": "Error: CRITICAL SECURITY: PAYMENT_SANDBOX_MODE mặc định TRUE khiến sandboxEnabled=true công khai trên Staging!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: CRITICAL SECURITY: PAYMENT_SANDBOX_MODE mặc định TRUE khiến sandboxEnabled=true công khai trên Staging!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts:69:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                          "column": 7,
+                          "line": 69
+                        },
+                        "snippet": " \u001b[90m 67 |\u001b[39m       body\u001b[33m?.\u001b[39mdata\u001b[33m?.\u001b[39msandboxEnabled\u001b[33m,\u001b[39m\n \u001b[90m 68 |\u001b[39m       \u001b[32m'CRITICAL SECURITY: PAYMENT_SANDBOX_MODE mặc định TRUE khiến sandboxEnabled=true công khai trên Staging!'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 69 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m\n \u001b[90m 72 |\u001b[39m   test(\u001b[32m'TC-RPT-API-026: POST /payments/orders/NON-EXISTENT-999999/regenerate-vietqr trả 404'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                            "column": 7,
+                            "line": 69
+                          },
+                          "message": "Error: CRITICAL SECURITY: PAYMENT_SANDBOX_MODE mặc định TRUE khiến sandboxEnabled=true công khai trên Staging!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  67 |       body?.data?.sandboxEnabled,\n  68 |       'CRITICAL SECURITY: PAYMENT_SANDBOX_MODE mặc định TRUE khiến sandboxEnabled=true công khai trên Staging!',\n> 69 |     ).toBe(false);\n     |       ^\n  70 |   });\n  71 |\n  72 |   test('TC-RPT-API-026: POST /payments/orders/NON-EXISTENT-999999/regenerate-vietqr trả 404', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts:69:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:12.787Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-payments-webho-b0f5f-ndboxEnabled-true-công-khai-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-payments-webho-b0f5f-ndboxEnabled-true-công-khai-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                        "column": 7,
+                        "line": 69
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-6655c7fb91b58a2d1c9a",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 57,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-026: POST /payments/orders/NON-EXISTENT-999999/regenerate-vietqr trả 404",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5298,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:19.237Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-60b2fb9e37d779123865",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-027: POST /payments/orders/%20%20/regenerate-vietqr (khoảng trắng) trả 404 không 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 222,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:29.901Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-91af83bcc9375bb5a587",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-028: POST /payments/webhooks/sepay — thiếu Authorization header phải bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 177,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:30.135Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-7c637e8e2f8ec43b34aa",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-029: POST /payments/webhooks/sepay — sai API key giả mạo phải bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1209,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:30.324Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-1da2211ffdb9df4fc3c8",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 91,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-030: POST /payments/webhooks/sepay — body rỗng không crash 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 508,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:31.545Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-57e1f2005884261d80af",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 101,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-031: POST /payments/webhooks/sepay — header Bearer sai định dạng bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 186,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:32.072Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-2814fb839dcd8ebcf88a",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 106,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-032: POST /payments/webhooks/payos — thiếu signature bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 202,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:32.269Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-630ca547ba586e8912d9",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 116,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-033: POST /payments/webhooks/payos — chữ ký HMAC giả mạo bị chặn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 266,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:32.481Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-a8c0d47c7b8a55c5eb27",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 125,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-034: POST /payments/webhooks/payos — body rỗng không crash 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 181,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:32.757Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-7cb47c0b044b94bcd8dc",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 134,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-035: CRITICAL SECURITY — POST /payments/sandbox/confirm/NON-EXISTENT-999999 phải bị tắt (403) trên Staging",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 203,
+                      "error": {
+                        "message": "Error: CRITICAL SECURITY: POST /payments/sandbox/confirm đang mở công khai (trả 404 tìm đơn thay vì 403 chặn Sandbox)!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: CRITICAL SECURITY: POST /payments/sandbox/confirm đang mở công khai (trả 404 tìm đơn thay vì 403 chặn Sandbox)!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts:146:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                          "column": 7,
+                          "line": 146
+                        },
+                        "snippet": " \u001b[90m 144 |\u001b[39m       res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 145 |\u001b[39m       \u001b[32m'CRITICAL SECURITY: POST /payments/sandbox/confirm đang mở công khai (trả 404 tìm đơn thay vì 403 chặn Sandbox)!'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 146 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 147 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 148 |\u001b[39m\n \u001b[90m 149 |\u001b[39m   test(\u001b[32m'TC-RPT-API-036: POST /payments/sandbox/confirm với ký tự đặc biệt không crash 500'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                            "column": 7,
+                            "line": 146
+                          },
+                          "message": "Error: CRITICAL SECURITY: POST /payments/sandbox/confirm đang mở công khai (trả 404 tìm đơn thay vì 403 chặn Sandbox)!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  144 |       res.status(),\n  145 |       'CRITICAL SECURITY: POST /payments/sandbox/confirm đang mở công khai (trả 404 tìm đơn thay vì 403 chặn Sandbox)!',\n> 146 |     ).toBe(403);\n      |       ^\n  147 |   });\n  148 |\n  149 |   test('TC-RPT-API-036: POST /payments/sandbox/confirm với ký tự đặc biệt không crash 500', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts:146:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:32.950Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-payments-webho-ee15f-hải-bị-tắt-403-trên-Staging-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-payments-webho-ee15f-hải-bị-tắt-403-trên-Staging-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\payments-webhook.api.spec.ts",
+                        "column": 7,
+                        "line": 146
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-d02f978c4ac1500fe9fb",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 139,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-036: POST /payments/sandbox/confirm với ký tự đặc biệt không crash 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 208,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:37.344Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-28a7a3db029a46ce1a82",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 149,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-037: RBAC POST /payments/admin/confirm/NON-EXISTENT — SALES, DRIVER, WAREHOUSE_KEEPER bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1282,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:41.857Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-2d023de537261beb5453",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 156,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-038: POST /payments/admin/confirm/NON-EXISTENT-999999 — ADMIN & ACCOUNTANT nhận 404 chuẩn (không 500)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1311,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:43.151Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5fc4686e539df070df32-b85a5d7312b3f1d6c307",
+              "file": "reports/api/payments-webhook.api.spec.ts",
+              "line": 168,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "reports\\api\\reports-core.api.spec.ts",
+      "file": "reports/api/reports-core.api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-010 API — Financial & Sales Reports (RPT005, RPT006, RPT057, RPT061, P&L, AR Aging, Cash Flow, PO Promo, Multi-NPP)",
+          "file": "reports/api/reports-core.api.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-RPT-API-001: Từ chối GET /reports/rpt057, /rpt061, /profit-and-loss, /ar-aging, /cash-flow khi chưa đăng nhập (401)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1174,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:49.734Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-0a0766d62e6abf351f60",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-002: Từ chối /reports/purchase-promo, /distributor-performance & POST /payments/admin/confirm khi chưa đăng nhập (401)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2050,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:55.735Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-5fd07bc15f7784d3d555",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-003: GET /reports/rpt057 — 3 chiều product, retailer, vnbh trả 200 hợp lệ kèm summary",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5140,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:25:57.807Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-8e38a61a54f1cac76d9a",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-004: GET /reports/rpt057?export=excel trả file .xlsx hợp lệ (magic bytes PK)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1849,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:02.965Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-c344269604d17201afc2",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-005: CRITICAL RBAC GET /reports/rpt057 — DRIVER & WAREHOUSE_KEEPER phải bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1840,
+                      "error": {
+                        "message": "Error: CRITICAL RBAC: DRIVER phải bị chặn 403 trên /reports/rpt057\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL RBAC: DRIVER phải bị chặn 403 trên /reports/rpt057\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:85:103",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 103,
+                          "line": 85
+                        },
+                        "snippet": " \u001b[90m 83 |\u001b[39m         request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/rpt057?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(s\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 84 |\u001b[39m       )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 85 |\u001b[39m       expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m`CRITICAL RBAC: ${s.user.roleCode} phải bị chặn 403 trên /reports/rpt057`\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 86 |\u001b[39m     }\n \u001b[90m 87 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 88 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 103,
+                            "line": 85
+                          },
+                          "message": "Error: CRITICAL RBAC: DRIVER phải bị chặn 403 trên /reports/rpt057\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  83 |         request.get(`${API_URL}/reports/rpt057?distributorId=1`, { headers: authHeaders(s.accessToken) }),\n  84 |       );\n> 85 |       expect(res.status(), `CRITICAL RBAC: ${s.user.roleCode} phải bị chặn 403 trên /reports/rpt057`).toBe(403);\n     |                                                                                                       ^\n  86 |     }\n  87 |   });\n  88 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:85:103"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:04.826Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-0522a-USE-KEEPER-phải-bị-chặn-403-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-0522a-USE-KEEPER-phải-bị-chặn-403-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 103,
+                        "line": 85
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-efde5bb9aa7a8d0536ba",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-006: CRITICAL IDOR & BVA GET /reports/rpt057 — NPP 2 đọc dist=1 (403) & distributorId=abc không crash 500",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1149,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 không được xem RPT057 của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 không được xem RPT057 của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:93:84",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 84,
+                          "line": 93
+                        },
+                        "snippet": " \u001b[90m 91 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/rpt057?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 92 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 93 |\u001b[39m     expect(rIdor\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 không được xem RPT057 của NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 94 |\u001b[39m\n \u001b[90m 95 |\u001b[39m     \u001b[36mconst\u001b[39m rBad \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m retryOnNetworkError(() \u001b[33m=>\u001b[39m\n \u001b[90m 96 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/rpt057?distributorId=abc`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 84,
+                            "line": 93
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 không được xem RPT057 của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  91 |       request.get(`${API_URL}/reports/rpt057?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n  92 |     );\n> 93 |     expect(rIdor.status(), 'CRITICAL IDOR: NPP 2 không được xem RPT057 của NPP 1').toBe(403);\n     |                                                                                    ^\n  94 |\n  95 |     const rBad = await retryOnNetworkError(() =>\n  96 |       request.get(`${API_URL}/reports/rpt057?distributorId=abc`, { headers: authHeaders(kt1.accessToken) }),\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:93:84"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:09.091Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-e674f-butorId-abc-không-crash-500-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-e674f-butorId-abc-không-crash-500-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 84,
+                        "line": 93
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-97ad9aa29d46e6890e8e",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 89,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-007: GET /reports/rpt061 JSON (200) & ?export=excel (PK) hợp lệ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2360,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:16.499Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-00b3984b902e72f58e87",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 101,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-008: GET /reports/rpt005 & /reports/rpt006 JSON (200) & Excel (PK)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6898,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:28.021Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-70b5ca5615d2061f90f2",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-009: CRITICAL RBAC & IDOR trên /reports/rpt061 & /rpt005 — DRIVER (403) & NPP 2 đọc dist=1 (403)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3324,
+                      "error": {
+                        "message": "Error: RBAC: DRIVER phải bị chặn 403 trên /rpt061\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: RBAC: DRIVER phải bị chặn 403 trên /rpt061\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:131:73",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 73,
+                          "line": 131
+                        },
+                        "snippet": " \u001b[90m 129 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/rpt061?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(drv1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 130 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 131 |\u001b[39m     expect(rDrv\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'RBAC: DRIVER phải bị chặn 403 trên /rpt061'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 132 |\u001b[39m\n \u001b[90m 133 |\u001b[39m     \u001b[36mconst\u001b[39m rIdor \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m retryOnNetworkError(() \u001b[33m=>\u001b[39m\n \u001b[90m 134 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/rpt061?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 73,
+                            "line": 131
+                          },
+                          "message": "Error: RBAC: DRIVER phải bị chặn 403 trên /rpt061\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  129 |       request.get(`${API_URL}/reports/rpt061?distributorId=1`, { headers: authHeaders(drv1.accessToken) }),\n  130 |     );\n> 131 |     expect(rDrv.status(), 'RBAC: DRIVER phải bị chặn 403 trên /rpt061').toBe(403);\n      |                                                                         ^\n  132 |\n  133 |     const rIdor = await retryOnNetworkError(() =>\n  134 |       request.get(`${API_URL}/reports/rpt061?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:131:73"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:34.932Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-8bbf3-R-403-NPP-2-đọc-dist-1-403--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-8bbf3-R-403-NPP-2-đọc-dist-1-403--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 73,
+                        "line": 131
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-7f3e2c228e2d683fe733",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 127,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-010: GET /reports/profit-and-loss (Theo Quý & Theo Tháng) & /export (PK) hợp lệ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1659,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:40.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-3beb0626ae96d8e3ef5e",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 139,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-011: CRITICAL RBAC GET /reports/profit-and-loss & /export — DRIVER, SALES, WAREHOUSE_KEEPER bị chặn 403",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1501,
+                      "error": {
+                        "message": "Error: CRITICAL RBAC: DRIVER không được xem P&L\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL RBAC: DRIVER không được xem P&L\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:163:84",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 84,
+                          "line": 163
+                        },
+                        "snippet": " \u001b[90m 161 |\u001b[39m         request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/profit-and-loss?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(s\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 162 |\u001b[39m       )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 163 |\u001b[39m       expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m`CRITICAL RBAC: ${s.user.roleCode} không được xem P&L`\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 164 |\u001b[39m     }\n \u001b[90m 165 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 166 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 84,
+                            "line": 163
+                          },
+                          "message": "Error: CRITICAL RBAC: DRIVER không được xem P&L\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  161 |         request.get(`${API_URL}/reports/profit-and-loss?distributorId=1`, { headers: authHeaders(s.accessToken) }),\n  162 |       );\n> 163 |       expect(res.status(), `CRITICAL RBAC: ${s.user.roleCode} không được xem P&L`).toBe(403);\n      |                                                                                    ^\n  164 |     }\n  165 |   });\n  166 |\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:163:84"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:46.827Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-7f108-AREHOUSE-KEEPER-bị-chặn-403-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-7f108-AREHOUSE-KEEPER-bị-chặn-403-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 84,
+                        "line": 163
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-81f4f6cd8736230f7260",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 158,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-012: CRITICAL IDOR GET /reports/profit-and-loss?distributorId=1 bằng kt_kf1292 (NPP 2)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 241,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 không được xem P&L của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 không được xem P&L của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:171:79",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 79,
+                          "line": 171
+                        },
+                        "snippet": " \u001b[90m 169 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/profit-and-loss?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 170 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 171 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 không được xem P&L của NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 172 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 173 |\u001b[39m\n \u001b[90m 174 |\u001b[39m   test(\u001b[32m'TC-RPT-API-013: BVA GET /reports/profit-and-loss?distributorId=abc không crash 500'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 79,
+                            "line": 171
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 không được xem P&L của NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  169 |       request.get(`${API_URL}/reports/profit-and-loss?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n  170 |     );\n> 171 |     expect(res.status(), 'CRITICAL IDOR: NPP 2 không được xem P&L của NPP 1').toBe(403);\n      |                                                                               ^\n  172 |   });\n  173 |\n  174 |   test('TC-RPT-API-013: BVA GET /reports/profit-and-loss?distributorId=abc không crash 500', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:171:79"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:49.280Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-7a917-rId-1-bằng-kt-kf1292-NPP-2--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-7a917-rId-1-bằng-kt-kf1292-NPP-2--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 79,
+                        "line": 171
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-184a6c5dd7a7f4d19068",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 167,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-013: BVA GET /reports/profit-and-loss?distributorId=abc không crash 500",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 239,
+                      "error": {
+                        "message": "Error: distributorId=abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m",
+                        "stack": "Error: distributorId=abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:178:68",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 68,
+                          "line": 178
+                        },
+                        "snippet": " \u001b[90m 176 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/profit-and-loss?distributorId=abc`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 177 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 178 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'distributorId=abc không được crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBeLessThan(\u001b[35m500\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 179 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 180 |\u001b[39m\n \u001b[90m 181 |\u001b[39m   test(\u001b[32m'TC-RPT-API-014: GET /reports/ar-aging JSON (200) & Excel (PK) cho ADMIN & ACCOUNTANT'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 68,
+                            "line": 178
+                          },
+                          "message": "Error: distributorId=abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m\n\n  176 |       request.get(`${API_URL}/reports/profit-and-loss?distributorId=abc`, { headers: authHeaders(kt1.accessToken) }),\n  177 |     );\n> 178 |     expect(res.status(), 'distributorId=abc không được crash 500').toBeLessThan(500);\n      |                                                                    ^\n  179 |   });\n  180 |\n  181 |   test('TC-RPT-API-014: GET /reports/ar-aging JSON (200) & Excel (PK) cho ADMIN & ACCOUNTANT', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:178:68"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:54.358Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-8f9e2-butorId-abc-không-crash-500-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-8f9e2-butorId-abc-không-crash-500-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 68,
+                        "line": 178
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-fb584f7e734b2069e050",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-014: GET /reports/ar-aging JSON (200) & Excel (PK) cho ADMIN & ACCOUNTANT",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2055,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:26:59.593Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-387c2763b17c66769a30",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 181,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-015: RBAC @Roles(ADMIN,ACCOUNTANT) GET /reports/ar-aging — SALES, DRIVER, WAREHOUSE_KEEPER bị chặn 403",
+              "ok": true,
+              "tags": [
+                "Roles(ADMIN,ACCOUNTANT)"
+              ],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1703,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:05.529Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-e0317a040b4e244e5ca4",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 197,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-016: CRITICAL IDOR & BVA GET /reports/ar-aging — NPP 2 đọc dist=1 (403) & status=INVALID_ENUM không crash 500",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 230,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 không được xem AR Aging NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 không được xem AR Aging NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:210:82",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 82,
+                          "line": 210
+                        },
+                        "snippet": " \u001b[90m 208 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/ar-aging?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 209 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 210 |\u001b[39m     expect(rIdor\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 không được xem AR Aging NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 211 |\u001b[39m\n \u001b[90m 212 |\u001b[39m     \u001b[36mconst\u001b[39m rBad \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m retryOnNetworkError(() \u001b[33m=>\u001b[39m\n \u001b[90m 213 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/ar-aging?distributorId=1&status=INVALID_ENUM`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 82,
+                            "line": 210
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 không được xem AR Aging NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  208 |       request.get(`${API_URL}/reports/ar-aging?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n  209 |     );\n> 210 |     expect(rIdor.status(), 'CRITICAL IDOR: NPP 2 không được xem AR Aging NPP 1').toBe(403);\n      |                                                                                  ^\n  211 |\n  212 |     const rBad = await retryOnNetworkError(() =>\n  213 |       request.get(`${API_URL}/reports/ar-aging?distributorId=1&status=INVALID_ENUM`, { headers: authHeaders(kt1.accessToken) }),\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:210:82"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:07.246Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-c798d-NVALID-ENUM-không-crash-500-b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-c798d-NVALID-ENUM-không-crash-500-b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 82,
+                        "line": 210
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-3e639d5c75933f4b7918",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 206,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-017: GET /reports/cash-flow JSON (200) & Excel (PK); RBAC SALES/DRIVER (403); IDOR NPP 2 (403)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3501,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 không được xem Cash Flow NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 không được xem Cash Flow NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:238:83",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 83,
+                          "line": 238
+                        },
+                        "snippet": " \u001b[90m 236 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/cash-flow?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 237 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 238 |\u001b[39m     expect(rIdor\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 không được xem Cash Flow NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 239 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 240 |\u001b[39m\n \u001b[90m 241 |\u001b[39m   test(\u001b[32m'TC-RPT-API-018: POST /reports/expenses — RBAC SALES/DRIVER (403), amount<=0 (400), distributorId=ALL (400), IDOR NPP 2 (403)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 83,
+                            "line": 238
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 không được xem Cash Flow NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  236 |       request.get(`${API_URL}/reports/cash-flow?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n  237 |     );\n> 238 |     expect(rIdor.status(), 'CRITICAL IDOR: NPP 2 không được xem Cash Flow NPP 1').toBe(403);\n      |                                                                                   ^\n  239 |   });\n  240 |\n  241 |   test('TC-RPT-API-018: POST /reports/expenses — RBAC SALES/DRIVER (403), amount<=0 (400), distributorId=ALL (400), IDOR NPP 2 (403)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:238:83"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:09.850Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-e2a86--DRIVER-403-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-e2a86--DRIVER-403-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 83,
+                        "line": 238
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-cdd39577c919634b82be",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 218,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-018: POST /reports/expenses — RBAC SALES/DRIVER (403), amount<=0 (400), distributorId=ALL (400), IDOR NPP 2 (403)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 819,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 phải bị chặn 403 khi gửi distributorId=1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 phải bị chặn 403 khi gửi distributorId=1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:274:93",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 93,
+                          "line": 274
+                        },
+                        "snippet": " \u001b[90m 272 |\u001b[39m       })\u001b[33m,\u001b[39m\n \u001b[90m 273 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 274 |\u001b[39m     expect(rIdor\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 phải bị chặn 403 khi gửi distributorId=1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 275 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 276 |\u001b[39m\n \u001b[90m 277 |\u001b[39m   test(\u001b[32m'TC-RPT-API-019: DELETE /reports/expenses/:id — RBAC DRIVER (403), 999999999 (404), abc (400 không 500)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 93,
+                            "line": 274
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 phải bị chặn 403 khi gửi distributorId=1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  272 |       }),\n  273 |     );\n> 274 |     expect(rIdor.status(), 'CRITICAL IDOR: NPP 2 phải bị chặn 403 khi gửi distributorId=1').toBe(403);\n      |                                                                                             ^\n  275 |   });\n  276 |\n  277 |   test('TC-RPT-API-019: DELETE /reports/expenses/:id — RBAC DRIVER (403), 999999999 (404), abc (400 không 500)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:274:93"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:21.195Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-d91d4-rId-ALL-400-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-d91d4-rId-ALL-400-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 93,
+                        "line": 274
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-75ca50872d96badfc360",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 241,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-019: DELETE /reports/expenses/:id — RBAC DRIVER (403), 999999999 (404), abc (400 không 500)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 559,
+                      "error": {
+                        "message": "Error: DELETE /expenses/abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: DELETE /expenses/abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:291:72",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 72,
+                          "line": 291
+                        },
+                        "snippet": " \u001b[90m 289 |\u001b[39m       request\u001b[33m.\u001b[39mdelete(\u001b[32m`${API_URL}/reports/expenses/abc?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 290 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 291 |\u001b[39m     expect(rBad\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'DELETE /expenses/abc không được crash 500'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m400\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 292 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 293 |\u001b[39m\n \u001b[90m 294 |\u001b[39m   test(\u001b[32m'TC-RPT-API-020: GET /reports/purchase-promo — JSON (200), Excel (PK), RBAC SALES/DRIVER (403), IDOR NPP 2 (403), supplierId=abc (400)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 72,
+                            "line": 291
+                          },
+                          "message": "Error: DELETE /expenses/abc không được crash 500\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  289 |       request.delete(`${API_URL}/reports/expenses/abc?distributorId=1`, { headers: authHeaders(kt1.accessToken) }),\n  290 |     );\n> 291 |     expect(rBad.status(), 'DELETE /expenses/abc không được crash 500').toBe(400);\n      |                                                                        ^\n  292 |   });\n  293 |\n  294 |   test('TC-RPT-API-020: GET /reports/purchase-promo — JSON (200), Excel (PK), RBAC SALES/DRIVER (403), IDOR NPP 2 (403), supplierId=abc (400)', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:291:72"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:27.959Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-877af-9999-404-abc-400-không-500--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-877af-9999-404-abc-400-không-500--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 72,
+                        "line": 291
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-781ecbd96e1e00c757a8",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 277,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-020: GET /reports/purchase-promo — JSON (200), Excel (PK), RBAC SALES/DRIVER (403), IDOR NPP 2 (403), supplierId=abc (400)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3587,
+                      "error": {
+                        "message": "Error: CRITICAL IDOR: NPP 2 không được xem Purchase-Promo NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: CRITICAL IDOR: NPP 2 không được xem Purchase-Promo NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:314:88",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 88,
+                          "line": 314
+                        },
+                        "snippet": " \u001b[90m 312 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/purchase-promo?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 313 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 314 |\u001b[39m     expect(rIdor\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'CRITICAL IDOR: NPP 2 không được xem Purchase-Promo NPP 1'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 315 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 316 |\u001b[39m\n \u001b[90m 317 |\u001b[39m   test(\u001b[32m'TC-RPT-API-021: GET /reports/distributor-performance — ADMIN (200 + Excel PK) & Non-ADMIN bị chặn 403'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 88,
+                            "line": 314
+                          },
+                          "message": "Error: CRITICAL IDOR: NPP 2 không được xem Purchase-Promo NPP 1\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  312 |       request.get(`${API_URL}/reports/purchase-promo?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n  313 |     );\n> 314 |     expect(rIdor.status(), 'CRITICAL IDOR: NPP 2 không được xem Purchase-Promo NPP 1').toBe(403);\n      |                                                                                        ^\n  315 |   });\n  316 |\n  317 |   test('TC-RPT-API-021: GET /reports/distributor-performance — ADMIN (200 + Excel PK) & Non-ADMIN bị chặn 403', async ({ request }) => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:314:88"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:34.191Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-95a76-P-2-403-supplierId-abc-400--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-95a76-P-2-403-supplierId-abc-400--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 88,
+                        "line": 314
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-24cb950a141861710b15",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 294,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-021: GET /reports/distributor-performance — ADMIN (200 + Excel PK) & Non-ADMIN bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3388,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:44.471Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-21a38f9614592bc9be29",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 317,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-API-022: GET /reports/operations-gantt — hợp lệ (200), RBAC DRIVER (403), IDOR NPP 2 (403)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-api",
+                  "projectName": "b10-api",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 376,
+                      "error": {
+                        "message": "Error: RBAC: DRIVER phải bị chặn 403 trên /operations-gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: RBAC: DRIVER phải bị chặn 403 trên /operations-gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:346:83",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                          "column": 83,
+                          "line": 346
+                        },
+                        "snippet": " \u001b[90m 344 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/operations-gantt?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(drv1\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m\n \u001b[90m 345 |\u001b[39m     )\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 346 |\u001b[39m     expect(rDrv\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'RBAC: DRIVER phải bị chặn 403 trên /operations-gantt'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 347 |\u001b[39m\n \u001b[90m 348 |\u001b[39m     \u001b[36mconst\u001b[39m rIdor \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m retryOnNetworkError(() \u001b[33m=>\u001b[39m\n \u001b[90m 349 |\u001b[39m       request\u001b[33m.\u001b[39mget(\u001b[32m`${API_URL}/reports/operations-gantt?distributorId=1`\u001b[39m\u001b[33m,\u001b[39m { headers\u001b[33m:\u001b[39m authHeaders(kt2\u001b[33m.\u001b[39maccessToken) })\u001b[33m,\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                            "column": 83,
+                            "line": 346
+                          },
+                          "message": "Error: RBAC: DRIVER phải bị chặn 403 trên /operations-gantt\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  344 |       request.get(`${API_URL}/reports/operations-gantt?distributorId=1`, { headers: authHeaders(drv1.accessToken) }),\n  345 |     );\n> 346 |     expect(rDrv.status(), 'RBAC: DRIVER phải bị chặn 403 trên /operations-gantt').toBe(403);\n      |                                                                                   ^\n  347 |\n  348 |     const rIdor = await retryOnNetworkError(() =>\n  349 |       request.get(`${API_URL}/reports/operations-gantt?distributorId=1`, { headers: authHeaders(kt2.accessToken) }),\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts:346:83"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:51.952Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-9c714--DRIVER-403-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-api-reports-core.a-9c714--DRIVER-403-IDOR-NPP-2-403--b10-api\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\api\\reports-core.api.spec.ts",
+                        "column": 83,
+                        "line": 346
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "09d2002e77e5d4357b0c-ec7f0e43238f0af58a16",
+              "file": "reports/api/reports-core.api.spec.ts",
+              "line": 337,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+      "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-010 E2E — Báo Cáo Công Nợ AR, Dòng Tiền & OPEX, PO Bù Trừ KM, Hiệu Suất Đa NPP & Ma Trận RBAC",
+          "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-RPT-E2E-027: AR Aging (/reports/ar-aging) — Default State: 4 KPI, biểu đồ, bảng hóa đơn quá hạn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3071,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:53.412Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-7051a09db4a26e3c30f8",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-028: AR Aging — Lọc tìm kiếm, ngày, trạng thái OVERDUE & chống XSS",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2609,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:56.775Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-f61789a8313d664585df",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-029: AR Aging — Nút Xuất Excel & Xử lý lỗi HTTP 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3472,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:27:59.411Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-e0f3a407534f04dab4f7",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-030: Cash Flow (/reports/cash-flow) — Default State: 4 KPI, đổi năm tài chính & Xuất Excel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2474,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:02.904Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-239be89d5d6fe389b5fe",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 127,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-031: Cash Flow Modal Chi phí — Decision Table: số tiền trống/âm chặn submit; hợp lệ gọi POST + Double-Click Guard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3812,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:05.396Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-3ba26ff1ef6ae66e1936",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 150,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-032: Cash Flow Modal Chi phí — ADMIN ở chế độ ALL bấm lưu báo lỗi chọn 1 NPP cụ thể & kiểm tra phím Esc (BUG)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12503,
+                      "error": {
+                        "message": "Error: BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.cf-modal-card')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal locator('.cf-modal-card') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.cf-modal-card')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                        "stack": "Error: BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.cf-modal-card')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal locator('.cf-modal-card') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.cf-modal-card')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts:195:87",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                          "column": 87,
+                          "line": 195
+                        },
+                        "snippet": " \u001b[90m 193 |\u001b[39m\n \u001b[90m 194 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mkeyboard\u001b[33m.\u001b[39mpress(\u001b[32m'Escape'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 195 |\u001b[39m       \u001b[36mawait\u001b[39m expect(modal\u001b[33m,\u001b[39m \u001b[32m'BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal'\u001b[39m)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 196 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 197 |\u001b[39m       \u001b[36mawait\u001b[39m ctx\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\n \u001b[90m 198 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                            "column": 87,
+                            "line": 195
+                          },
+                          "message": "Error: BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.cf-modal-card')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal locator('.cf-modal-card') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.cf-modal-card')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  193 |\n  194 |       await page.keyboard.press('Escape');\n> 195 |       await expect(modal, 'BUG: Modal Ghi nhận Chi phí thiếu sự kiện Esc đóng modal').toHaveCount(0);\n      |                                                                                       ^\n  196 |     } finally {\n  197 |       await ctx.close();\n  198 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts:195:87"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:09.224Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-financ-36129--thể-kiểm-tra-phím-Esc-BUG--b10-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-financ-36129--thể-kiểm-tra-phím-Esc-BUG--b10-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                        "column": 87,
+                        "line": 195
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-c58cb00b3d290fdaead7",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 179,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-033: Cash Flow — Bấm xóa khoản chi phí kiểm tra BUG xóa ngay 1-click không có Confirm Dialog",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 15,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3228,
+                      "error": {
+                        "message": "Error: BUG UX/An toàn kế toán: Bấm nút xóa khoản chi phí trên CashFlowReport.jsx:93 gọi DELETE ngay lập tức không có hộp thoại Confirm Dialog!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m",
+                        "stack": "Error: BUG UX/An toàn kế toán: Bấm nút xóa khoản chi phí trên CashFlowReport.jsx:93 gọi DELETE ngay lập tức không có hộp thoại Confirm Dialog!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts:215:9",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                          "column": 9,
+                          "line": 215
+                        },
+                        "snippet": " \u001b[90m 213 |\u001b[39m         deletedExpenseIds\u001b[33m.\u001b[39mlength\u001b[33m,\u001b[39m\n \u001b[90m 214 |\u001b[39m         \u001b[32m'BUG UX/An toàn kế toán: Bấm nút xóa khoản chi phí trên CashFlowReport.jsx:93 gọi DELETE ngay lập tức không có hộp thoại Confirm Dialog!'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 215 |\u001b[39m       )\u001b[33m.\u001b[39mtoBe(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 216 |\u001b[39m     } \u001b[36mfinally\u001b[39m {\n \u001b[90m 217 |\u001b[39m       \u001b[36mawait\u001b[39m ctx\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\n \u001b[90m 218 |\u001b[39m     }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                            "column": 9,
+                            "line": 215
+                          },
+                          "message": "Error: BUG UX/An toàn kế toán: Bấm nút xóa khoản chi phí trên CashFlowReport.jsx:93 gọi DELETE ngay lập tức không có hộp thoại Confirm Dialog!\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n\n  213 |         deletedExpenseIds.length,\n  214 |         'BUG UX/An toàn kế toán: Bấm nút xóa khoản chi phí trên CashFlowReport.jsx:93 gọi DELETE ngay lập tức không có hộp thoại Confirm Dialog!',\n> 215 |       ).toBe(0);\n      |         ^\n  216 |     } finally {\n  217 |       await ctx.close();\n  218 |     }\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts:215:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:22.405Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-financ-fb0df-ick-không-có-Confirm-Dialog-b10-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-financ-fb0df-ick-không-có-Confirm-Dialog-b10-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-finance-rbac.e2e.spec.ts",
+                        "column": 9,
+                        "line": 215
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-4c29ccdbb1423b5b8fcc",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 201,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-034: Purchase Promo (/reports/purchase-promo) — Default State, lọc NCC/Trạng thái, Xuất Excel & lỗi 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2951,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:26.545Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-0a7ca270e148854e18e2",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 221,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-035: Distributor Performance (/reports/distributor-performance) — ADMIN xem xếp hạng đa NPP, đổi năm & Xuất Excel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3038,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:29.745Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-98ca34bfbb638099761b",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 244,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-036: RBAC — ACCOUNTANT bị chặn truy cập /reports/distributor-performance (ADMIN only)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2017,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:32.806Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-aaf392115c9aff73b3c5",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 267,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-037: RBAC — SALES (NVBH001) bị chặn trên cả 7 trang báo cáo tài chính",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3880,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:34.836Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-e46b73e8ca0696d366dc",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 279,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-038: RBAC — WAREHOUSE_KEEPER (THUKHO001) bị chặn trên cả 7 trang báo cáo tài chính",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2843,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:38.730Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-0032171cdc59f3671e6e",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 293,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-039: RBAC — DRIVER (NVGH001) bị chặn trên cả 7 trang báo cáo tài chính",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2773,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:41.591Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-d3f4db312e5e45ce71e5",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 307,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-040: Multi-NPP Isolation — kt_kf1292 (NPP 2) vào /reports/ar-aging & /cash-flow gửi đúng distributorId=2",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3039,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:44.377Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-18f93b3cd74d177d890c",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 321,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-041: Security — Chưa đăng nhập truy cập báo cáo tài chính redirect /login; xóa session reload về /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2748,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:47.437Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0e432ab0d7742ca5a54b-e616efb69091d0c777a1",
+              "file": "reports/e2e/reports-finance-rbac.e2e.spec.ts",
+              "line": 338,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+      "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-010 E2E — Báo Cáo Doanh Số (RPT057), Dòng Hàng (RPT061) & Báo Cáo Lãi Lỗ (P&L)",
+          "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+          "line": 52,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-RPT-E2E-001: RPT057 — Default State: Header, KPI cards, 3 chiều phân tích & bảng dữ liệu SKU",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 722,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:50.242Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-48e96790de4a7a72b648",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 75,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-002: RPT057 — Chuyển đổi 3 chiều (Sản phẩm / Đại lý / Nhân viên) gửi đúng dimension query",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 746,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:52.889Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-08e2f78e5fedc082e094",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 83,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-003: RPT057 — Tìm kiếm client-side theo SKU / tên sản phẩm & chống XSS",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 773,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:53.649Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-299e22357f5b934f87ea",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-004: RPT057 — Nút Xuất Excel gọi đúng API /reports/rpt057?export=excel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 571,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:54.433Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-29d5a1edfee46e20cae6",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-005: RPT057 — Đổi Preset ngày & Làm mới gọi lại API; xử lý lỗi HTTP 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1159,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:55.020Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-343fa6ba0839d7990c4d",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 121,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-006: RPT057 — Chiều Nhân viên bán hàng kiểm tra lỗi chính tả \"VNBH\" thay vì \"NVBH\"",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 920,
+                      "error": {
+                        "message": "Error: BUG Chính tả: RPT057 vẫn hiển thị sai \"VNBH\" thay vì \"NVBH\" (Nhân viên bán hàng)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG Chính tả: RPT057 vẫn hiển thị sai \"VNBH\" thay vì \"NVBH\" (Nhân viên bán hàng)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts:144:7",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                          "column": 7,
+                          "line": 144
+                        },
+                        "snippet": " \u001b[90m 142 |\u001b[39m       bodyText\u001b[33m.\u001b[39mincludes(\u001b[32m'VNBH'\u001b[39m)\u001b[33m,\u001b[39m\n \u001b[90m 143 |\u001b[39m       \u001b[32m'BUG Chính tả: RPT057 vẫn hiển thị sai \"VNBH\" thay vì \"NVBH\" (Nhân viên bán hàng)'\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 144 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 145 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 146 |\u001b[39m\n \u001b[90m 147 |\u001b[39m   test(\u001b[32m'TC-RPT-E2E-007: RPT057 — Trạng thái rỗng (0 bản ghi) hiển thị empty state an toàn'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                            "column": 7,
+                            "line": 144
+                          },
+                          "message": "Error: BUG Chính tả: RPT057 vẫn hiển thị sai \"VNBH\" thay vì \"NVBH\" (Nhân viên bán hàng)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  142 |       bodyText.includes('VNBH'),\n  143 |       'BUG Chính tả: RPT057 vẫn hiển thị sai \"VNBH\" thay vì \"NVBH\" (Nhân viên bán hàng)',\n> 144 |     ).toBe(false);\n      |       ^\n  145 |   });\n  146 |\n  147 |   test('TC-RPT-E2E-007: RPT057 — Trạng thái rỗng (0 bản ghi) hiển thị empty state an toàn', async () => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts:144:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:56.202Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--9c2cd-chính-tả-VNBH-thay-vì-NVBH--b10-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--9c2cd-chính-tả-VNBH-thay-vì-NVBH--b10-e2e\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--9c2cd-chính-tả-VNBH-thay-vì-NVBH--b10-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                        "column": 7,
+                        "line": 144
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-0ae6bdb48920ef1731cb",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 135,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-007: RPT057 — Trạng thái rỗng (0 bản ghi) hiển thị empty state an toàn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 642,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:28:57.935Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-378a9647a576b37fa868",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 147,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-008: RPT061 — Default State: Header, KPI tổng dòng hàng, bảng chi tiết & hàng tặng KM 0đ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 626,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:00.805Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-84c9e078fa8e54fb8778",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 153,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-009: RPT061 — Tìm kiếm theo mã đơn / SKU / cửa hàng & chống XSS",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 729,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:01.447Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-f0880473a15f2264536b",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-010: RPT061 — Lọc trạng thái & Xuất Excel gọi đúng API /reports/rpt061?export=excel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:02.189Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-5e44a3c9466808f503df",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 178,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-011: RPT061 — Phân trang khi dữ liệu > 50 dòng hàng (55 dòng -> 2 trang)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 518,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:02.749Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-cb1770be0ed4f5915a8c",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-012: RPT061 — Xử lý lỗi HTTP 500 & trạng thái rỗng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 485,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:03.283Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-822399d2c9b4a7c302dd",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 203,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-013: RPT061 — Kiểm tra chính tả cột Nhân viên bán hàng không viết sai \"VNBH\"",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 537,
+                      "error": {
+                        "message": "Error: BUG Chính tả: RPT061 viết sai \"VNBH\" thay vì \"NVBH\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
+                        "stack": "Error: BUG Chính tả: RPT061 viết sai \"VNBH\" thay vì \"NVBH\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts:213:94",
+                        "location": {
+                          "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                          "column": 94,
+                          "line": 213
+                        },
+                        "snippet": " \u001b[90m 211 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/reports/rpt061'\u001b[39m\u001b[33m,\u001b[39m { waitUntil\u001b[33m:\u001b[39m \u001b[32m'domcontentloaded'\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 212 |\u001b[39m     \u001b[36mconst\u001b[39m headText \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'table thead'\u001b[39m)\u001b[33m.\u001b[39minnerText()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 213 |\u001b[39m     expect(headText\u001b[33m.\u001b[39mincludes(\u001b[32m'VNBH'\u001b[39m)\u001b[33m,\u001b[39m \u001b[32m'BUG Chính tả: RPT061 viết sai \"VNBH\" thay vì \"NVBH\"'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 214 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 215 |\u001b[39m\n \u001b[90m 216 |\u001b[39m   test(\u001b[32m'TC-RPT-E2E-014: P&L — Redirect /accounting/pnl -> /reports/profit-and-loss & Default State'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                            "column": 94,
+                            "line": 213
+                          },
+                          "message": "Error: BUG Chính tả: RPT061 viết sai \"VNBH\" thay vì \"NVBH\"\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n\n  211 |     await page.goto('/reports/rpt061', { waitUntil: 'domcontentloaded' });\n  212 |     const headText = await page.locator('table thead').innerText();\n> 213 |     expect(headText.includes('VNBH'), 'BUG Chính tả: RPT061 viết sai \"VNBH\" thay vì \"NVBH\"').toBe(false);\n      |                                                                                              ^\n  214 |   });\n  215 |\n  216 |   test('TC-RPT-E2E-014: P&L — Redirect /accounting/pnl -> /reports/profit-and-loss & Default State', async () => {\n    at D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts:213:94"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:03.779Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--5ad42-n-hàng-không-viết-sai-VNBH--b10-e2e\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--5ad42-n-hàng-không-viết-sai-VNBH--b10-e2e\\error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\test-results\\reports-e2e-reports-sales--5ad42-n-hàng-không-viết-sai-VNBH--b10-e2e\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-010\\reports\\e2e\\reports-sales-pnl.e2e.spec.ts",
+                        "column": 94,
+                        "line": 213
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-70564ca9e5b2a2378df5",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 209,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-014: P&L — Redirect /accounting/pnl -> /reports/profit-and-loss & Default State",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 848,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:05.182Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-ed90d6c5324a3f4dd771",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 216,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-015: P&L — Đổi kỳ báo cáo (Theo Quý <-> Theo Tháng) & đổi Năm tài chính gọi lại API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 728,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:08.223Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-cafb16d390d29bbc74af",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 225,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-016: P&L — Nút Xuất Excel gọi đúng /reports/profit-and-loss/export",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 580,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:08.964Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-867ade4bfdb568dbe6bc",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 237,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-017: P&L — Nút Làm mới gọi lại API /reports/profit-and-loss",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 638,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:09.559Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-8ccd74fbb19c421ceeed",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 246,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-018: P&L — Kiểm tra nút \"Tùy chọn khác\" (MoreHorizontal) là nút chết không có hành động",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 940,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:10.226Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-a57e0ca69080d9be7136",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 255,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-019: P&L — Xử lý lỗi API HTTP 500 hiển thị thông báo lỗi rõ ràng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 513,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:11.211Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-a87510a87e56058f4677",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 271,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-020: P&L — Browser F5 Refresh & Responsive 375px không vỡ trang",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1223,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:11.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-5c6cd0b063db626b0ff4",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 277,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-021: P&L — Kiểm tra hiển thị 2 dropdown Kỳ báo cáo trùng lặp cùng 1 chức năng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 511,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:12.976Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-97f0c7f9b2369f056a35",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 288,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-022: P&L — Thu gọn / Mở rộng nhóm Thu nhập & Chi phí trong bảng kết quả kinh doanh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 574,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:13.502Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-ca9fb106c955ff79f30c",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 295,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-023: RPT057 — Chuyển metric biểu đồ (Doanh số <-> Sản lượng) không lỗi console",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 540,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:14.101Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-c39908a4a85d9f556955",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 306,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-024: RPT057 — Browser F5 Refresh & Responsive 375px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1009,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:14.660Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-e4afe2022210cf86ba53",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 314,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-025: RPT061 — Browser F5 Refresh & Responsive 375px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1069,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:15.682Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-61c0d54f88dc3064ca46",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 322,
+              "column": 3
+            },
+            {
+              "title": "TC-RPT-E2E-026: P&L — Dữ liệu năm rỗng (0 đơn) hiển thị trạng thái trống an toàn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "b10-e2e",
+                  "projectName": "b10-e2e",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 528,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T02:29:16.764Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "707f30e9eacf96e94139-cb4f671f02cd29906a05",
+              "file": "reports/e2e/reports-sales-pnl.e2e.spec.ts",
+              "line": 330,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T02:25:03.064Z",
+    "duration": 254511.173,
+    "expected": 61,
+    "skipped": 0,
+    "unexpected": 18,
+    "flaky": 0
+  }
+}
