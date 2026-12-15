@@ -11,7 +11,7 @@ async function main() {
   const rolesList = [
     { code: 'ADMIN', name: 'Quản trị viên hệ thống' },
     { code: 'ACCOUNTANT', name: 'Kế toán viên NPP' },
-    { code: 'SALES', name: 'Đại diện kinh doanh (VNBH)' },
+    { code: 'SALES', name: 'Đại diện kinh doanh (NVBH)' },
     { code: 'DRIVER', name: 'Nhân viên giao hàng (NVGH/Tài xế)' },
     { code: 'WAREHOUSE_KEEPER', name: 'Thủ kho' }
   ];
@@ -21,6 +21,8 @@ async function main() {
     let role = await prisma.role.findUnique({ where: { code: r.code } });
     if (!role) {
       role = await prisma.role.create({ data: r });
+    } else if (role.name !== r.name) {
+      role = await prisma.role.update({ where: { id: role.id }, data: { name: r.name } });
     }
     roleMap[r.code] = role;
   }
@@ -83,7 +85,7 @@ async function main() {
     });
   }
 
-  // 5. Sales Reps (VNBH)
+  // 5. Sales Reps (NVBH)
   const salesUsers = [
     { username: 'NVBH001', fullName: 'Nguyễn Văn An', phone: '0908111222', email: 'an.nguyen@dms.vn' },
     { username: 'NVBH002', fullName: 'Trần Thị Mai', phone: '0908333444', email: 'mai.tran@dms.vn' },
@@ -108,7 +110,7 @@ async function main() {
     }
     salesMap[s.username] = u;
   }
-  console.log("✓ Đã khởi tạo Sales Reps (VNBH)");
+  console.log("✓ Đã khởi tạo Sales Reps (NVBH)");
 
   // 6. Drivers (NVGH)
   const driverUsers = [

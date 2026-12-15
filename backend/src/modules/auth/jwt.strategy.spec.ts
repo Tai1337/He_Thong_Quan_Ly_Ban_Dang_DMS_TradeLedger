@@ -32,7 +32,7 @@ describe('JwtStrategy', () => {
       distributor: { id: 1n, name: 'NPP Test', code: 'NPP-TEST' },
       role: {
         code: 'SALES',
-        name: 'Đại diện kinh doanh',
+        name: 'Đại diện kinh doanh (VNBH)',
         rolePermissions: [
           { permission: { resource: 'sales_orders', action: 'view' } },
         ],
@@ -46,6 +46,7 @@ describe('JwtStrategy', () => {
     expect(result.email).toBe('an.nguyen@dms.vn');
     expect(result.username).toBe('NVBH001');
     expect(result.roleCode).toBe('SALES');
+    expect(result.roleName).toBe('Đại diện kinh doanh (NVBH)');
     expect(result.permissions).toEqual(['sales_orders:view']);
   });
 
@@ -54,4 +55,3 @@ describe('JwtStrategy', () => {
     await expect(strategy.validate({ sub: '999' })).rejects.toThrow(UnauthorizedException);
   });
 });
-

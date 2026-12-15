@@ -25,6 +25,7 @@ import {
   getAdminSelectedDistributorId,
   setAdminSelectedDistributorId,
 } from '../../../utils/activeDistributor';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './DistributorManagement.css';
 
 const formatCurrency = (val) =>
@@ -44,6 +45,7 @@ const INITIAL_FORM = {
 };
 
 const DistributorManagement = () => {
+  const { notify, confirm } = useNotification();
   const navigate = useNavigate();
   const [distributors, setDistributors] = useState([]);
   const [overview, setOverview] = useState(null);
@@ -156,12 +158,31 @@ const DistributorManagement = () => {
   };
 
   const handleToggleStatus = async (dist) => {
+    const isDeactivating = Boolean(dist.status);
+    const ok = await confirm({
+      title: isDeactivating ? 'Xác nhận ngưng hoạt động NPP' : 'Xác nhận kích hoạt lại NPP',
+      message: isDeactivating
+        ? `Bạn có chắc chắn muốn ngưng hoạt động Đại lý NPP "${dist.name}" (${dist.code})? Thao tác này sẽ ảnh hưởng đến nhân sự và luồng kinh doanh của NPP.`
+        : `Bạn có chắc chắn muốn kích hoạt lại Đại lý NPP "${dist.name}" (${dist.code})?`,
+      confirmText: isDeactivating ? 'Ngưng hoạt động' : 'Kích hoạt lại',
+      cancelText: 'Hủy bỏ',
+      variant: isDeactivating ? 'danger' : 'primary',
+    });
+    if (!ok) return;
+
     try {
       await toggleDistributorStatus(dist.id);
+      notify.success(
+        isDeactivating
+          ? `Đã ngưng hoạt động NPP ${dist.code} — ${dist.name}`
+          : `Đã kích hoạt lại NPP ${dist.code} — ${dist.name}`,
+      );
       window.dispatchEvent(new Event('dms:distributors-updated'));
       await loadData();
     } catch (err) {
-      setError(err.message || 'Lỗi khi thay đổi trạng thái NPP');
+      const msg = err.message || 'Lỗi khi thay đổi trạng thái NPP';
+      setError(msg);
+      notify.error(msg);
     }
   };
 

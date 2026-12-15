@@ -16,6 +16,11 @@ export class AuthService {
   private readonly jwtSecret: string;
   private readonly saltRounds = 10;
 
+  private normalizeRoleName(name?: string | null): string | undefined {
+    if (!name) return name ?? undefined;
+    return name.replace(/\(VNBH\)/g, '(NVBH)');
+  }
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
@@ -121,7 +126,7 @@ export class AuthService {
       status: user.status,
       roleId: user.roleId.toString(),
       roleCode: user.role?.code,
-      roleName: user.role?.name,
+      roleName: this.normalizeRoleName(user.role?.name),
       permissions,
       distributorId: user.distributorId?.toString() || null,
       distributor: user.distributor
@@ -303,7 +308,7 @@ export class AuthService {
     return roles.map((r) => ({
       id: r.id.toString(),
       code: r.code,
-      name: r.name,
+      name: this.normalizeRoleName(r.name),
       userCount: r._count.users,
       permissionCount: r._count.rolePermissions,
     }));
@@ -355,7 +360,7 @@ export class AuthService {
     return {
       roleId: role.id.toString(),
       roleCode: role.code,
-      roleName: role.name,
+      roleName: this.normalizeRoleName(role.name),
       permissionIds,
       permissionKeys,
     };
@@ -439,7 +444,7 @@ export class AuthService {
       status: u.status,
       roleId: u.roleId.toString(),
       roleCode: u.role?.code,
-      roleName: u.role?.name,
+      roleName: this.normalizeRoleName(u.role?.name),
       distributorId: u.distributorId ? u.distributorId.toString() : null,
       distributorCode: u.distributor?.code || 'HQ',
       distributorName: u.distributor?.name || 'Công ty chủ quản (Masan)',
@@ -497,7 +502,10 @@ export class AuthService {
       resolvedDistributorId = dist.id;
     }
 
-    const defaultPass = dto.password || '123456';
+    if (dto.password !== undefined && dto.password.trim().length < 6) {
+      throw new BadRequestException('Mật khẩu phải có tối thiểu 6 ký tự');
+    }
+    const defaultPass = dto.password !== undefined ? dto.password.trim() : '123456';
     const passwordHash = await bcrypt.hash(defaultPass, this.saltRounds);
 
     const user = await this.prisma.user.create({
@@ -518,7 +526,7 @@ export class AuthService {
       id: user.id.toString(),
       username: user.username,
       fullName: user.fullName,
-      roleName: user.role?.name,
+      roleName: this.normalizeRoleName(user.role?.name),
       distributorId: user.distributorId ? user.distributorId.toString() : null,
       distributorName: user.distributor?.name || 'Công ty chủ quản (Masan)',
       message: 'Tạo tài khoản thành công',
@@ -580,7 +588,11 @@ export class AuthService {
     };
 
     if (dto.password && dto.password.trim()) {
-      updateData.passwordHash = await bcrypt.hash(dto.password.trim(), this.saltRounds);
+      const trimmedPass = dto.password.trim();
+      if (trimmedPass.length < 6) {
+        throw new BadRequestException('Mật khẩu mới phải có tối thiểu 6 ký tự');
+      }
+      updateData.passwordHash = await bcrypt.hash(trimmedPass, this.saltRounds);
     }
 
     const updated = await this.prisma.user.update({
@@ -594,7 +606,7 @@ export class AuthService {
       username: updated.username,
       fullName: updated.fullName,
       roleId: updated.roleId.toString(),
-      roleName: updated.role?.name,
+      roleName: this.normalizeRoleName(updated.role?.name),
       distributorId: updated.distributorId ? updated.distributorId.toString() : null,
       distributorName: updated.distributor?.name || 'Công ty chủ quản (Masan)',
       message: 'Cập nhật tài khoản & phân quyền thành công',
