@@ -116,7 +116,7 @@ const TOP_NAV_GROUPS = [
   {
     id: 'sales',
     label: 'PH Bán hàng',
-    requiredPermission: 'sales_orders:view',
+    requiredPermission: ['sales_orders:view', 'delivery_trips:view'],
     items: [
       { label: 'Danh sách đơn bán (SO)', path: '/sales/sales-orders', icon: FileText, requiredPermission: 'sales_orders:view' },
       { label: 'Lập đơn bán hàng mới', path: '/sales/sales-orders?create=true', icon: PlusCircle, requiredPermission: 'sales_orders:create' },

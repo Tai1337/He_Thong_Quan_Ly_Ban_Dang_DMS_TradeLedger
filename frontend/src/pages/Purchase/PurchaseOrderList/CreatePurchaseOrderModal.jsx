@@ -40,9 +40,10 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
   // Load master data khi mở modal
   useEffect(() => {
     if (!isOpen) return;
+    let active = true;
 
-    setError('');
     const loadData = async () => {
+      setError('');
       try {
         const activeDistId = getActiveDistributorId();
         const [whRes, supRes, prdRes] = await Promise.all([
@@ -50,6 +51,7 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
           getSuppliers(),
           getProducts()
         ]);
+        if (!active) return;
         setWarehouses(whRes || []);
         setSuppliers(supRes || []);
         setProductList(prdRes || []);
@@ -80,11 +82,16 @@ const CreatePurchaseOrderModal = ({ isOpen, onClose, onSuccess, initialOrder = n
           setItems([]);
         }
       } catch (err) {
-        setError(err.message || 'Lỗi khi nạp dữ liệu danh mục');
+        if (active) setError(err.message || 'Lỗi khi nạp dữ liệu danh mục');
       }
     };
 
-    loadData();
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, initialOrder]);
 
   if (!isOpen) return null;

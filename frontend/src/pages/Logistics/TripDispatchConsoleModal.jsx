@@ -86,9 +86,14 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
   }, [tripId]);
 
   useEffect(() => {
-    if (isOpen && tripId) {
-      loadTripData();
-    }
+    if (!isOpen || !tripId) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadTripData();
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, tripId, loadTripData]);
 
   if (!isOpen || !tripId) return null;

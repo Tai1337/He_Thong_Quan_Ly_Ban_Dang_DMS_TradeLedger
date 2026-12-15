@@ -1,4 +1,4 @@
-import xlsx from 'xlsx';
+import ExcelJS from 'exceljs';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
 
@@ -6,7 +6,8 @@ const prisma = new PrismaClient();
 
 const parseDate = (dateStr) => {
   if (!dateStr) return null;
-  const parts = dateStr.split('/');
+  if (dateStr instanceof Date) return dateStr;
+  const parts = String(dateStr).split('/');
   if (parts.length === 3) {
     return new Date(`${parts[2]}-${parts[1]}-${parts[0]}T00:00:00Z`);
   }
@@ -16,11 +17,14 @@ const parseDate = (dateStr) => {
 async function main() {
   const filePath = path.resolve('../BaoCaoTonKhoNPP_20260813145648.xlsx');
   console.log('Reading Excel file:', filePath);
-  
-  const workbook = xlsx.readFile(filePath);
-  const sheetName = workbook.SheetNames[0];
-  const sheet = workbook.Sheets[sheetName];
-  const rows = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(filePath);
+  const sheet = workbook.worksheets[0];
+  const rows = [];
+  sheet.eachRow({ includeEmpty: true }, (row) => {
+    rows.push(row.values.slice(1));
+  });
 
   // Dữ liệu bắt đầu từ dòng index 4
   const dataRows = rows.slice(4).filter(row => row && row[0]);

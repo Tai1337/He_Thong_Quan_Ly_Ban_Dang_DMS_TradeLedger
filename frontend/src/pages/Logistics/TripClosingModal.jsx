@@ -63,9 +63,14 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
   }, [tripId]);
 
   useEffect(() => {
-    if (isOpen && tripId) {
-      loadSummary();
-    }
+    if (!isOpen || !tripId) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadSummary();
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, tripId, loadSummary]);
 
   if (!isOpen || !tripId) return null;

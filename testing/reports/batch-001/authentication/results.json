@@ -1,0 +1,1406 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.batch-001.config.ts"
+    ],
+    "configFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright.batch-001.config.ts",
+    "rootDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-001/authentication",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/reports/batch-001/authentication/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/WEB/Project-Ca-Nhan/He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger/testing/automation/playwright/tests/batch-001/authentication",
+        "testIgnore": [],
+        "testMatch": [
+          "/batch-001-.*\\.spec\\.ts$/"
+        ],
+        "timeout": 75000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication",
+        "snapshotDir": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\automation\\playwright\\tests\\batch-001\\authentication",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 75000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "browserName": "chromium",
+          "channel": "chrome",
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "actionTimeout": 20000,
+          "navigationTimeout": 45000,
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\WEB\\Project-Ca-Nhan\\He_Thong_Quan_Ly_Ban_Dang_DMS_TradeLedger\\testing\\reports\\batch-001\\authentication\\results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "batch-001-auth-api.spec.ts",
+      "file": "batch-001-auth-api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authentication API, Boundary, Security & Data Integrity",
+          "file": "batch-001-auth-api.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-006] Refresh Token Rotation cấp cặp token mới và thu hồi phiên khi phát hiện tái sử dụng token cũ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1420,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:40.828Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-ba2c476a3b451e05463b",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-008] Đăng nhập thành công với khoảng trắng đầu/cuối ở username",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 71,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.309Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-b153a4d391e677eaca38",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 63,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-009] Đăng nhập thành công bằng email thay cho username",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 52,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.436Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-d2abe83d0e846c102b43",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 76,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-010] Hai alias endpoint /api/login và /api/auth/login trả schema đồng nhất",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 61,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.512Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-347434dc5d3e37c7d07e",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 89,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-017] Refresh Token rỗng hoặc giả mạo bị từ chối với HTTP 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.586Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-c8ec8c41178b9cfbb7dd",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-018] Sau khi POST /api/auth/logout, refresh token cũ bị thu hồi (401)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 34,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.613Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-671dd635a4a1017aec17",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 122,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-019] Giá trị biên Login: payload rỗng {} và chuỗi chỉ chứa khoảng trắng không gây 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.658Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-48a76f3a488628db3dc5",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 139,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-020] Giá trị biên Login: sai kiểu dữ liệu JSON phải trả 400/401, không được lỗi 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.686Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-bf718483510bf56f569e",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 149,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-021] Giá trị biên Login: chuỗi siêu dài (500 ký tự) và SQL Injection bị từ chối an toàn 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.717Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-f5ac8572c7a8c5e17277",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 163,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-022] Giá trị biên Change Password API: payload thiếu trường {} phải trả 400/401, không được lỗi 500",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 30,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.759Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-1a6f8f59ecd5e176ab71",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 177,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-031] Bảo mật response: /api/auth/login và /api/auth/me KHÔNG được rò rỉ passwordHash hoặc refreshTokenHash",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.800Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-8cdb642b918d5a90f6ae",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 197,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-033] Tính nhất quán dữ liệu hồ sơ giữa /api/auth/login và /api/auth/me (tài khoản có email khác username)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.835Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa357b96d3ac637914c6-206c79bb99c4686c4a34",
+              "file": "batch-001-auth-api.spec.ts",
+              "line": 232,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "batch-001-auth-rbac.spec.ts",
+      "file": "batch-001-auth-rbac.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authorization Matrix (Anonymous, 5 Roles & Multi-Tenant Data Isolation)",
+          "file": "batch-001-auth-rbac.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-025] Chặn truy cập ẩn danh trên 6 route bảo vệ và 3 API bảo vệ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5414,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:42.898Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-f8774c9830dd5b64962a",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-026] RBAC cho vai trò SALES (NVBH001): route được phép, route cấm 403 & API Admin 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6994,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:49.642Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-537de8b2adfbaf9f23dd",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-027] RBAC cho vai trò ACCOUNTANT (KETOAN001): route nghiệp vụ OK, Admin & Hiệu suất đa NPP bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8409,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:27:56.686Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-144174c2a5ad897cb171",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-028] RBAC cho vai trò WAREHOUSE_KEEPER (THUKHO001): không gian Thủ kho OK, Admin/Bán hàng/Tài chính bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6172,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:05.123Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-1c52ed5c362e43e0db5a",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 131,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-029] RBAC cho vai trò DRIVER (NVGH001): Chuyến xe giao hàng OK, các phân hệ khác bị chặn 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5255,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:11.311Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-efb30d8c43c34d899304",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-030] RBAC ADMIN toàn quyền quản trị & Cô lập dữ liệu đa NPP (KETOAN001 không thể xem chéo dữ liệu NPP khác)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3599,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:16.582Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8aed654e85c5aae37046-8b39eefe3d699ea7b820",
+              "file": "batch-001-auth-rbac.spec.ts",
+              "line": 202,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "batch-001-auth-ui.spec.ts",
+      "file": "batch-001-auth-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "BATCH-001 | Authentication UI, Session, Validation, UI/UX & Error Handling",
+          "file": "batch-001-auth-ui.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[TC-AUTH-B1-001] Đăng nhập Admin hợp lệ qua UI và xác minh gọi đúng Backend Staging",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:20.238Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-53f8fd1ab296f9a6b10f",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-002] Đăng nhập WAREHOUSE_KEEPER tự động điều hướng sang /warehouse",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1237,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:21.512Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-31cb90424c6d901c3915",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-003] Đã đăng nhập truy cập lại /login tự động redirect đúng trang chủ theo vai trò",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3899,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:22.764Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-fcb00c95f98f2aadfbca",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-004] Reload trang (F5) gọi GET /api/auth/me xác thực lại và duy trì phiên đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2011,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:26.678Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-fff78e896103c249e2c6",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-005] Xem Hồ sơ cá nhân và Đăng xuất sạch phiên trên UI",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1603,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:28.705Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-6ed9e13acecc056c5436",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 105,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-007] Single-Device Login: đăng nhập phiên thứ 2 đẩy FORCE_LOGOUT qua Socket.IO làm đăng xuất phiên cũ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6054,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:30.324Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-62e2d4bfdd488cedcc92",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 134,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-011] Đăng nhập thất bại khi nhập đúng tài khoản nhưng sai mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1246,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:36.400Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-650ffc5b9f28e3988453",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 176,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-012] Đăng nhập thất bại khi tài khoản không tồn tại (chống user enumeration)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1350,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:37.661Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-929d4cbf4bc2d4c16daa",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-013] Validation bỏ trống các trường bắt buộc trên form Login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1538,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:39.027Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3bfd58bf3222f26d71b6",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-014] Modal Đổi mật khẩu báo lỗi khi mật khẩu xác nhận không khớp",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1800,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:40.588Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-42e48f29b05f6c00ef7a",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 238,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-015] Modal Đổi mật khẩu báo lỗi khi mật khẩu mới < 6 ký tự",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1481,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:42.421Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-9974772cb282049b166c",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 259,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-016] Đổi mật khẩu sai mật khẩu hiện tại chỉ được báo lỗi trong modal, KHÔNG được đăng xuất người dùng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2955,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:43.918Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3d16fb22a35d81c77e70",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 280,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-023] Giao diện /login: hiển thị đầy đủ, toggle ẩn/hiện mật khẩu, responsive Desktop & Mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1637,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:46.888Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-3073d1f9ac101fb94390",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 317,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-024] Accessibility (<label for>) & Tương tác \"Quên mật khẩu?\" trên /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1768,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:48.539Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-861171368456e7beae60",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 343,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-032] Chống giả mạo localStorage (fake ADMIN user + fake JWT) khi truy cập /admin/users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1840,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:50.321Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-e040ebc0137ae845fb43",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 365,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-034] Error Handling: API /api/login trả 500 (mock phía client) hiển thị lỗi & mở khóa nút submit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1282,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:52.175Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-90421b7096caecb2a7dc",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 393,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-035] Error Handling: Mất kết nối mạng khi submit /login hiển thị lỗi thân thiện & giữ nguyên input",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1242,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:53.473Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-0c0a8e57a7cc41c82259",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 411,
+              "column": 3
+            },
+            {
+              "title": "[TC-AUTH-B1-036] Error Handling: Gặp 401 phiên hết hạn + refresh thất bại sẽ tự động đăng xuất sạch về /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 75000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2198,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T16:28:54.729Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9780756f6ba30c34c3b4-c98a7f72fc68eadd1a93",
+              "file": "batch-001-auth-ui.spec.ts",
+              "line": 425,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T16:27:40.094Z",
+    "duration": 77493.442,
+    "expected": 36,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -18,11 +18,12 @@ export class StockExpiryService implements OnModuleInit {
 
   async onModuleInit() {
     // Quét tự động nhẹ khi server khởi động (không chặn boot nếu DB chưa sẵn sàng)
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       this.scanAndExpireLots({ source: 'STARTUP' }).catch((err) => {
         this.logger.warn(`Startup expiry scan skipped: ${err?.message || err}`);
       });
     }, 3500);
+    timer.unref?.();
   }
 
   /**

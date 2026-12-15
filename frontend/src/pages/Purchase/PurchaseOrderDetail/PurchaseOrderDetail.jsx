@@ -76,7 +76,13 @@ const PurchaseOrderDetail = () => {
   }, [id]);
 
   useEffect(() => {
-    fetchOrderDetail();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchOrderDetail();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchOrderDetail]);
 
   const toggleAccordion = (section) => {

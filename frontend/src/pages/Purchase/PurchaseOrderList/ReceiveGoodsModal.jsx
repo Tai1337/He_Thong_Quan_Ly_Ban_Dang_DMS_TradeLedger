@@ -22,36 +22,43 @@ const ReceiveGoodsModal = ({ isOpen, onClose, onSuccess, order }) => {
 
   useEffect(() => {
     if (!isOpen || !order) return;
+    let active = true;
 
-    setError('');
-    setNotes('');
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setError('');
+      setNotes('');
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-    const expStr = nextYear.toISOString().slice(0, 10);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      const expStr = nextYear.toISOString().slice(0, 10);
 
-    const init = (order.items || []).map((item, idx) => {
-      const remaining = Math.max(0, item.quantity - (item.quantityReceived || 0));
-      return {
-        rowKey: `${item.id}-0-${idx}`,
-        isSplitRow: false,
-        itemId: item.id,
-        sku: item.product?.sku || '',
-        name: item.product?.name || '',
-        unit: item.product?.unit || 'Thùng',
-        quantityOrdered: item.quantity,
-        quantityReceivedOld: item.quantityReceived || 0,
-        quantityRemaining: remaining,
-        quantityReceiveNow: remaining,
-        lotNumber: `LOT-${item.product?.sku || 'SKU'}-${todayStr.replace(/-/g, '')}`,
-        manufactureDate: todayStr,
-        expiryDate: expStr,
-        locationCode: 'KHO-A1'
-      };
+      const init = (order.items || []).map((item, idx) => {
+        const remaining = Math.max(0, item.quantity - (item.quantityReceived || 0));
+        return {
+          rowKey: `${item.id}-0-${idx}`,
+          isSplitRow: false,
+          itemId: item.id,
+          sku: item.product?.sku || '',
+          name: item.product?.name || '',
+          unit: item.product?.unit || 'Thùng',
+          quantityOrdered: item.quantity,
+          quantityReceivedOld: item.quantityReceived || 0,
+          quantityRemaining: remaining,
+          quantityReceiveNow: remaining,
+          lotNumber: `LOT-${item.product?.sku || 'SKU'}-${todayStr.replace(/-/g, '')}`,
+          manufactureDate: todayStr,
+          expiryDate: expStr,
+          locationCode: 'KHO-A1'
+        };
+      });
+
+      setItemsData(init);
     });
-
-    setItemsData(init);
+    return () => {
+      active = false;
+    };
   }, [isOpen, order]);
 
   if (!isOpen || !order) return null;

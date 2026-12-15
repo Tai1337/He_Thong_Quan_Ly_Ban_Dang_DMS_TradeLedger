@@ -37,6 +37,7 @@ const Home = ({ user }) => {
   );
 
   const canSales = hasPermission(currentUser, 'sales_orders:view');
+  const canDelivery = hasPermission(currentUser, 'delivery_trips:view');
   const canPO = hasPermission(currentUser, 'purchase_orders:view');
   const canReceiving = hasPermission(currentUser, 'purchase_orders:receive');
   const canPnL = hasPermission(currentUser, 'reports_finance:view');
@@ -125,6 +126,23 @@ const Home = ({ user }) => {
               <p className="dms-tile-desc">Theo dõi chuyến xe, kiểm đếm thực nhận & tăng tồn kho lô</p>
               <div className="dms-tile-link">
                 <span>Xem điều phối xe</span>
+                <ArrowRight size={13} />
+              </div>
+            </Link>
+          )}
+
+          {canDelivery && !canSales && (
+            <Link to="/logistics/delivery-trips" className="dms-module-tile accent-green">
+              <div className="dms-tile-top">
+                <span className="dms-tile-icon green">
+                  <Truck size={18} />
+                </span>
+                <span className="dms-tile-tag">Giao nhận (NVGH)</span>
+              </div>
+              <div className="dms-tile-title">Chuyến xe &amp; Điều phối giao</div>
+              <p className="dms-tile-desc">Nhận chuyến xe giao hàng, xác nhận giao điểm bán &amp; đối soát COD</p>
+              <div className="dms-tile-link">
+                <span>Mở danh sách chuyến xe</span>
                 <ArrowRight size={13} />
               </div>
             </Link>
@@ -229,6 +247,18 @@ const Home = ({ user }) => {
               <div>
                 <div className="dms-quick-name">Báo cáo Doanh số (RPT057)</div>
                 <div className="dms-quick-desc">Biểu đồ, đối soát sản lượng và xuất Excel</div>
+              </div>
+            </Link>
+          )}
+
+          {canDelivery && (
+            <Link to="/logistics/delivery-trips" className="dms-quick-tile">
+              <span className="dms-quick-icon green">
+                <Truck size={18} />
+              </span>
+              <div>
+                <div className="dms-quick-name">Chuyến xe &amp; Điều phối giao</div>
+                <div className="dms-quick-desc">Theo dõi lộ trình, xác nhận giao hàng và thu COD</div>
               </div>
             </Link>
           )}

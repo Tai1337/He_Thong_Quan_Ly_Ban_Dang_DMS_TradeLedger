@@ -24,23 +24,34 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
 
   useEffect(() => {
     if (!isOpen) return;
+    let active = true;
 
     const targetId = order?.id || orderId;
     // Nếu order đã có danh sách items đầy đủ
     if (order && order.items && order.items.length > 0) {
-      setPoData(order);
+      Promise.resolve().then(() => {
+        if (active) setPoData(order);
+      });
     } else if (targetId) {
-      setLoading(true);
-      setError('');
-      getPurchaseOrderById(targetId, getActiveDistributorId())
-        .then((data) => {
-          setPoData(data);
-        })
-        .catch((err) => {
-          setError(err.message || 'Không thể tải chi tiết đơn hàng để in');
-        })
-        .finally(() => setLoading(false));
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setLoading(true);
+        setError('');
+        getPurchaseOrderById(targetId, getActiveDistributorId())
+          .then((data) => {
+            if (active) setPoData(data);
+          })
+          .catch((err) => {
+            if (active) setError(err.message || 'Không thể tải chi tiết đơn hàng để in');
+          })
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+      });
     }
+    return () => {
+      active = false;
+    };
   }, [isOpen, order, orderId]);
 
   if (!isOpen) return null;

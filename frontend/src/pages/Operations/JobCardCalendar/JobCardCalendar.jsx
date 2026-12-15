@@ -110,11 +110,23 @@ const JobCardCalendar = () => {
   }, []);
 
   useEffect(() => {
-    fetchCalendar();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchCalendar();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchCalendar]);
 
   useEffect(() => {
-    fetchMasterData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchMasterData();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchMasterData]);
 
   const openForm = () => {

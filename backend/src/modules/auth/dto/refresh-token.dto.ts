@@ -1,7 +1,7 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class RefreshTokenDto {
-  @IsString()
-  @IsNotEmpty({ message: 'Refresh token không được để trống' })
-  refreshToken: string;
+  @IsOptional()
+  @IsString({ message: 'Refresh token phải là chuỗi hợp lệ' })
+  refreshToken?: string;
 }

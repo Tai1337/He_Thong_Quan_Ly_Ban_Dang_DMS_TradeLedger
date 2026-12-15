@@ -69,11 +69,22 @@ export default function DeliveryTripList() {
   };
 
   useEffect(() => {
-    setLoadingFleet(true);
-    getDriverAvailability(1)
-      .then(data => setDriverFleet(data || []))
-      .catch(console.error)
-      .finally(() => setLoadingFleet(false));
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setLoadingFleet(true);
+      getDriverAvailability(1)
+        .then(data => {
+          if (active) setDriverFleet(data || []);
+        })
+        .catch(console.error)
+        .finally(() => {
+          if (active) setLoadingFleet(false);
+        });
+    });
+    return () => {
+      active = false;
+    };
   }, [trips]);
 
   const availableDriversCount = driverFleet.filter(d => d.availabilityStatus === 'AVAILABLE').length;

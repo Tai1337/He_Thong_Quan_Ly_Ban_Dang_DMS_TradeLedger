@@ -60,7 +60,10 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setLoading(true);
       setError('');
       // Reset khi mở lại modal
@@ -74,6 +77,7 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
         getWarehouses(1),
         getProducts({ limit: 500 })
       ]).then(([retRes, whRes, prodRes]) => {
+        if (!active) return;
         setRetailers(retRes || []);
         setWarehouses(whRes || []);
         const prodList = Array.isArray(prodRes) ? prodRes : (prodRes?.data || []);
@@ -81,15 +85,19 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
         if (whRes && whRes.length > 0) setWarehouseId(whRes[0].id);
         if (retRes && retRes.length > 0) setRetailerId(retRes[0].id);
       }).catch(err => {
-        setError(err.message || 'Lỗi tải danh mục');
+        if (active) setError(err.message || 'Lỗi tải danh mục');
       }).finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen]);
 
   // Auto calculate trade promotions when items change
   useEffect(() => {
+    let active = true;
     const validPaidItems = items
       .filter((it) => it.productId && Number(it.quantity) > 0 && !it.isPromotion)
       .map((it) => ({
@@ -99,29 +107,37 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       }));
 
     if (validPaidItems.length === 0) {
-      setPromoData({
-        subtotal: 0,
-        freeItems: [],
-        invoiceDiscount: null,
-        appliedPromotions: [],
-        upsellHints: [],
-        totalDiscountAmount: 0,
-        finalAmount: 0,
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setPromoData({
+          subtotal: 0,
+          freeItems: [],
+          invoiceDiscount: null,
+          appliedPromotions: [],
+          upsellHints: [],
+          totalDiscountAmount: 0,
+          finalAmount: 0,
+        });
       });
-      return;
+      return () => {
+        active = false;
+      };
     }
 
     const timer = setTimeout(() => {
       evaluateOrderPromotions({ items: validPaidItems })
         .then((res) => {
-          setPromoData(res);
+          if (active) setPromoData(res);
         })
         .catch((err) => {
           console.error('[Khuyến mãi] Lỗi tính toán khuyến mãi:', err);
         });
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [items]);
 
   // Thêm dòng sản phẩm

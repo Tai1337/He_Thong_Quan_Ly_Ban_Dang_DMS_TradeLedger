@@ -70,8 +70,14 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('throws BadRequestException if identifier or password is not a string', async () => {
+      await expect(service.login(12345 as any, true as any)).rejects.toThrow(BadRequestException);
+      await expect(service.login({ nested: 1 } as any, ['arr'] as any)).rejects.toThrow(BadRequestException);
+    });
+
     it('throws UnauthorizedException if identifier or password is missing', async () => {
       await expect(service.login('', '123456')).rejects.toThrow(UnauthorizedException);
+      await expect(service.login('   ', '123456')).rejects.toThrow(UnauthorizedException);
       await expect(service.login('admin', '')).rejects.toThrow(UnauthorizedException);
     });
 
@@ -179,7 +185,7 @@ describe('AuthService', () => {
 
     it('revokes refresh token hash when token reuse/mismatch is detected', async () => {
       jwtService.verify.mockReturnValue({ sub: '10' });
-      const storedHash = await bcrypt.hash('other-token', 4);
+      const storedHash = service.hashRefreshToken('other-token');
       prisma.user.findUnique.mockResolvedValue({
         id: 10n,
         status: true,
@@ -193,9 +199,30 @@ describe('AuthService', () => {
       });
     });
 
+    it('rejects long JWTs that share a prefix without accepting a reused token', async () => {
+      const commonPrefix = `${'a'.repeat(36)}.${'b'.repeat(48)}`;
+      const oldJwt = `${commonPrefix}.1111-old-token-signature-part-aaaaaa`;
+      const newJwt = `${commonPrefix}.2222-new-token-signature-part-bbbbbb`;
+      expect(oldJwt.length).toBeGreaterThan(100);
+      expect(oldJwt.slice(0, 72)).toBe(newJwt.slice(0, 72));
+
+      jwtService.verify.mockReturnValue({ sub: '10' });
+      prisma.user.findUnique.mockResolvedValue({
+        id: 10n,
+        status: true,
+        refreshTokenHash: service.hashRefreshToken(newJwt),
+      });
+
+      await expect(service.refreshTokens(oldJwt)).rejects.toThrow(UnauthorizedException);
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 10n },
+        data: { refreshTokenHash: null },
+      });
+    });
+
     it('rotates and returns new token pair when refresh token matches', async () => {
-      const validRefresh = 'valid-refresh-token';
-      const storedHash = await bcrypt.hash(validRefresh, 4);
+      const validRefresh = 'valid-refresh-token-long-enough-for-hmac-sha256-verification';
+      const storedHash = service.hashRefreshToken(validRefresh);
       jwtService.verify.mockReturnValue({ sub: '10' });
       prisma.user.findUnique.mockResolvedValue({
         id: 10n,
@@ -218,7 +245,7 @@ describe('AuthService', () => {
       });
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 10n },
-        data: { refreshTokenHash: expect.any(String) },
+        data: { refreshTokenHash: service.hashRefreshToken('new-refresh') },
       });
     });
   });
@@ -448,7 +475,7 @@ describe('AuthService', () => {
       await expect(service.changePassword('99', 'oldpass', 'newpass')).rejects.toThrow(UnauthorizedException);
 
       prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
-      await expect(service.changePassword('3', 'wrong', 'newpass')).rejects.toThrow(UnauthorizedException);
+      await expect(service.changePassword('3', 'wrong', 'newpass')).rejects.toThrow(BadRequestException);
 
       prisma.user.findUnique.mockResolvedValueOnce({ id: 3n, passwordHash: oldHash });
       prisma.user.update.mockResolvedValueOnce({});

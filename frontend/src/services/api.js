@@ -80,7 +80,7 @@ const apiFetch = async (url, options = {}) => {
 
   let response = await globalThis.fetch(url, buildReqOptions());
 
-  if (response.status === 401 && !options.__retried) {
+  if (response.status === 401 && !options.__retried && !String(url).includes('/change-password')) {
     const newToken = await refreshDmsAccessToken();
     if (newToken) {
       response = await globalThis.fetch(url, {
@@ -642,7 +642,7 @@ export const exportReportExcel = (reportType, filters = {}) => {
   const resolvedFilters = buildDistributorParams(filters);
   const cleanFilters = { ...resolvedFilters, export: 'excel', _t: String(Date.now()) };
   const query = new URLSearchParams(cleanFilters).toString();
-  
+
   let endpoint = `${API_URL}/reports/${reportType}?${query}`;
   if (reportType === 'sales-orders') {
     endpoint = `${API_URL}/sales-orders/export?${new URLSearchParams({ ...resolvedFilters, _t: String(Date.now()) }).toString()}`;

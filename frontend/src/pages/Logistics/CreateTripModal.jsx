@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   X, 
   Truck, 
@@ -47,30 +47,35 @@ export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrd
   });
 
   // Load kho hàng và trạng thái tài xế
-  const loadData = async (date) => {
+  const loadData = useCallback(async (date) => {
     setLoadingDrivers(true);
     try {
       const [whs, driverList] = await Promise.all([
         getWarehouses(1),
-        getDriverAvailability(1, date || formData.expectedDeliveryDate)
+        getDriverAvailability(1, date)
       ]);
       setWarehouses(whs || []);
       setDrivers(driverList || []);
-      if (whs && whs.length > 0 && !formData.warehouseId) {
-        setFormData(prev => ({ ...prev, warehouseId: whs[0].id }));
+      if (whs && whs.length > 0) {
+        setFormData(prev => (prev.warehouseId ? prev : { ...prev, warehouseId: whs[0].id }));
       }
     } catch (err) {
       console.error('Lỗi nạp dữ liệu điều phối:', err);
     } finally {
       setLoadingDrivers(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      loadData(formData.expectedDeliveryDate);
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData(formData.expectedDeliveryDate);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, formData.expectedDeliveryDate, loadData]);
 
   // Đóng dropdown khi click ra ngoài
   useEffect(() => {
