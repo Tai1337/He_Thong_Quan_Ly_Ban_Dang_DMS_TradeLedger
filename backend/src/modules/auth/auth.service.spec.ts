@@ -251,6 +251,7 @@ describe('AuthService', () => {
     it('returns serialized roles and permissions', async () => {
       prisma.role.findMany.mockResolvedValue([
         { id: 1n, code: 'ADMIN', name: 'Quản trị', _count: { users: 2, rolePermissions: 38 } },
+        { id: 2n, code: 'SALES', name: 'Đại diện kinh doanh (VNBH)', _count: { users: 3, rolePermissions: 6 } },
       ]);
       prisma.permission.findMany.mockResolvedValue([
         { id: 10n, resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
@@ -258,6 +259,7 @@ describe('AuthService', () => {
 
       expect(await service.getAllRoles()).toEqual([
         { id: '1', code: 'ADMIN', name: 'Quản trị', userCount: 2, permissionCount: 38 },
+        { id: '2', code: 'SALES', name: 'Đại diện kinh doanh (NVBH)', userCount: 3, permissionCount: 6 },
       ]);
       expect(await service.getAllPermissions()).toEqual([
         { id: '10', resource: 'sales_orders', action: 'view', name: 'Xem SO', description: null },
@@ -368,6 +370,13 @@ describe('AuthService', () => {
         service.createUser({ username: 'u2', fullName: 'U2', roleId: '2', distributorId: '999' }),
       ).rejects.toThrow(BadRequestException);
 
+      // Short password (< 6 characters)
+      prisma.user.findFirst.mockResolvedValueOnce(null);
+      prisma.role.findUnique.mockResolvedValueOnce({ id: 1n, code: 'ADMIN', name: 'Admin' });
+      await expect(
+        service.createUser({ username: 'u3', fullName: 'U3', roleId: '1', password: '12345' }),
+      ).rejects.toThrow(BadRequestException);
+
       // Valid non-ADMIN creation
       prisma.user.findFirst.mockResolvedValueOnce(null);
       prisma.role.findUnique.mockResolvedValueOnce({ id: 2n, code: 'SALES', name: 'Sales' });
@@ -398,6 +407,11 @@ describe('AuthService', () => {
       prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
       prisma.role.findUnique.mockResolvedValueOnce(null);
       await expect(service.updateUser('5', { roleId: '99' })).rejects.toThrow(BadRequestException);
+
+      // Short password (< 6 characters) on update
+      prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 1n, distributorId: null });
+      prisma.role.findUnique.mockResolvedValueOnce({ id: 1n, code: 'ADMIN', name: 'Admin' });
+      await expect(service.updateUser('5', { password: '12345' })).rejects.toThrow(BadRequestException);
 
       prisma.user.findUnique.mockResolvedValueOnce({ id: 5n, username: 'u5', roleId: 2n, distributorId: 1n });
       prisma.role.findUnique.mockResolvedValueOnce({ id: 1n, code: 'ADMIN', name: 'Admin' });

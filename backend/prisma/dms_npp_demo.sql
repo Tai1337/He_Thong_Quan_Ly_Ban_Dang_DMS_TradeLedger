@@ -1296,7 +1296,7 @@ CREATE TABLE `roles` (
 
 LOCK TABLES `roles` WRITE;
 /*!40000 ALTER TABLE `roles` DISABLE KEYS */;
-INSERT INTO `roles` VALUES (1,'ADMIN','Quản trị viên hệ thống','2026-11-25 19:58:02.016'),(2,'SALES','Đại diện kinh doanh (VNBH)','2026-11-25 19:58:02.032'),(3,'DRIVER','Nhân viên giao hàng (NVGH/Tài xế)','2026-11-25 19:58:02.047'),(4,'WAREHOUSE_KEEPER','Thủ kho','2026-11-25 19:58:02.058'),(5,'ACCOUNTANT','Kế toán viên NPP','2026-11-25 20:08:44.538');
+INSERT INTO `roles` VALUES (1,'ADMIN','Quản trị viên hệ thống','2026-11-25 19:58:02.016'),(2,'SALES','Đại diện kinh doanh (NVBH)','2026-11-25 19:58:02.032'),(3,'DRIVER','Nhân viên giao hàng (NVGH/Tài xế)','2026-11-25 19:58:02.047'),(4,'WAREHOUSE_KEEPER','Thủ kho','2026-11-25 19:58:02.058'),(5,'ACCOUNTANT','Kế toán viên NPP','2026-11-25 20:08:44.538');
 /*!40000 ALTER TABLE `roles` ENABLE KEYS */;
 UNLOCK TABLES;
 

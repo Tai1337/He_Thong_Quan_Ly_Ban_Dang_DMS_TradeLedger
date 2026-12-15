@@ -10,7 +10,7 @@ async function main() {
     { code: 'ADMIN', name: 'Quản trị viên hệ thống' },
     { code: 'ACCOUNTANT', name: 'Kế toán viên NPP' },
     { code: 'WAREHOUSE_KEEPER', name: 'Thủ kho' },
-    { code: 'SALES', name: 'Đại diện kinh doanh (VNBH)' },
+    { code: 'SALES', name: 'Đại diện kinh doanh (NVBH)' },
     { code: 'DRIVER', name: 'Nhân viên giao hàng (NVGH/Tài xế)' },
   ];
 
@@ -179,7 +179,7 @@ async function main() {
       'master_data:view',
     ],
     SALES: [
-      // VNBH: Tạo đơn SO cho khách, theo dõi trạng thái và tra cứu tồn
+      // NVBH: Tạo đơn SO cho khách, theo dõi trạng thái và tra cứu tồn
       'sales_orders:view',
       'sales_orders:create',
       'inventory:view',

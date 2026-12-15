@@ -19,6 +19,7 @@ import {
   updateUser,
 } from '../../../services/api';
 import { getAdminSelectedDistributorId } from '../../../utils/activeDistributor';
+import { useNotification } from '../../../components/Common/NotificationContext';
 import './UserManagement.css';
 
 const EMPTY_FORM = {
@@ -32,6 +33,7 @@ const EMPTY_FORM = {
 };
 
 const UserManagement = () => {
+  const { notify, confirm } = useNotification();
   const [searchParams] = useSearchParams();
   const initialDistParam = searchParams.get('distributorId');
 
@@ -107,7 +109,7 @@ const UserManagement = () => {
 
   const openCreateModal = () => {
     const defaultRole = roles.find((r) => r.code === 'ACCOUNTANT') || roles[0];
-    const defaultDist = filterDistId && filterDistId !== 'ALL'
+    const defaultDist = filterDistId && filterDistId !== 'ALL' && filterDistId !== 'HQ'
       ? filterDistId
       : distributors[0]?.id || '';
     setEditingUser(null);
@@ -143,6 +145,14 @@ const UserManagement = () => {
     }
     if (!editingUser && (!formData.username.trim() || !formData.password.trim())) {
       setFormError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu');
+      return;
+    }
+    if (!editingUser && formData.password.trim().length < 6) {
+      setFormError('Mật khẩu khởi tạo phải có tối thiểu 6 ký tự');
+      return;
+    }
+    if (editingUser && formData.password.trim() && formData.password.trim().length < 6) {
+      setFormError('Mật khẩu mới phải có tối thiểu 6 ký tự');
       return;
     }
     if (!formData.roleId) {
@@ -187,12 +197,31 @@ const UserManagement = () => {
     }
   };
 
-  const handleToggleStatus = async (userId) => {
+  const handleToggleStatus = async (user) => {
+    const isLocking = Boolean(user.status);
+    const ok = await confirm({
+      title: isLocking ? 'Xác nhận khóa tài khoản' : 'Xác nhận mở khóa tài khoản',
+      message: isLocking
+        ? `Bạn có chắc chắn muốn khóa tài khoản "${user.fullName}" (@${user.username})? Người dùng này sẽ không thể tiếp tục đăng nhập vào hệ thống.`
+        : `Bạn có chắc chắn muốn mở khóa tài khoản "${user.fullName}" (@${user.username})?`,
+      confirmText: isLocking ? 'Khóa tài khoản' : 'Mở khóa',
+      cancelText: 'Hủy bỏ',
+      variant: isLocking ? 'danger' : 'primary',
+    });
+    if (!ok) return;
+
     try {
-      await toggleUserStatus(userId);
+      await toggleUserStatus(user.id);
+      notify.success(
+        isLocking
+          ? `Đã khóa tài khoản @${user.username}`
+          : `Đã mở khóa tài khoản @${user.username}`,
+      );
       await loadUsers();
     } catch (err) {
-      setError(err.message || 'Lỗi khi thay đổi trạng thái tài khoản');
+      const msg = err.message || 'Lỗi khi thay đổi trạng thái tài khoản';
+      setError(msg);
+      notify.error(msg);
     }
   };
 
@@ -236,6 +265,7 @@ const UserManagement = () => {
         <div className="um-filter-selects">
           <select value={filterDistId} onChange={(e) => setFilterDistId(e.target.value)}>
             <option value="">Tất cả đơn vị (Công ty & Các NPP)</option>
+            <option value="HQ">Công ty chủ quản (HQ)</option>
             {distributors.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.code} — {d.name}
@@ -339,7 +369,7 @@ const UserManagement = () => {
                         <button
                           type="button"
                           className="um-action-toggle"
-                          onClick={() => handleToggleStatus(u.id)}
+                          onClick={() => handleToggleStatus(u)}
                           title={u.status ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
                         >
                           {u.status ? <ToggleRight size={18} color="#059669" /> : <ToggleLeft size={18} color="#94a3b8" />}
@@ -469,7 +499,8 @@ const UserManagement = () => {
                     type="password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder={editingUser ? 'Nhập nếu muốn reset mật khẩu' : 'Tối thiểu 6 ký tự'}
+                    placeholder={editingUser ? 'Nhập nếu muốn reset mật khẩu (tối thiểu 6 ký tự)' : 'Tối thiểu 6 ký tự'}
+                    minLength={6}
                     required={!editingUser}
                   />
                 </div>
