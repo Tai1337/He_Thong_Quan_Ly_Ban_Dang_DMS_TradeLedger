@@ -7,12 +7,30 @@ import { CountType, DocStatus, NotificationType } from '@prisma/client';
 import { NotificationService } from '../notification/notification.service';
 import * as ExcelJS from 'exceljs';
 
+const COUNT_TYPE_LABELS: Record<string, string> = {
+  [CountType.MONTHLY]: 'Định kỳ tháng',
+  [CountType.BY_SKU]: 'Đột xuất theo SKU',
+  [CountType.CYCLE]: 'Luân phiên theo Khu',
+};
+
 @Injectable()
 export class InventoryCountService {
   constructor(
     private readonly countRepo: InventoryCountRepository,
     @Optional() private readonly notificationService?: NotificationService,
   ) {}
+
+  private parsePositiveBigInt(raw: string | number | bigint, fieldName: string): bigint {
+    if (typeof raw === 'bigint') {
+      if (raw <= 0n) throw new BadRequestException(`${fieldName} không hợp lệ`);
+      return raw;
+    }
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException(`${fieldName} không hợp lệ`);
+    }
+    return BigInt(str);
+  }
 
   /**
    * Danh sách phiếu kiểm kê
@@ -73,7 +91,22 @@ export class InventoryCountService {
       throw new BadRequestException('Vui lòng chọn kho hàng cần kiểm kê');
     }
 
-    const countCode = await this.countRepo.generateCountCode();
+    const validDistributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
+    const validWarehouseId = this.parsePositiveBigInt(dto.warehouseId, 'warehouseId');
+
+    if (dto.countType !== undefined && !['MONTHLY', 'BY_SKU', 'CYCLE'].includes(dto.countType)) {
+      throw new BadRequestException('Hình thức kiểm kê không hợp lệ');
+    }
+
+    for (const item of dto.items || []) {
+      if (item.actualQuantity !== undefined && item.actualQuantity !== null) {
+        const qty = Number(item.actualQuantity);
+        if (!Number.isFinite(qty) || qty < 0) {
+          throw new BadRequestException('Số lượng thực tế không được nhỏ hơn 0');
+        }
+      }
+    }
+
     const countType =
       dto.countType === 'BY_SKU'
         ? CountType.BY_SKU
@@ -84,6 +117,12 @@ export class InventoryCountService {
     if (countType === CountType.BY_SKU && (!dto.skuIds || dto.skuIds.length === 0)) {
       throw new BadRequestException('Vui lòng chọn ít nhất 1 sản phẩm (SKU) để kiểm kê');
     }
+
+    if (dto.skuIds && dto.skuIds.length > 0) {
+      dto.skuIds.forEach((skuId) => this.parsePositiveBigInt(skuId, 'skuId'));
+    }
+
+    const countCode = await this.countRepo.generateCountCode();
 
     // Nếu kiểm kê đột xuất theo SKU truyền skuIds; nếu CYCLE truyền cycleZone lọc theo khu vực kệ
     const skuFilter = countType === CountType.BY_SKU ? dto.skuIds : undefined;
@@ -120,18 +159,19 @@ export class InventoryCountService {
 
     const created = await this.countRepo.createCount({
       countCode,
-      distributorId: BigInt(distributorId),
-      warehouseId: BigInt(dto.warehouseId),
+      distributorId: validDistributorId,
+      warehouseId: validWarehouseId,
       countType,
       isBlindCount: Boolean(dto.isBlindCount),
       cycleZone: dto.cycleZone || null,
       notes: dto.notes,
-      createdById: dto.createdById ? BigInt(dto.createdById) : undefined,
+      createdById: dto.createdById ? this.parsePositiveBigInt(dto.createdById, 'createdById') : undefined,
       items: itemsToCreate,
     });
 
+    const targetDistId = created?.distributorId ?? validDistributorId;
     if (this.notificationService) {
-      await this.notificationService.notifyRoleUsers(distributorId, ['WAREHOUSE_KEEPER'], {
+      await this.notificationService.notifyRoleUsers(targetDistId, ['WAREHOUSE_KEEPER'], {
         type: NotificationType.STOCKTAKE_ASSIGNED,
         title: 'Yêu cầu kiểm kê mới',
         body: `Phiếu kiểm kê ${created.countCode} đã được tạo và giao cho bộ phận kho.`,
@@ -187,8 +227,9 @@ export class InventoryCountService {
 
     const updated = await this.countRepo.updateStatus(id, distributorId, DocStatus.WAITING_APPROVAL);
 
+    const targetDistId = count.distributorId ?? distributorId;
     if (this.notificationService) {
-      await this.notificationService.notifyRoleUsers(distributorId, ['ADMIN'], {
+      await this.notificationService.notifyRoleUsers(targetDistId, ['ADMIN'], {
         type: NotificationType.STOCKTAKE_SUBMITTED,
         title: 'Phiếu kiểm kê chờ phê duyệt',
         body: `Thủ kho đã hoàn thành và gửi duyệt phiếu kiểm kê ${count.countCode}.`,
@@ -208,8 +249,9 @@ export class InventoryCountService {
   async approveCount(id: string | number, distributorId: string | number, userId?: string | number) {
     const result = await this.countRepo.approveAndReconcileCount(id, distributorId, userId);
 
+    const targetDistId = result?.count?.distributorId ?? distributorId;
     if (this.notificationService && result?.count) {
-      await this.notificationService.notifyRoleUsers(distributorId, ['WAREHOUSE_KEEPER'], {
+      await this.notificationService.notifyRoleUsers(targetDistId, ['WAREHOUSE_KEEPER'], {
         type: NotificationType.STOCKTAKE_APPROVED,
         title: 'Phiếu kiểm kê đã được duyệt',
         body: `Phiếu kiểm kê ${result.count.countCode} đã được Admin phê duyệt và cân kho.`,
@@ -230,11 +272,23 @@ export class InventoryCountService {
     if (!reason || !reason.trim()) {
       throw new BadRequestException('Vui lòng nhập lý do từ chối duyệt phiếu kiểm kê');
     }
+
+    const existing = await this.countRepo.findCountById(id, distributorId);
+    if (!existing) {
+      throw new NotFoundException('Không tìm thấy phiếu kiểm kê');
+    }
+    if (existing.status !== DocStatus.WAITING_APPROVAL) {
+      throw new BadRequestException(
+        `Chỉ phiếu ở trạng thái Chờ duyệt mới có thể từ chối (hiện tại: ${existing.status})`,
+      );
+    }
+
     const cleanReason = reason.trim();
     const updated = await this.countRepo.updateStatus(id, distributorId, DocStatus.REJECTED, cleanReason);
 
+    const targetDistId = existing.distributorId ?? distributorId;
     if (this.notificationService) {
-      await this.notificationService.notifyRoleUsers(distributorId, ['WAREHOUSE_KEEPER'], {
+      await this.notificationService.notifyRoleUsers(targetDistId, ['WAREHOUSE_KEEPER'], {
         type: NotificationType.STOCKTAKE_REJECTED,
         title: 'Phiếu kiểm kê bị từ chối',
         body: `Phiếu kiểm kê ${updated.countCode} bị từ chối. Lý do: ${cleanReason}`,
@@ -263,9 +317,14 @@ export class InventoryCountService {
   /**
    * Xuất biên bản kiểm kê ra file Excel
    */
-  async exportCountExcel(id: string | number, distributorId: string | number): Promise<Buffer> {
+  async exportCountExcel(id: string | number, distributorId: string | number, user?: any): Promise<Buffer> {
     const count = await this.countRepo.findCountById(id, distributorId);
     if (!count) throw new NotFoundException('Không tìm thấy phiếu kiểm kê');
+
+    const isBlindMasked =
+      Boolean((count as any).isBlindCount) &&
+      user?.roleCode === 'WAREHOUSE_KEEPER' &&
+      count.status !== DocStatus.COMPLETED;
 
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Biên Bản Kiểm Kê');
@@ -285,7 +344,7 @@ export class InventoryCountService {
     worksheet.getCell('A4').value = `Kho kiểm kê: ${count.warehouse?.name} (${count.warehouse?.code})`;
     worksheet.getCell('E4').value = `Trạng thái: ${count.status}`;
 
-    worksheet.getCell('A5').value = `Hình thức: ${count.countType === CountType.MONTHLY ? 'Định kỳ tháng' : 'Đột xuất theo SKU'}`;
+    worksheet.getCell('A5').value = `Hình thức: ${COUNT_TYPE_LABELS[count.countType] || 'Đột xuất theo SKU'}`;
     worksheet.getCell('E5').value = `Người lập: ${count.createdBy?.fullName || 'Hệ thống'}`;
 
     worksheet.getRow(7).values = [
@@ -328,17 +387,19 @@ export class InventoryCountService {
         item.stockLot?.product?.name || '',
         item.stockLot?.lotNumber || '',
         item.stockLot?.expiryDate ? new Date(item.stockLot.expiryDate).toLocaleDateString('vi-VN') : '',
-        Number(item.systemQuantity),
+        isBlindMasked ? '---' : Number(item.systemQuantity),
         item.actualQuantity !== null ? Number(item.actualQuantity) : '',
-        varVal,
+        isBlindMasked ? '---' : varVal,
         item.reason || '',
       ];
 
       // Highlight chênh lệch
-      if (varVal < 0) {
-        row.getCell(8).font = { color: { argb: 'FFD32F2F' }, bold: true };
-      } else if (varVal > 0) {
-        row.getCell(8).font = { color: { argb: 'FF2E7D32' }, bold: true };
+      if (!isBlindMasked) {
+        if (varVal < 0) {
+          row.getCell(8).font = { color: { argb: 'FFD32F2F' }, bold: true };
+        } else if (varVal > 0) {
+          row.getCell(8).font = { color: { argb: 'FF2E7D32' }, bold: true };
+        }
       }
 
       row.eachCell((cell) => {

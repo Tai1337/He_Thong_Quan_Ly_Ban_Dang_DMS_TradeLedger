@@ -6,6 +6,43 @@ import { CountType, DocStatus, TxnDirection, InventoryReferenceType, AdjustmentT
 export class InventoryCountRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  private parseBigIntId(val: string | number | bigint, fieldName = 'id'): bigint {
+    if (typeof val === 'bigint') {
+      if (val <= 0n) {
+        throw new BadRequestException(`${fieldName} không hợp lệ`);
+      }
+      return val;
+    }
+    const str = String(val ?? '').trim();
+    if (!/^\d+$/.test(str)) {
+      throw new BadRequestException(`${fieldName} không hợp lệ`);
+    }
+    const parsed = BigInt(str);
+    if (parsed <= 0n) {
+      throw new BadRequestException(`${fieldName} không hợp lệ`);
+    }
+    return parsed;
+  }
+
+  private parseOptionalDate(val: string | undefined, fieldName: string): Date | undefined {
+    if (!val || !String(val).trim()) return undefined;
+    const parsed = new Date(val);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new BadRequestException(`${fieldName} không đúng định dạng ngày`);
+    }
+    return parsed;
+  }
+
+  private buildScopeWhere(id: string | number | bigint, distributorId: string | number | bigint) {
+    const where: any = {
+      id: this.parseBigIntId(id, 'id'),
+    };
+    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
+      where.distributorId = this.parseBigIntId(distributorId, 'distributorId');
+    }
+    return where;
+  }
+
   /**
    * Sinh mã kiểm kê theo định dạng KKxxxxxx (VD: KK000001)
    */
@@ -52,38 +89,84 @@ export class InventoryCountRepository {
       warehouseId,
       status,
       countType,
+      hasVariance,
       search,
       fromDate,
       toDate,
     } = filters;
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit);
+    const rawPage = Number(page);
+    const rawLimit = Number(limit);
+    const safePage = Number.isFinite(rawPage) ? Math.max(1, Math.floor(rawPage)) : 1;
+    const safeLimit = Number.isFinite(rawLimit)
+      ? Math.min(100, Math.max(1, Math.floor(rawLimit)))
+      : 20;
+    const skip = (safePage - 1) * safeLimit;
+    const take = safeLimit;
 
     const where: any = {};
+    const andConditions: any[] = [];
     if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
+      where.distributorId = this.parseBigIntId(distributorId, 'distributorId');
     }
 
     if (warehouseId) {
-      where.warehouseId = BigInt(warehouseId);
+      where.warehouseId = this.parseBigIntId(warehouseId, 'warehouseId');
     }
     if (status) {
+      if (!Object.values(DocStatus).includes(status as DocStatus)) {
+        throw new BadRequestException('Trạng thái phiếu kiểm kê không hợp lệ');
+      }
       where.status = status;
     }
     if (countType) {
+      if (!Object.values(CountType).includes(countType as CountType)) {
+        throw new BadRequestException('Hình thức kiểm kê không hợp lệ');
+      }
       where.countType = countType;
     }
-    if (search) {
-      where.countCode = { contains: search };
+    if (hasVariance === true || String(hasVariance).toLowerCase() === 'true') {
+      andConditions.push({
+        items: {
+          some: {
+            actualQuantity: { not: null },
+            variance: { not: 0 },
+          },
+        },
+      });
+    }
+    if (search && String(search).trim()) {
+      const q = String(search).trim();
+      andConditions.push({
+        OR: [
+          { countCode: { contains: q } },
+          { createdBy: { fullName: { contains: q } } },
+          { createdBy: { username: { contains: q } } },
+          {
+            items: {
+              some: {
+                stockLot: {
+                  product: {
+                    OR: [{ sku: { contains: q } }, { name: { contains: q } }],
+                  },
+                },
+              },
+            },
+          },
+        ],
+      });
+    }
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
     if (fromDate || toDate) {
       where.createdAt = {};
-      if (fromDate) where.createdAt.gte = new Date(fromDate);
-      if (toDate) {
-        const t = new Date(toDate);
-        t.setUTCHours(23, 59, 59, 999);
-        where.createdAt.lte = t;
+      const parsedFrom = this.parseOptionalDate(fromDate, 'fromDate');
+      const parsedTo = this.parseOptionalDate(toDate, 'toDate');
+      if (parsedFrom) where.createdAt.gte = parsedFrom;
+      if (parsedTo) {
+        parsedTo.setUTCHours(23, 59, 59, 999);
+        where.createdAt.lte = parsedTo;
       }
     }
 
@@ -148,7 +231,7 @@ export class InventoryCountRepository {
       };
     });
 
-    return { data: enrichedCounts, total, page: Number(page), limit: take };
+    return { data: enrichedCounts, total, page: safePage, limit: take };
   }
 
   /**
@@ -156,10 +239,7 @@ export class InventoryCountRepository {
    */
   async findCountById(id: string | number | bigint, distributorId: string | number | bigint) {
     return this.prisma.inventoryCount.findFirst({
-      where: {
-        id: BigInt(id),
-        distributorId: BigInt(distributorId),
-      },
+      where: this.buildScopeWhere(id, distributorId),
       include: {
         warehouse: true,
         createdBy: {
@@ -197,8 +277,8 @@ export class InventoryCountRepository {
   async getWarehouseSkus(distributorId: string | number | bigint, warehouseId: string | number | bigint) {
     const lots = await this.prisma.stockLot.findMany({
       where: {
-        warehouseId: BigInt(warehouseId),
-        warehouse: { distributorId: BigInt(distributorId) },
+        warehouseId: this.parseBigIntId(warehouseId, 'warehouseId'),
+        warehouse: { distributorId: this.parseBigIntId(distributorId, 'distributorId') },
       },
       include: {
         product: {
@@ -265,15 +345,15 @@ export class InventoryCountRepository {
     cycleZone?: string,
   ) {
     const where: any = {
-      warehouseId: BigInt(warehouseId),
+      warehouseId: this.parseBigIntId(warehouseId, 'warehouseId'),
       warehouse: {
-        distributorId: BigInt(distributorId),
+        distributorId: this.parseBigIntId(distributorId, 'distributorId'),
       },
     };
 
     if (skuIds && skuIds.length > 0) {
       where.productId = {
-        in: skuIds.map((id) => BigInt(id)),
+        in: skuIds.map((id) => this.parseBigIntId(id, 'skuId')),
       };
     }
 
@@ -366,11 +446,21 @@ export class InventoryCountRepository {
     }>,
     notes?: string,
   ) {
+    if (!Array.isArray(items)) {
+      throw new BadRequestException('Danh sách dòng kiểm kê không hợp lệ');
+    }
+
+    for (const itemInput of items) {
+      if (itemInput.actualQuantity !== undefined && itemInput.actualQuantity !== null) {
+        const qty = Number(itemInput.actualQuantity);
+        if (!Number.isFinite(qty) || qty < 0) {
+          throw new BadRequestException('Số lượng thực tế không được nhỏ hơn 0');
+        }
+      }
+    }
+
     const count = await this.prisma.inventoryCount.findFirst({
-      where: {
-        id: BigInt(countId),
-        distributorId: BigInt(distributorId),
-      },
+      where: this.buildScopeWhere(countId, distributorId),
       include: { items: true },
     });
 
@@ -443,10 +533,7 @@ export class InventoryCountRepository {
     reason?: string,
   ) {
     const count = await this.prisma.inventoryCount.findFirst({
-      where: {
-        id: BigInt(id),
-        distributorId: BigInt(distributorId),
-      },
+      where: this.buildScopeWhere(id, distributorId),
     });
 
     if (!count) {
@@ -479,10 +566,7 @@ export class InventoryCountRepository {
     approvedById?: string | number | bigint,
   ) {
     const count = await this.prisma.inventoryCount.findFirst({
-      where: {
-        id: BigInt(id),
-        distributorId: BigInt(distributorId),
-      },
+      where: this.buildScopeWhere(id, distributorId),
       include: {
         warehouse: true,
         items: {
@@ -502,8 +586,10 @@ export class InventoryCountRepository {
       throw new NotFoundException('Không tìm thấy phiếu kiểm kê');
     }
 
-    if (count.status !== DocStatus.WAITING_APPROVAL && count.status !== DocStatus.DRAFT) {
-      throw new BadRequestException(`Không thể phê duyệt phiếu ở trạng thái: ${count.status}`);
+    if (count.status !== DocStatus.WAITING_APPROVAL) {
+      throw new BadRequestException(
+        `Chỉ phiếu ở trạng thái Chờ duyệt mới có thể phê duyệt và cân kho (hiện tại: ${count.status})`,
+      );
     }
 
     // Kiểm tra xem tất cả các dòng đã có actualQuantity hay chưa

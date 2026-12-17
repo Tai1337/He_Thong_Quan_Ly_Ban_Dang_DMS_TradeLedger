@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Printer, FileSpreadsheet, Eye } from 'lucide-react';
 import { getInventoryCounts, getWarehouses } from '../../../services/api';
@@ -13,6 +13,12 @@ import {
 } from '../../../components/shared';
 import '../../Inventory/InventoryCount/InventoryCountList.css';
 import './WarehouseStocktakeList.css';
+
+const COUNT_TYPE_LABELS = {
+  MONTHLY: 'Định kỳ tháng',
+  BY_SKU: 'Đột xuất SKU',
+  CYCLE: 'Luân phiên theo Khu',
+};
 
 const WarehouseStocktakeList = ({ user }) => {
   const navigate = useNavigate();
@@ -64,9 +70,12 @@ const WarehouseStocktakeList = ({ user }) => {
     setSyncTime(`${hours}:${minutes} ${ampm}`);
   };
 
-  const searchRef = useRef(filters.search);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
-    searchRef.current = filters.search;
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [filters.search]);
 
   const fetchCounts = useCallback(async () => {
@@ -74,7 +83,7 @@ const WarehouseStocktakeList = ({ user }) => {
     setError('');
     try {
       const queryParams = {
-        search: searchRef.current,
+        search: debouncedSearch,
         warehouseId: filters.warehouseId,
         status: filters.status,
         countType: filters.countType,
@@ -99,6 +108,7 @@ const WarehouseStocktakeList = ({ user }) => {
       setLoading(false);
     }
   }, [
+    debouncedSearch,
     filters.page,
     filters.limit,
     filters.warehouseId,
@@ -134,7 +144,7 @@ const WarehouseStocktakeList = ({ user }) => {
     const rows = counts.map((c) => [
       c.countCode,
       c.warehouse?.name || '',
-      c.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU',
+      c.countType ? COUNT_TYPE_LABELS[c.countType] || 'Đột xuất SKU' : 'Đột xuất SKU',
       new Date(c.createdAt).toLocaleDateString('vi-VN'),
       c.createdBy?.fullName || 'Hệ thống',
       c.summary?.totalSkus || c._count?.items || 0,
@@ -179,7 +189,7 @@ const WarehouseStocktakeList = ({ user }) => {
         <StatusBadge
           variant="neutral"
           dot={false}
-          label={row.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU'}
+          label={COUNT_TYPE_LABELS[row.countType] || 'Đột xuất SKU'}
         />
       ),
     },
@@ -407,6 +417,7 @@ const WarehouseStocktakeList = ({ user }) => {
               <option value="">Tất cả hình thức</option>
               <option value="MONTHLY">Định kỳ tháng</option>
               <option value="BY_SKU">Đột xuất SKU</option>
+              <option value="CYCLE">Luân phiên theo Khu</option>
             </select>
 
             <button
