@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileSpreadsheet,
@@ -43,8 +43,24 @@ import {
   Pagination,
   ConfirmDialog,
 } from '../../../components/shared';
+import { getActiveDistributorId, getCurrentUser } from '../../../utils/activeDistributor';
+import { hasPermission } from '../../../utils/authPermission';
 
 import './InventoryCountList.css';
+
+const COUNT_TYPE_LABELS = {
+  MONTHLY: 'Định kỳ tháng',
+  BY_SKU: 'Đột xuất SKU',
+  CYCLE: 'Luân phiên theo Khu',
+};
+
+const INITIAL_CREATE_FORM = {
+  warehouseId: '',
+  countType: 'MONTHLY', // 'MONTHLY' | 'BY_SKU' | 'CYCLE'
+  isBlindCount: false,
+  cycleZone: '',
+  notes: '',
+};
 
 const InventoryCountList = () => {
   const navigate = useNavigate();
@@ -73,15 +89,11 @@ const InventoryCountList = () => {
     limit: 10,
   });
 
+  const canCreateCount = hasPermission(getCurrentUser(), 'inventory_counts:create');
+
   // Modal Tạo phiếu kiểm kê
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createForm, setCreateForm] = useState({
-    warehouseId: '',
-    countType: 'MONTHLY', // 'MONTHLY' | 'BY_SKU' | 'CYCLE'
-    isBlindCount: false,
-    cycleZone: '',
-    notes: '',
-  });
+  const [createForm, setCreateForm] = useState(INITIAL_CREATE_FORM);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
 
@@ -101,7 +113,7 @@ const InventoryCountList = () => {
 
   // Tải danh sách kho khi khởi tạo
   useEffect(() => {
-    getWarehouses(1)
+    getWarehouses(getActiveDistributorId())
       .then((data) => setWarehouses(data || []))
       .catch((err) => console.error('Lỗi tải danh sách kho:', err));
   }, []);
@@ -115,9 +127,12 @@ const InventoryCountList = () => {
     setSyncTime(`${hours}:${minutes} ${ampm}`);
   };
 
-  const searchRef = useRef(filters.search);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
-    searchRef.current = filters.search;
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [filters.search]);
 
   // Fetch danh sách phiếu kiểm kê
@@ -126,7 +141,7 @@ const InventoryCountList = () => {
     setError('');
     try {
       const queryParams = {
-        search: searchRef.current,
+        search: debouncedSearch,
         warehouseId: filters.warehouseId,
         status: filters.status,
         countType: filters.countType,
@@ -157,6 +172,7 @@ const InventoryCountList = () => {
       setLoading(false);
     }
   }, [
+    debouncedSearch,
     filters.page,
     filters.limit,
     filters.warehouseId,
@@ -179,7 +195,7 @@ const InventoryCountList = () => {
       if (showCreateModal && createForm.countType === 'BY_SKU' && createForm.warehouseId) {
         setLoadingSkus(true);
         setSelectedSkuIds([]);
-        getWarehouseSkus(createForm.warehouseId, 1)
+        getWarehouseSkus(createForm.warehouseId, getActiveDistributorId())
           .then((skus) => {
             if (active) setWarehouseSkus(skus || []);
           })
@@ -228,6 +244,14 @@ const InventoryCountList = () => {
     }
   };
 
+  const resetCreateModal = () => {
+    setCreateForm(INITIAL_CREATE_FORM);
+    setCreateError('');
+    setSkuSearchQuery('');
+    setSelectedSkuIds([]);
+    setWarehouseSkus([]);
+  };
+
   // Submit tạo phiếu mới
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
@@ -254,16 +278,10 @@ const InventoryCountList = () => {
         ...(createForm.countType === 'BY_SKU' ? { skuIds: selectedSkuIds } : {}),
       };
 
-      const newCount = await createInventoryCount(payload, 1);
+      const targetDistributorId = getActiveDistributorId(undefined, { allowAll: false });
+      const newCount = await createInventoryCount(payload, targetDistributorId);
       setShowCreateModal(false);
-      setCreateForm({
-        warehouseId: '',
-        countType: 'MONTHLY',
-        isBlindCount: false,
-        cycleZone: '',
-        notes: '',
-      });
-      setSelectedSkuIds([]);
+      resetCreateModal();
 
       // Chuyển hướng ngay sang trang chi tiết đợt kiểm kê
       navigate(`/inventory/counts/${newCount.id}`);
@@ -279,7 +297,7 @@ const InventoryCountList = () => {
     if (!confirmCancelModal.countId) return;
     setConfirmCancelModal((prev) => ({ ...prev, loading: true }));
     try {
-      await cancelInventoryCount(confirmCancelModal.countId, 1);
+      await cancelInventoryCount(confirmCancelModal.countId, getActiveDistributorId());
       setConfirmCancelModal({ open: false, countId: null, countCode: '', loading: false });
       fetchCounts();
     } catch (err) {
@@ -313,7 +331,7 @@ const InventoryCountList = () => {
     const rows = counts.map((c) => [
       c.countCode,
       c.warehouse?.name || '',
-      c.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU',
+      COUNT_TYPE_LABELS[c.countType] || 'Đột xuất SKU',
       new Date(c.createdAt).toLocaleDateString('vi-VN'),
       c.createdBy?.fullName || 'Hệ thống',
       c.summary?.totalSkus || c._count?.items || 0,
@@ -365,7 +383,7 @@ const InventoryCountList = () => {
         <StatusBadge
           variant="neutral"
           dot={false}
-          label={row.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU'}
+          label={COUNT_TYPE_LABELS[row.countType] || 'Đột xuất SKU'}
         />
       ),
     },
@@ -539,17 +557,19 @@ const InventoryCountList = () => {
             >
               <Printer size={16} />
             </Button>
-            <Button
-              variant="default"
-              onClick={() => {
-                setShowCreateModal(true);
-                setCreateError('');
-              }}
-              className="btn-erp-header-primary"
-            >
-              <Plus size={16} />
-              <span>Mở Phiếu Kiểm Kê Mới</span>
-            </Button>
+            {canCreateCount && (
+              <Button
+                variant="default"
+                onClick={() => {
+                  resetCreateModal();
+                  setShowCreateModal(true);
+                }}
+                className="btn-erp-header-primary"
+              >
+                <Plus size={16} />
+                <span>Mở Phiếu Kiểm Kê Mới</span>
+              </Button>
+            )}
           </>
         }
       />
@@ -677,6 +697,7 @@ const InventoryCountList = () => {
               <option value="">Tất cả hình thức</option>
               <option value="MONTHLY">Định kỳ tháng</option>
               <option value="BY_SKU">Đột xuất SKU</option>
+              <option value="CYCLE">Luân phiên theo Khu</option>
             </select>
 
             {/* Bộ lọc khoảng ngày / tháng */}
@@ -744,7 +765,13 @@ const InventoryCountList = () => {
       )}
 
       {/* 6. Modal Tạo Mới Phiếu Kiểm Kê (Tích hợp chọn SKU theo Phương án A) */}
-      <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+      <Dialog
+        open={showCreateModal}
+        onOpenChange={(open) => {
+          setShowCreateModal(open);
+          if (!open) resetCreateModal();
+        }}
+      >
         <DialogContent className="create-count-dialog-content">
           <DialogHeader>
             <DialogTitle>Mở Phiếu Kiểm Kê Mới</DialogTitle>
@@ -1019,7 +1046,10 @@ const InventoryCountList = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setShowCreateModal(false)}
+                onClick={() => {
+                  setShowCreateModal(false);
+                  resetCreateModal();
+                }}
                 disabled={creating}
               >
                 Hủy

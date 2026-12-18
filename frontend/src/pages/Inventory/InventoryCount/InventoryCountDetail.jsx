@@ -35,6 +35,12 @@ import { printInventoryCount } from '../../../utils/printInventoryCount';
 import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
 import './InventoryCountDetail.css';
 
+const COUNT_TYPE_LABELS = {
+  MONTHLY: 'Định kỳ tháng',
+  BY_SKU: 'Đột xuất theo SKU',
+  CYCLE: 'Luân phiên theo Khu',
+};
+
 const PRESET_REASONS = [
   'Hư hỏng / Bể vỡ trong kho',
   'Hàng hết hạn sử dụng bị tiêu hủy',
@@ -106,12 +112,27 @@ const InventoryCountDetail = () => {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
 
+  const resolvedDistributorId = count?.distributorId || getActiveDistributorId();
+
+  // Đóng modal bằng phím Escape
+  useEffect(() => {
+    if (!showUploadModal && !showRejectModal) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (showUploadModal) setShowUploadModal(false);
+        if (showRejectModal) setShowRejectModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showUploadModal, showRejectModal]);
+
   // Lấy chi tiết phiếu kiểm kê
   const fetchDetail = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await getInventoryCountById(id, 1);
+      const data = await getInventoryCountById(id, getActiveDistributorId());
       setCount(data);
       setGeneralNotes(data.notes || '');
 
@@ -149,43 +170,22 @@ const InventoryCountDetail = () => {
     Promise.resolve().then(() => fetchDetail());
   }, [fetchDetail]);
 
-  // Xử lý thay đổi số lượng thực tế đếm được
+  // Xử lý thay đổi số lượng thực tế đếm được (chặn số âm)
   const handleActualQtyChange = (lotId, val) => {
     setItemsData((prev) =>
       prev.map((item) => {
-        if (item.lotId === lotId) {
-          const numVal = val === '' ? '' : parseFloat(val);
-          const sys = parseQty(item.systemQuantity);
-          const variance = numVal !== '' && !isNaN(numVal) ? numVal - sys : null;
-          return {
-            ...item,
-            actualQuantity: val === '' || isNaN(numVal) ? '' : numVal,
-            variance: variance,
-          };
+        if (item.lotId !== lotId) return item;
+        if (val === '') {
+          return { ...item, actualQuantity: '', variance: null };
         }
-        return item;
-      })
-    );
-  };
-
-  // Tự động điền khớp tồn hệ thống cho các dòng chưa đếm
-  const handleAutoFillMatch = async () => {
-    const ok = await confirm({
-      title: 'Tự động điền khớp tồn hệ thống',
-      message: 'Tự động điền số lượng thực tế bằng số tồn hệ thống cho tất cả các dòng chưa nhập?',
-      confirmText: 'Điền tự động'
-    });
-    if (!ok) return;
-    setItemsData((prev) =>
-      prev.map((item) => {
-        if (item.actualQuantity === '' || item.actualQuantity === null) {
-          return {
-            ...item,
-            actualQuantity: item.systemQuantity,
-            variance: 0,
-          };
-        }
-        return item;
+        const numVal = parseFloat(val);
+        if (isNaN(numVal) || numVal < 0) return item;
+        const sys = parseQty(item.systemQuantity);
+        return {
+          ...item,
+          actualQuantity: numVal,
+          variance: numVal - sys,
+        };
       })
     );
   };
@@ -267,7 +267,7 @@ const InventoryCountDetail = () => {
           reason: item.reason || null,
         })),
       };
-      await updateInventoryCountItems(id, payload, 1);
+      await updateInventoryCountItems(id, payload, resolvedDistributorId);
       if (showNotification) alert('Đã lưu kết quả kiểm kê thành công!');
       fetchDetail();
     } catch (err) {
@@ -314,8 +314,8 @@ const InventoryCountDetail = () => {
           reason: item.reason || null,
         })),
       };
-      await updateInventoryCountItems(id, payload, 1);
-      await submitInventoryCount(id, 1);
+      await updateInventoryCountItems(id, payload, resolvedDistributorId);
+      await submitInventoryCount(id, resolvedDistributorId);
       notify.success('Đã gửi duyệt phiếu kiểm kê thành công!');
       fetchDetail();
     } catch (err) {
@@ -336,7 +336,7 @@ const InventoryCountDetail = () => {
 
     setSaving(true);
     try {
-      const res = await approveInventoryCount(id, { userId: 1 }, 1);
+      const res = await approveInventoryCount(id, {}, resolvedDistributorId);
       notify.success(`Phê duyệt & Cân kho thành công! Đã sinh chứng từ điều chỉnh tồn kho ${res.adjustmentCode || ''}`);
       fetchDetail();
     } catch (err) {
@@ -376,7 +376,7 @@ const InventoryCountDetail = () => {
     if (!ok) return;
     setSaving(true);
     try {
-      await cancelInventoryCount(id, 1);
+      await cancelInventoryCount(id, resolvedDistributorId);
       notify.info('Đã hủy phiếu kiểm kê');
       fetchDetail();
     } catch (err) {
@@ -392,10 +392,10 @@ const InventoryCountDetail = () => {
   const matchedItems = itemsData.filter((i) => i.variance === 0).length;
   const varianceItems = itemsData.filter((i) => i.variance !== null && i.variance !== 0);
 
-  const isDraft = count?.status === 'DRAFT';
+  const isEditable = count?.status === 'DRAFT' || count?.status === 'REJECTED';
   const isWaitingApproval = count?.status === 'WAITING_APPROVAL';
   const isCompleted = count?.status === 'COMPLETED';
-  const isReadOnly = !isDraft;
+  const isReadOnly = !isEditable;
 
   // Lọc hiển thị
   const filteredList = itemsData.filter((item) => {
@@ -444,7 +444,7 @@ const InventoryCountDetail = () => {
 
         {/* CỤM NÚT TRÊN ĐẦU TRANG */}
         <div className="top-nav-actions">
-          {isDraft && (
+          {isEditable && (
             <>
               {/* Nút Lưu số liệu */}
               <button
@@ -482,7 +482,7 @@ const InventoryCountDetail = () => {
           {isCompleted && (
             <button
               className="btn-action-excel"
-              onClick={() => exportInventoryCountExcel(count.id, 1)}
+              onClick={() => exportInventoryCountExcel(count.id, resolvedDistributorId)}
             >
               <FileSpreadsheet size={16} />
               <span>Xuất Biên Bản Excel</span>
@@ -538,7 +538,7 @@ const InventoryCountDetail = () => {
             </div>
             <div className="meta-pill">
               <Clock size={15} color="#0b3d70" />
-              <span>Hình thức: <strong>{count.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất theo SKU'}</strong></span>
+              <span>Hình thức: <strong>{COUNT_TYPE_LABELS[count.countType] || 'Đột xuất theo SKU'}</strong></span>
             </div>
             <div className="meta-pill">
               <Calendar size={15} color="#0b3d70" />
@@ -632,17 +632,8 @@ const InventoryCountDetail = () => {
           </div>
 
           <div className="toolbar-right">
-            {isDraft && (
+            {isEditable && (
               <>
-                {/* Nút Điền khớp tồn tự động */}
-                <button
-                  className="btn-secondary"
-                  onClick={handleAutoFillMatch}
-                  title="Điền nhanh tồn hệ thống cho các mặt hàng chưa kiểm"
-                >
-                  <span> Test nhanh </span>
-                </button>
-
                 {/* Nút Upload lý do chênh lệch đưa xuống toolbar bảng bên cạnh Chỉ xem dòng chênh lệch */}
                 <button
                   className="btn-action-upload"
