@@ -1,10 +1,12 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Patch,
-  Param,
+  BadRequestException,
   Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Patch,
+  Post,
   Query,
   Res,
 } from '@nestjs/common';
@@ -18,31 +20,83 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 export class PurchaseController {
   constructor(private readonly purchaseService: PurchaseService) {}
 
+  private parsePositiveBigIntParam(raw: unknown, fieldName: string): string {
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return str;
+  }
+
+  private resolveDistributorId(
+    user: any,
+    requested?: string | number | null,
+    allowAll = false,
+  ): string | number {
+    const hasRequested =
+      requested !== undefined && requested !== null && String(requested).trim() !== '';
+
+    if (user?.roleCode !== 'ADMIN' && user?.distributorId) {
+      if (hasRequested) {
+        const reqStr = String(requested).trim();
+        if (reqStr.toUpperCase() === 'ALL') {
+          throw new ForbiddenException({
+            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
+          });
+        }
+        this.parsePositiveBigIntParam(reqStr, 'distributorId');
+        if (reqStr !== String(user.distributorId)) {
+          throw new ForbiddenException({
+            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
+          });
+        }
+      }
+      return user.distributorId;
+    }
+
+    if (!hasRequested) {
+      return allowAll ? 'ALL' : 1;
+    }
+    const reqStr = String(requested).trim();
+    if (reqStr.toUpperCase() === 'ALL') {
+      return 'ALL';
+    }
+    return this.parsePositiveBigIntParam(reqStr, 'distributorId');
+  }
+
   // ==========================================
   // 1. PURCHASE ORDERS (PO)
   // ==========================================
 
   @Get(['purchase-orders', 'purchase/orders'])
-  async getPurchaseOrders(@Query() query: any) {
-    const { distributorId = 'ALL', ...filters } = query;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async getPurchaseOrders(@Query() query: any, @CurrentUser() user: any) {
+    const { distributorId: requestedDistId, ...filters } = query || {};
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
     return this.purchaseService.getPurchaseOrders(distributorId, filters);
   }
 
   @Get(['purchase-orders/discrepancies', 'purchase/orders/discrepancies'])
-  async getDiscrepancies(@Query() query: any) {
-    const { distributorId = 1, ...filters } = query;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async getDiscrepancies(@Query() query: any, @CurrentUser() user: any) {
+    const { distributorId: requestedDistId, ...filters } = query || {};
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
     return this.purchaseService.getDiscrepancies(distributorId, filters);
   }
 
   @Get(['purchase-orders/replenishment-suggestions', 'purchase/orders/replenishment-suggestions'])
-  async getReplenishmentSuggestions(@Query() query: any) {
-    const { distributorId = 1, warehouseId } = query;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async getReplenishmentSuggestions(@Query() query: any, @CurrentUser() user: any) {
+    const { distributorId: requestedDistId, warehouseId } = query || {};
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
     return this.purchaseService.getReplenishmentSuggestions(distributorId, warehouseId);
   }
 
   @Get(['purchase-orders/export', 'purchase/orders/export'])
-  async exportExcel(@Query() query: any, @Res() res: Response) {
-    const { distributorId = 1, ...filters } = query;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async exportExcel(@Query() query: any, @CurrentUser() user: any, @Res() res: Response) {
+    const { distributorId: requestedDistId, ...filters } = query || {};
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
     const workbook: any = await this.purchaseService.exportExcel(distributorId, filters);
 
     const filename = `DanhSachPO_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.xlsx`;
@@ -58,61 +112,141 @@ export class PurchaseController {
   }
 
   @Get(['purchase-orders/:id', 'purchase/orders/:id'])
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
   async getPurchaseOrderById(
     @Param('id') id: string,
-    @Query('distributorId') distributorId: any = 1,
+    @Query('distributorId') requestedDistId: any,
+    @CurrentUser() user: any,
   ) {
-    return this.purchaseService.getPurchaseOrderById(id, distributorId);
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
+    return this.purchaseService.getPurchaseOrderById(validId, distributorId);
   }
 
   @Post(['purchase-orders', 'purchase/orders'])
-  async createPurchaseOrder(@Body() body: any) {
-    return this.purchaseService.createPurchaseOrder(body);
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async createPurchaseOrder(@Body() body: any, @CurrentUser() user: any) {
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, false);
+    return this.purchaseService.createPurchaseOrder({
+      ...body,
+      distributorId,
+      createdById: user?.id ?? body?.createdById,
+    });
   }
 
   @Patch(['purchase-orders/:id', 'purchase/orders/:id'])
-  async updatePurchaseOrder(@Param('id') id: string, @Body() body: any) {
-    return this.purchaseService.updatePurchaseOrder(id, body);
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async updatePurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    return this.purchaseService.updatePurchaseOrder(validId, {
+      ...body,
+      distributorId: distributorId === 'ALL' ? undefined : distributorId,
+      userId: user?.id ?? body?.userId,
+    });
   }
 
-  @Patch(['purchase-orders/:id/send', 'purchase/orders/:id/send', 'purchase-orders/:id/submit', 'purchase/orders/:id/submit'])
-  async sendPurchaseOrder(@Param('id') id: string, @Body() body: any) {
-    return this.purchaseService.sendPurchaseOrder(id, body);
+  @Patch([
+    'purchase-orders/:id/send',
+    'purchase/orders/:id/send',
+    'purchase-orders/:id/submit',
+    'purchase/orders/:id/submit',
+  ])
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async sendPurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    return this.purchaseService.sendPurchaseOrder(validId, {
+      ...body,
+      distributorId: distributorId === 'ALL' ? undefined : distributorId,
+      userId: user?.id ?? body?.userId,
+    });
   }
 
   @Patch(['purchase-orders/:id/approve', 'purchase/orders/:id/approve'])
   @RequireAuth()
   @Roles('ADMIN')
-  async approvePurchaseOrder(@Param('id') id: string, @Body() body: any, @CurrentUser() user: any) {
-    return this.purchaseService.approvePurchaseOrder(id, {
+  async approvePurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    return this.purchaseService.approvePurchaseOrder(validId, {
       ...body,
-      userId: user?.id || body?.userId,
+      userId: user?.id ?? body?.userId,
     });
   }
 
   @Patch(['purchase-orders/:id/reject', 'purchase/orders/:id/reject'])
   @RequireAuth()
   @Roles('ADMIN')
-  async rejectPurchaseOrder(@Param('id') id: string, @Body() body: any, @CurrentUser() user: any) {
-    return this.purchaseService.rejectPurchaseOrder(id, {
+  async rejectPurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    return this.purchaseService.rejectPurchaseOrder(validId, {
       ...body,
-      userId: user?.id || body?.userId,
+      userId: user?.id ?? body?.userId,
     });
   }
 
   @Patch(['purchase-orders/:id/cancel', 'purchase/orders/:id/cancel'])
-  async cancelPurchaseOrder(@Param('id') id: string, @Body() body: any) {
-    return this.purchaseService.cancelPurchaseOrder(id, body);
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async cancelPurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    return this.purchaseService.cancelPurchaseOrder(validId, {
+      ...body,
+      distributorId: distributorId === 'ALL' ? undefined : distributorId,
+      userId: user?.id ?? body?.userId,
+    });
   }
 
   @Post(['purchase-orders/:id/receive', 'purchase/orders/:id/receive'])
-  async receiveGoods(@Param('id') id: string, @Body() body: any) {
-    return this.purchaseService.receiveGoods(id, body);
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async receiveGoods(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    return this.purchaseService.receiveGoods(validId, {
+      ...body,
+      distributorId: distributorId === 'ALL' ? undefined : distributorId,
+      userId: user?.id ?? body?.userId,
+    });
   }
 
   @Patch(['purchase-orders/:id/close-partial', 'purchase/orders/:id/close-partial'])
-  async closePartialPurchaseOrder(@Param('id') id: string, @Body() body: any) {
-    return this.purchaseService.closePartialPurchaseOrder(id, body);
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async closePartialPurchaseOrder(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    return this.purchaseService.closePartialPurchaseOrder(validId, {
+      ...body,
+      distributorId: distributorId === 'ALL' ? undefined : distributorId,
+      userId: user?.id ?? body?.userId,
+    });
   }
 
   // ==========================================
@@ -120,27 +254,40 @@ export class PurchaseController {
   // ==========================================
 
   @Get('purchase/receiving/trips')
-  async getInboundDeliveryTrips(@Query() query: any) {
-    const { distributorId = 1, ...filters } = query;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async getInboundDeliveryTrips(@Query() query: any, @CurrentUser() user: any) {
+    const { distributorId: requestedDistId, ...filters } = query || {};
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
     return this.purchaseService.getInboundDeliveryTrips(distributorId, filters);
   }
 
   @Get('purchase/receiving/trips/:tripId')
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
   async getInboundTripDetail(
     @Param('tripId') tripId: string,
-    @Query('distributorId') distributorId: any = 1,
+    @Query('distributorId') requestedDistId: any,
+    @CurrentUser() user: any,
   ) {
-    return this.purchaseService.getInboundTripDetail(tripId, distributorId);
+    const validTripId = this.parsePositiveBigIntParam(tripId, 'tripId');
+    const distributorId = this.resolveDistributorId(user, requestedDistId, true);
+    return this.purchaseService.getInboundTripDetail(validTripId, distributorId);
   }
 
   @Post('purchase/receiving/trips/:tripId/receive')
-  async receiveTripGoods(@Param('tripId') tripId: string, @Body() body: any) {
-    const { distributorId = 1, receivedItems, userId, notes } = body;
+  @Roles('ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER')
+  async receiveTripGoods(
+    @Param('tripId') tripId: string,
+    @Body() body: any,
+    @CurrentUser() user: any,
+  ) {
+    const validTripId = this.parsePositiveBigIntParam(tripId, 'tripId');
+    const distributorId = this.resolveDistributorId(user, body?.distributorId, true);
+    const { receivedItems, notes } = body || {};
     return this.purchaseService.receiveTripGoods({
-      tripId,
+      tripId: validTripId,
       distributorId,
       receivedItems,
-      userId,
+      userId: user?.id ?? body?.userId,
       notes,
     });
   }

@@ -17,9 +17,12 @@ import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './PurchaseOrderReceivePage.css';
 
 const STATUS_META = {
+  DRAFT: { label: 'Bản nháp', className: 'is-draft' },
+  PENDING_APPROVAL: { label: 'Chờ Admin duyệt', className: 'is-waiting' },
   WAITING_RECEIVE: { label: 'Chờ nhận hàng', className: 'is-waiting' },
   PARTIALLY_RECEIVED: { label: 'Đã nhận một phần', className: 'is-partial' },
   COMPLETED: { label: 'Hoàn tất nhập kho', className: 'is-completed' },
+  REJECTED: { label: 'Không duyệt', className: 'is-cancelled' },
   CANCELLED: { label: 'Đã huỷ', className: 'is-cancelled' },
 };
 
@@ -173,15 +176,44 @@ export default function PurchaseOrderReceivePage() {
     if (!order || !canReceive) return;
 
     setSubmitError('');
+    const negativeRow = itemsData.find((i) => Number(i.quantityReceiveNow) < 0);
+    if (negativeRow) {
+      setSubmitError(
+        `Mặt hàng [${negativeRow.sku}] không được nhập số lượng thực nhận âm.`,
+      );
+      return;
+    }
+
     const validItems = itemsData.filter((i) => Number(i.quantityReceiveNow) > 0);
     if (validItems.length === 0) {
       setSubmitError('Vui lòng nhập số lượng nhận > 0 cho ít nhất 1 mặt hàng.');
       return;
     }
 
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date();
+    todayEnd.setHours(23, 59, 59, 999);
+
     for (const itm of validItems) {
       if (!itm.lotNumber || !itm.lotNumber.trim()) {
         setSubmitError(`Mặt hàng [${itm.sku}] thiếu thông tin số lô.`);
+        return;
+      }
+      if (!itm.expiryDate) {
+        setSubmitError(`Mặt hàng [${itm.sku}] (Lô ${itm.lotNumber}) bắt buộc nhập Hạn sử dụng.`);
+        return;
+      }
+      if (itm.manufactureDate && new Date(itm.manufactureDate) > todayEnd) {
+        setSubmitError(
+          `Mặt hàng [${itm.sku}] (Lô ${itm.lotNumber}): Ngày sản xuất không được lớn hơn ngày hiện tại.`,
+        );
+        return;
+      }
+      if (new Date(itm.expiryDate) <= todayStart) {
+        setSubmitError(
+          `Mặt hàng [${itm.sku}] (Lô ${itm.lotNumber}): Không được nhập kho lô hàng đã hết hạn sử dụng.`,
+        );
         return;
       }
       if (
