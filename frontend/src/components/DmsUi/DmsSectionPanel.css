@@ -16,6 +16,25 @@
   min-height: 32px;
 }
 
+.dms-section-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dms-section-badge {
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 3px;
+}
+
+.dms-section-subtitle {
+  margin: 0 0 10px 0;
+  font-size: 12.5px;
+  color: #475569;
+}
+
 .dms-section-tab {
   position: relative;
   display: inline-flex;
