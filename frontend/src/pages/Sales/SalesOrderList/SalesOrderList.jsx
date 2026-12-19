@@ -32,6 +32,7 @@ import {
 import Rpt005Modal from './Rpt005Modal';
 import CreateSalesOrderModal from './CreateSalesOrderModal';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
+import { getActiveDistributorId, getCurrentUser, isAdminUser } from '../../../utils/activeDistributor';
 import './SalesOrderList.css';
 
 // Helper format tiền tệ VNĐ
@@ -64,6 +65,28 @@ const DEFAULT_FILTERS = {
 
 const SalesOrderList = () => {
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+  const [activeDistributorId, setActiveDistributorId] = useState(() => getActiveDistributorId());
+
+  useEffect(() => {
+    const handleDistributorChanged = (event) => {
+      const nextId = event?.detail?.distributorId || getActiveDistributorId();
+      setActiveDistributorId(String(nextId));
+    };
+    window.addEventListener('dms:distributor-changed', handleDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', handleDistributorChanged);
+  }, []);
+
+  const currentUser = getCurrentUser();
+  const activeDistributorLabel = (() => {
+    if (!isAdminUser(currentUser) && currentUser?.distributor?.name) {
+      const code = currentUser.distributor.code ? `[${currentUser.distributor.code}] ` : '';
+      return `${code}${currentUser.distributor.name}`;
+    }
+    if (String(activeDistributorId).toUpperCase() === 'ALL') {
+      return 'Tất cả Nhà phân phối';
+    }
+    return `Nhà phân phối #${activeDistributorId}`;
+  })();
 
   // Phục hồi bộ lọc từ sessionStorage nếu có
   const [filterForm, setFilterForm] = useState(() => {
@@ -201,18 +224,18 @@ const SalesOrderList = () => {
     refresh
   } = useSalesOrders(filterForm);
 
-  // Tải Master data khi mount
+  // Tải Master data khi mount hoặc đổi NPP
   useEffect(() => {
-    getWarehouses(1).then(setWarehouses).catch(console.error);
-    getSalesReps({ distributorId: 1 }).then(setSalesReps).catch(console.error);
-  }, []);
+    getWarehouses(activeDistributorId).then(setWarehouses).catch(console.error);
+    getSalesReps({ distributorId: activeDistributorId }).then(setSalesReps).catch(console.error);
+  }, [activeDistributorId]);
 
   // Lấy gợi ý khách hàng khi gõ
   useEffect(() => {
     let active = true;
     if (filterForm.retailer && filterForm.retailer.trim().length > 1) {
       const timer = setTimeout(() => {
-        getRetailers({ search: filterForm.retailer, distributorId: 1 })
+        getRetailers({ search: filterForm.retailer, distributorId: activeDistributorId })
           .then((res) => {
             if (active) setRetailerSuggestions(res);
           })
@@ -229,7 +252,7 @@ const SalesOrderList = () => {
     return () => {
       active = false;
     };
-  }, [filterForm.retailer]);
+  }, [filterForm.retailer, activeDistributorId]);
 
   const handleFilterChange = (field, value) => {
     setFilterForm(prev => ({ ...prev, [field]: value }));
@@ -359,7 +382,7 @@ const SalesOrderList = () => {
 
             <div className="filter-item filter-col-2">
               <select disabled title="Nhà phân phối hiện tại">
-                <option>[NPP-TEST] Nhà Phân Phối Test</option>
+                <option>{activeDistributorLabel}</option>
               </select>
             </div>
 
@@ -389,7 +412,7 @@ const SalesOrderList = () => {
             <div className="filter-item filter-col-4" style={{ position: 'relative' }} ref={vnbhDropdownRef}>
               <input 
                 type="text" 
-                placeholder="Mã hoặc Tên VNBH" 
+                placeholder="Mã hoặc Tên NVBH" 
                 value={filterForm.vnbhName}
                 onChange={(e) => {
                   handleFilterChange('vnbhName', e.target.value);
@@ -407,7 +430,7 @@ const SalesOrderList = () => {
                       setShowVnbhDropdown(false);
                     }}
                   >
-                    -- Tất cả VNBH --
+                    -- Tất cả NVBH --
                   </div>
                   {salesReps
                     .filter(s => s.fullName.toLowerCase().includes(filterForm.vnbhName.toLowerCase()) || s.username.toLowerCase().includes(filterForm.vnbhName.toLowerCase()))
@@ -744,7 +767,7 @@ const SalesOrderList = () => {
                   <th onClick={() => toggleSort('createdAt')} style={{ cursor: 'pointer' }}>
                     Ngày đặt / Giao dự kiến {sortBy === 'createdAt' && (sortOrder === 'asc' ? '↑' : '↓')}
                   </th>
-                  <th>VNBH</th>
+                  <th>NVBH</th>
                   <th>Chuyến xe</th>
                   <th onClick={() => toggleSort('status')} style={{ cursor: 'pointer' }}>
                     Trạng thái {sortBy === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
