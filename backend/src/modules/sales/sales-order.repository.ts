@@ -1,6 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+
+const VALID_SALES_ORDER_STATUSES = new Set([
+  'PENDING',
+  'SUBMITTED',
+  'ALLOCATED',
+  'SHIPPED',
+  'DELIVERED',
+  'DELIVERY_FAILED',
+  'INVOICED',
+  'PAID',
+  'CANCELLED',
+]);
 
 export interface SalesOrderFilterParams {
   page?: number | string;
@@ -22,6 +34,31 @@ export interface SalesOrderFilterParams {
 export class SalesOrderRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  private isAllDistributor(distributorId: unknown): boolean {
+    if (distributorId === undefined || distributorId === null) return true;
+    const str = String(distributorId).trim();
+    return str === '' || str.toUpperCase() === 'ALL';
+  }
+
+  private parsePositiveBigInt(raw: unknown, fieldName: string): bigint {
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return BigInt(str);
+  }
+
+  private parseOptionalDate(raw: unknown, fieldName: string): Date | undefined {
+    if (raw === undefined || raw === null || String(raw).trim() === '') {
+      return undefined;
+    }
+    const d = new Date(raw as string | number | Date);
+    if (Number.isNaN(d.getTime())) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return d;
+  }
+
   /**
    * Tìm danh sách đơn bán hàng theo Nhà Phân Phối và bộ lọc đa tiêu chí
    */
@@ -40,36 +77,44 @@ export class SalesOrderRepository {
       retailer,
       sortBy = 'createdAt',
       sortOrder = 'desc',
-    } = filters;
+    } = filters || {};
 
-    const take = parseInt(String(limit), 10);
-    const skip = (parseInt(String(page), 10) - 1) * take;
+    const rawPage = Number.parseInt(String(page), 10);
+    const rawLimit = Number.parseInt(String(limit), 10);
+    const safePage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const take = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 5000) : 10;
+    const skip = (safePage - 1) * take;
 
     const where: any = {};
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
+    if (!this.isAllDistributor(distributorId)) {
+      where.distributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
     }
 
-    if (warehouseId) {
-      where.warehouseId = BigInt(warehouseId);
+    if (warehouseId !== undefined && warehouseId !== null && String(warehouseId).trim() !== '') {
+      where.warehouseId = this.parsePositiveBigInt(warehouseId, 'warehouseId');
     }
 
     if (status) {
       let statusList: string[] = [];
       if (Array.isArray(status)) {
-        statusList = status;
+        statusList = status.map((s) => String(s).trim().toUpperCase()).filter(Boolean);
       } else if (typeof status === 'string') {
         statusList = status
           .split(',')
-          .map((s) => s.trim())
+          .map((s) => s.trim().toUpperCase())
           .filter(Boolean);
       }
-      const validStatuses = ['PENDING', 'SUBMITTED', 'ALLOCATED', 'SHIPPED', 'DELIVERED', 'DELIVERY_FAILED', 'INVOICED', 'PAID', 'CANCELLED'];
-      statusList = statusList.filter((s) => validStatuses.includes(s));
-      if (statusList.length === 1) {
-        where.status = statusList[0];
-      } else if (statusList.length > 1) {
-        where.status = { in: statusList };
+      statusList = statusList.filter((s) => s !== 'ALL');
+      if (statusList.length > 0) {
+        const invalid = statusList.filter((s) => !VALID_SALES_ORDER_STATUSES.has(s));
+        if (invalid.length > 0) {
+          throw new BadRequestException({ error: 'Trạng thái đơn hàng không hợp lệ' });
+        }
+        if (statusList.length === 1) {
+          where.status = statusList[0];
+        } else {
+          where.status = { in: statusList };
+        }
       }
     }
 
@@ -100,29 +145,31 @@ export class SalesOrderRepository {
       };
     }
 
-    if (startDate || endDate) {
+    const parsedStartDate = this.parseOptionalDate(startDate, 'startDate');
+    const parsedEndDate = this.parseOptionalDate(endDate, 'endDate');
+    if (parsedStartDate || parsedEndDate) {
       const dateCondition: any = {};
       if (dateType === 'expected') {
-        if (startDate) {
-          const start = new Date(startDate);
+        if (parsedStartDate) {
+          const start = new Date(parsedStartDate);
           start.setDate(start.getDate() - 1);
           start.setHours(0, 0, 0, 0);
           dateCondition.gte = start;
         }
-        if (endDate) {
-          const end = new Date(endDate);
+        if (parsedEndDate) {
+          const end = new Date(parsedEndDate);
           end.setDate(end.getDate() - 1);
           end.setHours(23, 59, 59, 999);
           dateCondition.lte = end;
         }
       } else {
-        if (startDate) {
-          const start = new Date(startDate);
+        if (parsedStartDate) {
+          const start = new Date(parsedStartDate);
           start.setHours(0, 0, 0, 0);
           dateCondition.gte = start;
         }
-        if (endDate) {
-          const end = new Date(endDate);
+        if (parsedEndDate) {
+          const end = new Date(parsedEndDate);
           end.setHours(23, 59, 59, 999);
           dateCondition.lte = end;
         }
@@ -132,7 +179,7 @@ export class SalesOrderRepository {
 
     const orderBy: any = {};
     if (sortBy === 'orderCode' || sortBy === 'status' || sortBy === 'createdAt') {
-      orderBy[sortBy] = sortOrder.toLowerCase() === 'asc' ? 'asc' : 'desc';
+      orderBy[sortBy] = String(sortOrder).toLowerCase() === 'asc' ? 'asc' : 'desc';
     } else {
       orderBy.createdAt = 'desc';
     }
@@ -176,9 +223,9 @@ export class SalesOrderRepository {
    * Lấy chi tiết đơn hàng bán theo ID và NPP
    */
   async findSalesOrderById(id: string | number | bigint, distributorId?: string | number | bigint) {
-    const where: any = { id: BigInt(id) };
-    if (distributorId) {
-      where.distributorId = BigInt(distributorId);
+    const where: any = { id: this.parsePositiveBigInt(id, 'id') };
+    if (!this.isAllDistributor(distributorId)) {
+      where.distributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
     }
 
     return this.prisma.salesOrder.findFirst({
@@ -261,12 +308,14 @@ export class SalesOrderRepository {
    */
   async findAvailableDeliveryTrips(distributorId: string | number | bigint, warehouseId?: string | number | bigint) {
     const where: any = {
-      distributorId: BigInt(distributorId),
       tripType: 'OUTBOUND',
       status: { in: ['WAITING_CONFIRM', 'WAITING_SHIP', 'SHIPPING'] },
     };
-    if (warehouseId) {
-      where.warehouseId = BigInt(warehouseId);
+    if (!this.isAllDistributor(distributorId)) {
+      where.distributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
+    }
+    if (warehouseId !== undefined && warehouseId !== null && String(warehouseId).trim() !== '') {
+      where.warehouseId = this.parsePositiveBigInt(warehouseId, 'warehouseId');
     }
 
     return this.prisma.deliveryTrip.findMany({
@@ -290,14 +339,18 @@ export class SalesOrderRepository {
    * Lấy metadata danh sách khách hàng, kho xuất và sản phẩm kèm giá
    */
   async findSalesOrderMetaOptions(distributorId: string | number | bigint) {
+    const distWhere: any = !this.isAllDistributor(distributorId)
+      ? { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') }
+      : {};
+
     const [retailers, warehouses, products] = await Promise.all([
       this.prisma.retailer.findMany({
-        where: { distributorId: BigInt(distributorId), status: true },
+        where: { ...distWhere, status: true },
         select: { id: true, code: true, name: true, phone: true, address: true },
         orderBy: { name: 'asc' },
       }),
       this.prisma.warehouse.findMany({
-        where: { distributorId: BigInt(distributorId), status: true },
+        where: { ...distWhere, status: true },
         select: { id: true, code: true, name: true, type: true },
         orderBy: { name: 'asc' },
       }),
@@ -316,13 +369,18 @@ export class SalesOrderRepository {
    */
   async getSalesSummaryAnalytics(
     distributorId: string | number | bigint,
-    { startDate, endDate }: { startDate?: string | Date; endDate?: string | Date },
+    { startDate, endDate }: { startDate?: string | Date; endDate?: string | Date } = {},
   ) {
-    const where: any = { distributorId: BigInt(distributorId) };
-    if (startDate || endDate) {
+    const distWhere: any = !this.isAllDistributor(distributorId)
+      ? { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') }
+      : {};
+    const where: any = { ...distWhere };
+    const parsedStartDate = this.parseOptionalDate(startDate, 'startDate');
+    const parsedEndDate = this.parseOptionalDate(endDate, 'endDate');
+    if (parsedStartDate || parsedEndDate) {
       const createdAt: any = {};
-      if (startDate) createdAt.gte = new Date(startDate);
-      if (endDate) createdAt.lte = new Date(endDate);
+      if (parsedStartDate) createdAt.gte = parsedStartDate;
+      if (parsedEndDate) createdAt.lte = parsedEndDate;
       where.createdAt = createdAt;
     }
 
@@ -334,7 +392,7 @@ export class SalesOrderRepository {
       }),
       this.prisma.invoice.aggregate({
         where: {
-          distributorId: BigInt(distributorId),
+          ...distWhere,
           status: { in: ['PAID', 'PARTIALLY_PAID'] },
         },
         _sum: {
