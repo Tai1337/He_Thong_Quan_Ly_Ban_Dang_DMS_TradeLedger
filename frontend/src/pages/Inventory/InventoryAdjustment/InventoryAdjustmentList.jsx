@@ -17,9 +17,12 @@ import {
   rejectInventoryAdjustment,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import SearchableSelect from '../../../components/Common/SearchableSelect';
 import './InventoryAdjustmentList.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const TYPE_META = {
   STATUS_CHANGE: { label: 'Tách / Đổi trạng thái lô', color: 'blue' },
@@ -37,7 +40,10 @@ const STATUS_META = {
 export default function InventoryAdjustmentList({ user }) {
   const { notify, confirm } = useNotification();
   const [searchParams] = useSearchParams();
-  const isAdmin = user?.roleCode === 'ADMIN';
+  const currentUser = user || getCurrentUser();
+  const roleCode = String(currentUser?.roleCode || '').toUpperCase();
+  const isAdmin = roleCode === 'ADMIN';
+  const canCreateAdjustment = WMS_WRITE_ROLES.includes(roleCode);
 
   const [warehouses, setWarehouses] = useState([]);
   const [rows, setRows] = useState([]);
@@ -46,7 +52,9 @@ export default function InventoryAdjustmentList({ user }) {
   const [filterStatus, setFilterStatus] = useState('ALL');
 
   // Create modal
-  const [modalOpen, setModalOpen] = useState(() => Boolean(searchParams.get('lotId')));
+  const [modalOpen, setModalOpen] = useState(
+    () => canCreateAdjustment && Boolean(searchParams.get('lotId')),
+  );
   const [whLots, setWhLots] = useState([]);
   const [form, setForm] = useState({
     warehouseId: searchParams.get('warehouseId') || '',
@@ -195,9 +203,11 @@ export default function InventoryAdjustmentList({ user }) {
           <button type="button" className="dms-btn dms-btn-outline" onClick={loadList}>
             <RefreshCw size={14} /> Làm mới
           </button>
-          <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
-            <Plus size={15} /> Lập Phiếu Điều Chỉnh
-          </button>
+          {canCreateAdjustment && (
+            <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
+              <Plus size={15} /> Lập Phiếu Điều Chỉnh
+            </button>
+          )}
         </div>
       </div>
 

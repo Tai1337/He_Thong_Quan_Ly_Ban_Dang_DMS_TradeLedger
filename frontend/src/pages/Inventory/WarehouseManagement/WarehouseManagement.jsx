@@ -22,9 +22,12 @@ import {
   updateWmsWarehouse,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import LocationPickerMap from '../../../components/Map/LocationPickerMap';
 import './WarehouseManagement.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const WAREHOUSE_TYPE_META = {
   SALES: { label: 'Kho Hàng Bán (Available)', short: 'Hàng bán', color: 'blue', icon: Package },
@@ -48,8 +51,12 @@ const EMPTY_FORM = {
   autoInitStandardZones: true,
 };
 
-export default function WarehouseManagement() {
+export default function WarehouseManagement({ user }) {
   const { notify } = useNotification();
+  const currentUser = user || getCurrentUser();
+  const canManageWarehouse = WMS_WRITE_ROLES.includes(
+    String(currentUser?.roleCode || '').toUpperCase(),
+  );
   const [warehouses, setWarehouses] = useState([]);
   const [logical, setLogical] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -151,10 +158,12 @@ export default function WarehouseManagement() {
             <RefreshCw size={14} />
             <span>Làm mới</span>
           </button>
-          <button type="button" className="dms-btn dms-btn-steel" onClick={openCreateModal}>
-            <Plus size={15} />
-            <span>Thêm Kho Mới</span>
-          </button>
+          {canManageWarehouse && (
+            <button type="button" className="dms-btn dms-btn-steel" onClick={openCreateModal}>
+              <Plus size={15} />
+              <span>Thêm Kho Mới</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -415,13 +424,15 @@ export default function WarehouseManagement() {
                         >
                           <Grid size={13} /> Sơ đồ 2D
                         </Link>
-                        <button
-                          type="button"
-                          className="wm-btn-sm"
-                          onClick={() => openEditModal(wh)}
-                        >
-                          <Edit3 size={13} /> Sửa
-                        </button>
+                        {canManageWarehouse && (
+                          <button
+                            type="button"
+                            className="wm-btn-sm"
+                            onClick={() => openEditModal(wh)}
+                          >
+                            <Edit3 size={13} /> Sửa
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

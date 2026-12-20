@@ -502,10 +502,13 @@ export class AuthService {
       resolvedDistributorId = dist.id;
     }
 
-    if (dto.password !== undefined && dto.password.trim().length < 6) {
-      throw new BadRequestException('Mật khẩu phải có tối thiểu 6 ký tự');
+    if (dto.password !== undefined && dto.password !== null) {
+      if (typeof dto.password !== 'string' || dto.password.trim().length < 6) {
+        throw new BadRequestException('Mật khẩu phải có tối thiểu 6 ký tự');
+      }
     }
-    const defaultPass = dto.password !== undefined ? dto.password.trim() : '123456';
+    const defaultPass =
+      dto.password !== undefined && dto.password !== null ? dto.password.trim() : '123456';
     const passwordHash = await bcrypt.hash(defaultPass, this.saltRounds);
 
     const user = await this.prisma.user.create({
@@ -587,7 +590,10 @@ export class AuthService {
       distributorId: resolvedDistributorId,
     };
 
-    if (dto.password && dto.password.trim()) {
+    if (dto.password !== undefined && dto.password !== null && dto.password !== '') {
+      if (typeof dto.password !== 'string') {
+        throw new BadRequestException('Mật khẩu mới phải có tối thiểu 6 ký tự');
+      }
       const trimmedPass = dto.password.trim();
       if (trimmedPass.length < 6) {
         throw new BadRequestException('Mật khẩu mới phải có tối thiểu 6 ký tự');

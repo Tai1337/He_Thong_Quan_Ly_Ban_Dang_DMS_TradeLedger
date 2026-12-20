@@ -112,7 +112,7 @@ export class NotificationService {
       where.isRead = false;
     }
 
-    const [items, total, unreadCount] = await Promise.all([
+    const [items, total, totalAll, unreadCount] = await Promise.all([
       this.prisma.notification.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -125,6 +125,11 @@ export class NotificationService {
         },
       }),
       this.prisma.notification.count({ where }),
+      query.unread === 'true'
+        ? this.prisma.notification.count({
+            where: { receiverId: BigInt(userId) },
+          })
+        : Promise.resolve(null),
       this.prisma.notification.count({
         where: { receiverId: BigInt(userId), isRead: false },
       }),
@@ -133,6 +138,7 @@ export class NotificationService {
     return {
       data: items.map((item) => this.serialize(item)),
       total,
+      totalAll: totalAll ?? total,
       unreadCount,
       page,
       limit,

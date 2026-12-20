@@ -101,6 +101,17 @@ const UserManagement = () => {
     Promise.resolve().then(() => loadUsers());
   }, [loadUsers]);
 
+  useEffect(() => {
+    if (!isModalOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen]);
+
   const selectedRole = useMemo(
     () => roles.find((r) => String(r.id) === String(formData.roleId)),
     [roles, formData.roleId],
@@ -151,7 +162,7 @@ const UserManagement = () => {
       setFormError('Mật khẩu khởi tạo phải có tối thiểu 6 ký tự');
       return;
     }
-    if (editingUser && formData.password.trim() && formData.password.trim().length < 6) {
+    if (editingUser && formData.password.length > 0 && formData.password.trim().length < 6) {
       setFormError('Mật khẩu mới phải có tối thiểu 6 ký tự');
       return;
     }

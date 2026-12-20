@@ -92,6 +92,17 @@ const DistributorManagement = () => {
     return () => window.removeEventListener('dms:distributor-changed', onSwitch);
   }, []);
 
+  useEffect(() => {
+    if (!isModalOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     loadData();

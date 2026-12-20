@@ -10,12 +10,26 @@ import {
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PageHeader, StatusBadge, DataTable } from '../../components/shared';
+import { getActiveDistributorId, isAdminUser } from '../../utils/activeDistributor';
 import '../Inventory/InventoryCount/InventoryCountList.css';
 import './WarehouseDashboard.css';
 
 const WarehouseDashboard = ({ user }) => {
   const navigate = useNavigate();
-  const distributorId = user?.distributorId || 1;
+  const [selectedAdminDistId, setSelectedAdminDistId] = useState(() => getActiveDistributorId());
+  const isAdmin = isAdminUser(user);
+  const distributorId = isAdmin
+    ? selectedAdminDistId
+    : String(user?.distributorId || getActiveDistributorId());
+
+  useEffect(() => {
+    const onDistributorChanged = (event) => {
+      const nextDistId = event?.detail?.distributorId || getActiveDistributorId();
+      setSelectedAdminDistId(String(nextDistId));
+    };
+    window.addEventListener('dms:distributor-changed', onDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', onDistributorChanged);
+  }, []);
 
   const [loading, setLoading] = useState(true);
   const [counts, setCounts] = useState([]);

@@ -18,9 +18,12 @@ import {
   rejectStockTransfer,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import SearchableSelect from '../../../components/Common/SearchableSelect';
 import './StockTransferList.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const TRANSFER_TYPE_LABELS = {
   INTERNAL_LOCATION: 'Đổi vị trí Pallet',
@@ -31,14 +34,19 @@ const TRANSFER_TYPE_LABELS = {
 export default function StockTransferList({ user }) {
   const { notify, confirm } = useNotification();
   const [searchParams] = useSearchParams();
-  const isAdmin = user?.roleCode === 'ADMIN';
+  const currentUser = user || getCurrentUser();
+  const roleCode = String(currentUser?.roleCode || '').toUpperCase();
+  const isAdmin = roleCode === 'ADMIN';
+  const canCreateTransfer = WMS_WRITE_ROLES.includes(roleCode);
 
   const [warehouses, setWarehouses] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('ALL');
 
-  const [modalOpen, setModalOpen] = useState(() => Boolean(searchParams.get('lotId')));
+  const [modalOpen, setModalOpen] = useState(
+    () => canCreateTransfer && Boolean(searchParams.get('lotId')),
+  );
   const [sourceLots, setSourceLots] = useState([]);
   const [destSlots, setDestSlots] = useState([]);
   const [form, setForm] = useState({
@@ -213,9 +221,11 @@ export default function StockTransferList({ user }) {
           <button type="button" className="dms-btn dms-btn-outline" onClick={loadList}>
             <RefreshCw size={14} /> Làm mới
           </button>
-          <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
-            <Plus size={15} /> Lập Phiếu Điều Chuyển
-          </button>
+          {canCreateTransfer && (
+            <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
+              <Plus size={15} /> Lập Phiếu Điều Chuyển
+            </button>
+          )}
         </div>
       </div>
 

@@ -11,13 +11,59 @@ import { Button } from '../../components/ui/button';
 import { PageHeader, FilterToolbar, StatusBadge, DataTable } from '../../components/shared';
 import '../Inventory/InventoryCount/InventoryCountList.css';
 
-const WarehouseNotifications = () => {
+const ROLE_NOTIFICATION_META = {
+  WAREHOUSE_KEEPER: {
+    breadcrumb: 'DMS-NPP TradeLedger / Thủ kho / Thông báo',
+    description:
+      'Theo dõi thông báo phiếu kiểm kê được giao, phản hồi duyệt/từ chối và yêu cầu xuất kho.',
+  },
+  ADMIN: {
+    breadcrumb: 'DMS-NPP TradeLedger / Quản trị hệ thống / Thông báo',
+    description:
+      'Theo dõi thông báo phê duyệt đơn mua (PO), kiểm kê kho, điều chỉnh/điều chuyển kho, thu hồi KM và đăng ký khách hàng.',
+  },
+  ACCOUNTANT: {
+    breadcrumb: 'DMS-NPP TradeLedger / Kế toán NPP / Thông báo',
+    description:
+      'Theo dõi thông báo đơn mua hàng (PO), phiếu kiểm kê, đối soát công nợ và hồ sơ thu hồi khuyến mãi.',
+  },
+  SALES: {
+    breadcrumb: 'DMS-NPP TradeLedger / Kinh doanh (NVBH) / Thông báo',
+    description:
+      'Theo dõi thông báo đơn bán hàng (SO), tình trạng giao nhận và các cập nhật chương trình khuyến mãi.',
+  },
+  DRIVER: {
+    breadcrumb: 'DMS-NPP TradeLedger / Giao nhận (NVGH) / Thông báo',
+    description:
+      'Theo dõi thông báo chuyến xe được phân công, cập nhật lộ trình giao hàng và đối soát COD.',
+  },
+};
+
+const DEFAULT_NOTIFICATION_META = {
+  breadcrumb: 'DMS-NPP TradeLedger / Thông báo',
+  description: 'Theo dõi toàn bộ thông báo nghiệp vụ và cập nhật trạng thái xử lý của tài khoản.',
+};
+
+const WarehouseNotifications = ({ user }) => {
   const navigate = useNavigate();
   const { notify } = useNotification();
 
+  const currentUser = user || (() => {
+    try {
+      const saved = localStorage.getItem('current_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const roleCode = String(currentUser?.roleCode || '').toUpperCase();
+  const pageMeta = ROLE_NOTIFICATION_META[roleCode] || DEFAULT_NOTIFICATION_META;
+
   const [notifications, setNotifications] = useState([]);
+  const [totalAllCount, setTotalAllCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [markingAll, setMarkingAll] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
   const [syncTime, setSyncTime] = useState('');
@@ -29,8 +75,17 @@ const WarehouseNotifications = () => {
         unread: activeTab === 'unread' ? 'true' : undefined,
         limit: 50,
       });
-      setNotifications(res?.data || []);
-      setUnreadCount(res?.unreadCount ?? 0);
+      const list = res?.data || [];
+      const nextUnread = res?.unreadCount ?? 0;
+      setNotifications(list);
+      setUnreadCount(nextUnread);
+      if (activeTab === 'all') {
+        setTotalAllCount(res?.total ?? list.length);
+      } else if (typeof res?.totalAll === 'number') {
+        setTotalAllCount(res.totalAll);
+      } else {
+        setTotalAllCount((prev) => Math.max(prev, res?.total ?? list.length, nextUnread));
+      }
       const now = new Date();
       setSyncTime(
         `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} ${now.getHours() >= 12 ? 'CH' : 'SA'}`,
@@ -47,13 +102,18 @@ const WarehouseNotifications = () => {
   }, [fetchNotifications]);
 
   const handleMarkAllRead = async () => {
+    if (markingAll || unreadCount === 0) return;
+    setMarkingAll(true);
     try {
       await markAllNotificationsRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
+      window.dispatchEvent(new CustomEvent('dms:notifications-updated'));
       notify.success('Đã đánh dấu tất cả thông báo là đã đọc');
     } catch (err) {
       notify.error(err.message || 'Lỗi khi cập nhật thông báo');
+    } finally {
+      setMarkingAll(false);
     }
   };
 
@@ -65,6 +125,7 @@ const WarehouseNotifications = () => {
           prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)),
         );
         setUnreadCount((prev) => Math.max(0, prev - 1));
+        window.dispatchEvent(new CustomEvent('dms:notifications-updated'));
       }
     } catch {
       // ignore
@@ -75,8 +136,8 @@ const WarehouseNotifications = () => {
   };
 
   const filtered = notifications.filter((n) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
     return (
       (n.title && n.title.toLowerCase().includes(q)) ||
       (n.body && n.body.toLowerCase().includes(q))
@@ -122,40 +183,52 @@ const WarehouseNotifications = () => {
       title: 'THAO TÁC',
       key: 'actions',
       align: 'right',
-      render: (_, row) => (
-        <button
-          type="button"
-          className="erp-action-link"
-          onClick={() => handleClickItem(row)}
-        >
-          Mở liên kết
-        </button>
-      ),
+      render: (_, row) =>
+        row.navigateTo ? (
+          <button
+            type="button"
+            className="erp-action-link"
+            onClick={() => handleClickItem(row)}
+          >
+            Mở liên kết
+          </button>
+        ) : !row.isRead ? (
+          <button
+            type="button"
+            className="erp-action-link"
+            onClick={() => handleClickItem(row)}
+          >
+            Đánh dấu đã đọc
+          </button>
+        ) : (
+          <span className="erp-author-text">—</span>
+        ),
     },
   ];
 
   return (
     <div className="inventory-count-erp-page">
       <PageHeader
-        breadcrumb="DMS-NPP TradeLedger / Thủ kho / Thông báo"
+        breadcrumb={pageMeta.breadcrumb}
         title="Trung Tâm Thông Báo"
         badge="Realtime"
-        description="Theo dõi thông báo phiếu kiểm kê được giao, phản hồi duyệt/từ chối và yêu cầu xuất kho."
+        description={pageMeta.description}
         actions={
           <Button
             variant="outline"
             onClick={handleMarkAllRead}
+            disabled={markingAll || unreadCount === 0}
             className="btn-erp-header-action"
           >
             <CheckCheck size={16} />
-            <span>Đánh dấu tất cả đã đọc</span>
+            <span>{markingAll ? 'Đang cập nhật...' : 'Đánh dấu tất cả đã đọc'}</span>
           </Button>
         }
       />
 
       <FilterToolbar
         tabs={[
-          { id: 'all', label: 'Tất cả thông báo', count: notifications.length },
+          { id: 'all', label: 'Tất cả thông báo', count: totalAllCount },
           { id: 'unread', label: 'Chưa đọc', count: unreadCount, variant: 'primary' },
         ]}
         activeTab={activeTab}

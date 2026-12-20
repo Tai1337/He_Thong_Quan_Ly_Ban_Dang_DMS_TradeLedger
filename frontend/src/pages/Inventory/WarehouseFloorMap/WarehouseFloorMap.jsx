@@ -38,7 +38,11 @@ import {
   updateWarehouseZone,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import './WarehouseFloorMap.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
+const WMS_ADMIN_SLOT_ROLES = ['ADMIN', 'WAREHOUSE_KEEPER'];
 
 const ZONE_PURPOSE_LABELS = {
   AVAILABLE: 'Hàng Bán (Available)',
@@ -57,9 +61,13 @@ const ZONE_PURPOSE_SHORT = {
 const formatNum = (v) =>
   new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(Number(v) || 0);
 
-export default function WarehouseFloorMap() {
+export default function WarehouseFloorMap({ user }) {
   const { notify, confirm } = useNotification();
   const [searchParams, setSearchParams] = useSearchParams();
+  const currentUser = user || getCurrentUser();
+  const roleCode = String(currentUser?.roleCode || '').toUpperCase();
+  const canManageLayout = WMS_WRITE_ROLES.includes(roleCode);
+  const canAdminSlotOrDeleteZone = WMS_ADMIN_SLOT_ROLES.includes(roleCode);
 
   const [warehouses, setWarehouses] = useState([]);
   const [selectedWhId, setSelectedWhId] = useState(() => searchParams.get('warehouseId') || '');
@@ -298,6 +306,7 @@ export default function WarehouseFloorMap() {
 
   const handleDropOnSlot = (e, slot, zone) => {
     e.preventDefault();
+    if (!canManageLayout) return;
     const raw = e.dataTransfer.getData('application/json');
     if (!raw) return;
     try {
@@ -476,14 +485,16 @@ export default function WarehouseFloorMap() {
           >
             <RefreshCw size={14} /> Làm mới
           </button>
-          <button
-            type="button"
-            className="dms-btn dms-btn-steel"
-            onClick={() => setZoneModalOpen(true)}
-            disabled={!selectedWhId}
-          >
-            <Plus size={15} /> Thêm Khu Vực
-          </button>
+          {canManageLayout && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-steel"
+              onClick={() => setZoneModalOpen(true)}
+              disabled={!selectedWhId}
+            >
+              <Plus size={15} /> Thêm Khu Vực
+            </button>
+          )}
         </div>
       </div>
 
@@ -672,23 +683,25 @@ export default function WarehouseFloorMap() {
               <span>
                 Bấm nút bên dưới để tự động dựng nhanh Mặt bằng Chuẩn 1 Kho Vật Lý gồm 5 khu logic (Khu A, Khu B, Khu KM/POSM, Khu Cách Ly, Khu Cửa Xuất).
               </span>
-              <div className="wfm-empty-actions">
-                <button
-                  type="button"
-                  className="dms-btn dms-btn-steel"
-                  disabled={placingBusy}
-                  onClick={handleInitStandardZones}
-                >
-                  <Sparkles size={15} /> Khởi tạo Mặt bằng Chuẩn (5 Khu • 58 Pallet)
-                </button>
-                <button
-                  type="button"
-                  className="dms-btn dms-btn-outline"
-                  onClick={() => setZoneModalOpen(true)}
-                >
-                  <Plus size={15} /> Tự tạo Khu thủ công
-                </button>
-              </div>
+              {canManageLayout && (
+                <div className="wfm-empty-actions">
+                  <button
+                    type="button"
+                    className="dms-btn dms-btn-steel"
+                    disabled={placingBusy}
+                    onClick={handleInitStandardZones}
+                  >
+                    <Sparkles size={15} /> Khởi tạo Mặt bằng Chuẩn (5 Khu • 58 Pallet)
+                  </button>
+                  <button
+                    type="button"
+                    className="dms-btn dms-btn-outline"
+                    onClick={() => setZoneModalOpen(true)}
+                  >
+                    <Plus size={15} /> Tự tạo Khu thủ công
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             visibleZones.map((zone) => {
@@ -717,26 +730,34 @@ export default function WarehouseFloorMap() {
                       <span className={`wfm-zone-purpose purpose-${String(zone.zonePurpose).toLowerCase()}`}>
                         {ZONE_PURPOSE_LABELS[zone.zonePurpose] || zone.zonePurpose}
                       </span>
-                      <button
-                        type="button"
-                        className={`wfm-rule-pill ${zone.allowMixedSku ? 'mixed' : 'pure'}`}
-                        onClick={() => handleToggleZoneMixed(zone)}
-                        title="Bấm để chuyển đổi quy tắc Pure Pallet (1 SKU × 1 Lô) / Mixed Pallet"
-                      >
-                        {zone.allowMixedSku ? 'Mixed Pallet' : 'Pure Pallet (1 SKU × 1 Lô)'}
-                      </button>
+                      {canManageLayout ? (
+                        <button
+                          type="button"
+                          className={`wfm-rule-pill ${zone.allowMixedSku ? 'mixed' : 'pure'}`}
+                          onClick={() => handleToggleZoneMixed(zone)}
+                          title="Bấm để chuyển đổi quy tắc Pure Pallet (1 SKU × 1 Lô) / Mixed Pallet"
+                        >
+                          {zone.allowMixedSku ? 'Mixed Pallet' : 'Pure Pallet (1 SKU × 1 Lô)'}
+                        </button>
+                      ) : (
+                        <span className={`wfm-rule-pill ${zone.allowMixedSku ? 'mixed' : 'pure'}`}>
+                          {zone.allowMixedSku ? 'Mixed Pallet' : 'Pure Pallet (1 SKU × 1 Lô)'}
+                        </span>
+                      )}
                       <span className="wfm-zone-occ">
                         {occupiedInZone}/{zone.slots.length} ô
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="wfm-zone-del-btn"
-                      onClick={() => handleDeleteZone(zone)}
-                      title="Xóa khu vực này"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {canAdminSlotOrDeleteZone && (
+                      <button
+                        type="button"
+                        className="wfm-zone-del-btn"
+                        onClick={() => handleDeleteZone(zone)}
+                        title="Xóa khu vực này"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
 
                   <div className="wfm-rows-stack">
@@ -982,7 +1003,7 @@ export default function WarehouseFloorMap() {
                 <Box size={15} />{' '}
                 {selectedSlot ? `Pallet ${selectedSlot.code}` : 'Chọn 1 khối Pallet trên sơ đồ'}
               </strong>
-              {selectedSlot && (
+              {selectedSlot && canAdminSlotOrDeleteZone && (
                 <button
                   type="button"
                   className="wfm-lock-btn"
@@ -1009,23 +1030,25 @@ export default function WarehouseFloorMap() {
                       <strong>{selectedSlot.freeCartons} thùng</strong>
                     </small>
                   </div>
-                  <div className="wfm-cap-editor">
-                    <input
-                      type="number"
-                      min="1"
-                      max="500"
-                      value={editingMaxCartons}
-                      onChange={(e) => setEditingMaxCartons(e.target.value)}
-                      title="Sức chứa tối đa (thùng)"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleSaveSlotCapacity(selectedSlot)}
-                      title="Lưu sức chứa pallet"
-                    >
-                      Lưu
-                    </button>
-                  </div>
+                  {canAdminSlotOrDeleteZone && (
+                    <div className="wfm-cap-editor">
+                      <input
+                        type="number"
+                        min="1"
+                        max="500"
+                        value={editingMaxCartons}
+                        onChange={(e) => setEditingMaxCartons(e.target.value)}
+                        title="Sức chứa tối đa (thùng)"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveSlotCapacity(selectedSlot)}
+                        title="Lưu sức chứa pallet"
+                      >
+                        Lưu
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {selectedSlot.lots?.length === 0 ? (
@@ -1038,8 +1061,9 @@ export default function WarehouseFloorMap() {
                       <div
                         key={`${selectedSlot.id}-${lot.id}`}
                         className="wfm-lot-card"
-                        draggable
-                        onDragStart={(e) =>
+                        draggable={canManageLayout}
+                        onDragStart={(e) => {
+                          if (!canManageLayout) return;
                           e.dataTransfer.setData(
                             'application/json',
                             JSON.stringify({
@@ -1056,8 +1080,8 @@ export default function WarehouseFloorMap() {
                               fromCode: selectedSlot.code,
                               fromPalletSlotId: selectedSlot.id,
                             }),
-                          )
-                        }
+                          );
+                        }}
                       >
                         <div className="wfm-lot-top">
                           <strong>{lot.sku}</strong>
@@ -1097,40 +1121,42 @@ export default function WarehouseFloorMap() {
                             ))}
                           </div>
                         )}
-                        <div className="wfm-lot-actions">
-                          <button
-                            type="button"
-                            className="wfm-move-lot-btn"
-                            disabled={placingBusy}
-                            onClick={() =>
-                              setMovingLot({
-                                id: lot.id,
-                                lotNumber: lot.lotNumber,
-                                sku: lot.sku,
-                                productName: lot.productName,
-                                unit: lot.unit,
-                                retailUnit: lot.retailUnit,
-                                conversionRate: lot.conversionRate,
-                                availableToMove: lot.placedQty,
-                                qtyBig: lot.qtyBig,
-                                qtySmall: lot.qtySmall,
-                                fromCode: selectedSlot.code,
-                                fromPalletSlotId: selectedSlot.id,
-                              })
-                            }
-                          >
-                            <ArrowRightLeft size={12} /> Chuyển / Tách
-                          </button>
-                          <button
-                            type="button"
-                            className="wfm-unplace-btn"
-                            disabled={placingBusy}
-                            onClick={() => handleUnplaceLot(lot, selectedSlot)}
-                            title="Rút về danh sách chờ xếp (Dock)"
-                          >
-                            <Undo2 size={12} /> Rút về Dock
-                          </button>
-                        </div>
+                        {canManageLayout && (
+                          <div className="wfm-lot-actions">
+                            <button
+                              type="button"
+                              className="wfm-move-lot-btn"
+                              disabled={placingBusy}
+                              onClick={() =>
+                                setMovingLot({
+                                  id: lot.id,
+                                  lotNumber: lot.lotNumber,
+                                  sku: lot.sku,
+                                  productName: lot.productName,
+                                  unit: lot.unit,
+                                  retailUnit: lot.retailUnit,
+                                  conversionRate: lot.conversionRate,
+                                  availableToMove: lot.placedQty,
+                                  qtyBig: lot.qtyBig,
+                                  qtySmall: lot.qtySmall,
+                                  fromCode: selectedSlot.code,
+                                  fromPalletSlotId: selectedSlot.id,
+                                })
+                              }
+                            >
+                              <ArrowRightLeft size={12} /> Chuyển / Tách
+                            </button>
+                            <button
+                              type="button"
+                              className="wfm-unplace-btn"
+                              disabled={placingBusy}
+                              onClick={() => handleUnplaceLot(lot, selectedSlot)}
+                              title="Rút về danh sách chờ xếp (Dock)"
+                            >
+                              <Undo2 size={12} /> Rút về Dock
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1145,7 +1171,7 @@ export default function WarehouseFloorMap() {
               <strong>
                 <Package size={15} /> Chờ xếp Pallet ({floorMap?.unplacedLots?.length || 0} lô)
               </strong>
-              {(floorMap?.unplacedLots?.length || 0) > 0 && (
+              {canManageLayout && (floorMap?.unplacedLots?.length || 0) > 0 && (
                 <button
                   type="button"
                   className="wfm-auto-all-btn"
@@ -1167,8 +1193,9 @@ export default function WarehouseFloorMap() {
                   <div
                     key={lot.id}
                     className={`wfm-unplaced-item ${movingLot?.id === lot.id && !movingLot?.fromPalletSlotId ? 'picking' : ''}`}
-                    draggable
-                    onDragStart={(e) =>
+                    draggable={canManageLayout}
+                    onDragStart={(e) => {
+                      if (!canManageLayout) return;
                       e.dataTransfer.setData(
                         'application/json',
                         JSON.stringify({
@@ -1185,8 +1212,8 @@ export default function WarehouseFloorMap() {
                           fromCode: null,
                           fromPalletSlotId: null,
                         }),
-                      )
-                    }
+                      );
+                    }}
                   >
                     <div className="wfm-unp-info">
                       <div className="wfm-unp-head">
@@ -1206,39 +1233,41 @@ export default function WarehouseFloorMap() {
                         </div>
                       )}
                     </div>
-                    <div className="wfm-unp-btns">
-                      <button
-                        type="button"
-                        className="wfm-auto-one-btn"
-                        disabled={placingBusy}
-                        onClick={() => handleAutoPutAway(lot.id)}
-                        title="Tự động chia & xếp lô này lên pallet trống"
-                      >
-                        <Wand2 size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        className="wfm-putaway-btn"
-                        onClick={() =>
-                          setMovingLot({
-                            id: lot.id,
-                            lotNumber: lot.lotNumber,
-                            sku: lot.sku,
-                            productName: lot.productName,
-                            unit: lot.unit,
-                            retailUnit: lot.retailUnit,
-                            conversionRate: lot.conversionRate,
-                            availableToMove: lot.unplacedQty,
-                            qtyBig: lot.qtyBig,
-                            qtySmall: lot.qtySmall,
-                            fromCode: null,
-                            fromPalletSlotId: null,
-                          })
-                        }
-                      >
-                        Xếp vào
-                      </button>
-                    </div>
+                    {canManageLayout && (
+                      <div className="wfm-unp-btns">
+                        <button
+                          type="button"
+                          className="wfm-auto-one-btn"
+                          disabled={placingBusy}
+                          onClick={() => handleAutoPutAway(lot.id)}
+                          title="Tự động chia & xếp lô này lên pallet trống"
+                        >
+                          <Wand2 size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          className="wfm-putaway-btn"
+                          onClick={() =>
+                            setMovingLot({
+                              id: lot.id,
+                              lotNumber: lot.lotNumber,
+                              sku: lot.sku,
+                              productName: lot.productName,
+                              unit: lot.unit,
+                              retailUnit: lot.retailUnit,
+                              conversionRate: lot.conversionRate,
+                              availableToMove: lot.unplacedQty,
+                              qtyBig: lot.qtyBig,
+                              qtySmall: lot.qtySmall,
+                              fromCode: null,
+                              fromPalletSlotId: null,
+                            })
+                          }
+                        >
+                          Xếp vào
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}

@@ -92,6 +92,16 @@ export default function SalesReturnList({ user }) {
       notify.error('Vui lòng chọn Đại lý, Sản phẩm và Kho cách ly tiếp nhận');
       return;
     }
+    if (form.resolutionType === 'EXCHANGE' && !form.salesWarehouseId) {
+      notify.error('Vui lòng chọn Kho bán xuất hàng đổi mới');
+      return;
+    }
+    const qtyBigNum = Number(form.qtyBig) || 0;
+    const qtySmallNum = Number(form.qtySmall) || 0;
+    if (qtyBigNum < 0 || qtySmallNum < 0 || (qtyBigNum <= 0 && qtySmallNum <= 0)) {
+      notify.error('Vui lòng nhập số lượng thu hồi (Chẵn hoặc Lẻ) lớn hơn 0');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await createSalesReturn({
@@ -105,8 +115,8 @@ export default function SalesReturnList({ user }) {
             productId: form.productId,
             lotNumber: form.lotNumber || `RET-${Date.now().toString().slice(-5)}`,
             condition: form.condition,
-            qtyBig: Number(form.qtyBig) || 0,
-            qtySmall: Number(form.qtySmall) || 0,
+            qtyBig: qtyBigNum,
+            qtySmall: qtySmallNum,
           },
         ],
       });
@@ -302,8 +312,19 @@ export default function SalesReturnList({ user }) {
                   </select>
                 </label>
 
-                {form.resolutionType === 'EXCHANGE' ? (
-                  <label className="sr-field">
+                <label className="sr-field">
+                  <span>Tình trạng hàng thu hồi</span>
+                  <select
+                    value={form.condition}
+                    onChange={(e) => setForm((p) => ({ ...p, condition: e.target.value }))}
+                  >
+                    <option value="DEFECTIVE">Rách vỡ / Hư hỏng (DEFECTIVE)</option>
+                    <option value="EXPIRED">Quá hạn sử dụng (EXPIRED)</option>
+                  </select>
+                </label>
+
+                {form.resolutionType === 'EXCHANGE' && (
+                  <label className="sr-field sr-span-2">
                     <span>Kho bán xuất hàng đổi mới *</span>
                     <select
                       value={form.salesWarehouseId}
@@ -316,17 +337,6 @@ export default function SalesReturnList({ user }) {
                             [{w.code}] {w.name}
                           </option>
                         ))}
-                    </select>
-                  </label>
-                ) : (
-                  <label className="sr-field">
-                    <span>Tình trạng hàng thu hồi</span>
-                    <select
-                      value={form.condition}
-                      onChange={(e) => setForm((p) => ({ ...p, condition: e.target.value }))}
-                    >
-                      <option value="DEFECTIVE">Rách vỡ / Hư hỏng (DEFECTIVE)</option>
-                      <option value="EXPIRED">Quá hạn sử dụng (EXPIRED)</option>
                     </select>
                   </label>
                 )}

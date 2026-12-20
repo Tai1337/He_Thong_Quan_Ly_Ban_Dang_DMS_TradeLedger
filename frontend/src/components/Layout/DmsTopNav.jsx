@@ -318,9 +318,11 @@ export default function DmsTopNav({ user, onLogout }) {
       }
     };
     window.addEventListener('dms:notification', onRealtimeNotif);
+    window.addEventListener('dms:notifications-updated', fetchTopNotifications);
     return () => {
       clearInterval(timer);
       window.removeEventListener('dms:notification', onRealtimeNotif);
+      window.removeEventListener('dms:notifications-updated', fetchTopNotifications);
     };
   }, [currentUser, fetchTopNotifications]);
 
@@ -564,6 +566,23 @@ export default function DmsTopNav({ user, onLogout }) {
                       </div>
                     ))
                   )}
+                </div>
+                <div className="dms-notif-footer">
+                  <button
+                    type="button"
+                    className="dms-notif-view-all-btn"
+                    onClick={() => {
+                      setIsNotifOpen(false);
+                      navigate(
+                        currentUser?.roleCode === 'WAREHOUSE_KEEPER'
+                          ? '/warehouse/notifications'
+                          : '/notifications',
+                      );
+                    }}
+                  >
+                    <span>Xem tất cả thông báo</span>
+                    <ChevronRight size={14} />
+                  </button>
                 </div>
               </div>
             )}

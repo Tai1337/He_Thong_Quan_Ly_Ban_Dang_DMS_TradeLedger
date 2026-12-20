@@ -46,6 +46,10 @@ const Home = ({ user }) => {
   const canCreatePO = hasPermission(currentUser, 'purchase_orders:create');
   const canViewReports = hasPermission(currentUser, 'reports_finance:view');
 
+  const isAdmin = String(currentUser?.roleCode || '').toUpperCase() === 'ADMIN';
+  const distributorDisplay =
+    currentUser?.distributor?.code || (isAdmin ? 'HQ (Toàn hệ thống)' : 'N/A');
+
   return (
     <div className="dms-home-container">
       {/* 1. Welcome Strip */}
@@ -57,7 +61,7 @@ const Home = ({ user }) => {
           <div>
             <h2>Xin chào, {currentUser?.fullName || currentUser?.username || 'Thành viên NPP'}</h2>
             <p>
-              Mã NPP: <strong>{currentUser?.distributor?.code || 'INK.AD.NPP-TEST.01'}</strong> · Vai trò:{' '}
+              Mã NPP: <strong>{distributorDisplay}</strong> · Vai trò:{' '}
               <span className="dms-home-role-badge">
                 {currentUser?.roleName || currentUser?.roleCode || 'NHÂN VIÊN'}
               </span>

@@ -15,14 +15,14 @@ export const useInventoryRpt083 = (initialFilters = {}) => {
   
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
 
-  // Fetch Master Data on mount
+  // Fetch Master Data on mount / distributor change
   useEffect(() => {
     const fetchMasterData = async () => {
       try {
         const whs = await getWarehouses(initialFilters.distributorId);
-        setWarehouses(whs);
+        setWarehouses(Array.isArray(whs) ? whs : whs?.data || []);
       } catch (err) {
-        console.error("Lỗi tải danh sách kho:", err);
+        console.error('Lỗi tải danh sách kho:', err);
       }
     };
     fetchMasterData();
@@ -53,10 +53,10 @@ export const useInventoryRpt083 = (initialFilters = {}) => {
     Promise.resolve().then(() => fetchData(appliedFilters));
   }, [fetchData, appliedFilters]);
 
-  const applyFilters = (newFilters) => {
-    setPagination(prev => ({ ...prev, page: 1 }));
+  const applyFilters = useCallback((newFilters) => {
+    setPagination((prev) => ({ ...prev, page: 1 }));
     setAppliedFilters(newFilters);
-  };
+  }, []);
   
   const setPage = (newPage) => {
     setPagination(prev => ({ ...prev, page: newPage }));
