@@ -27,10 +27,31 @@ import CancelCloseModal from '../PurchaseOrderList/CancelCloseModal';
 import PrintPurchaseOrderModal from '../PurchaseOrderList/PrintPurchaseOrderModal';
 import { useNotification } from '../../../components/Common/NotificationContext';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
-import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
+import { getActiveDistributorId, getCurrentUser, isAdminUser } from '../../../utils/activeDistributor';
+import { hasPermission } from '../../../utils/authPermission';
 import './PurchaseOrderDetail.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
+
+const PO_STATUS_LABELS = {
+  DRAFT: 'Nháp',
+  PENDING_APPROVAL: 'Chờ Admin duyệt',
+  WAITING_RECEIVE: 'Admin đã duyệt — Chờ hàng',
+  PARTIALLY_RECEIVED: 'Nhận một phần',
+  COMPLETED: 'Hoàn tất',
+  REJECTED: 'Không duyệt',
+  CANCELLED: 'Đã huỷ',
+};
+
+const getSavedComments = (orderId) => {
+  try {
+    const raw = localStorage.getItem(`po_comments_${orderId}`);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 const PurchaseOrderDetail = () => {
   const { id } = useParams();
@@ -52,10 +73,20 @@ const PurchaseOrderDetail = () => {
   // ERPNext Tab State
   const [activeTab, setActiveTab] = useState('details');
 
-  // Comments state
-  const [comments, setComments] = useState([]);
+  // Comments state (persisted per PO in localStorage)
+  const [comments, setComments] = useState(() => getSavedComments(id));
   const [newComment, setNewComment] = useState('');
   const [isFavorite, setIsFavorite] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) setComments(getSavedComments(id));
+    });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   // Modals
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
@@ -92,7 +123,16 @@ const PurchaseOrderDetail = () => {
     }));
   };
 
-  const isAdmin = isAdminUser();
+  const currentUser = getCurrentUser();
+  const isAdmin = isAdminUser(currentUser);
+  const canCreatePo = hasPermission(currentUser, 'purchase_orders:create');
+  const canSendPo = hasPermission(currentUser, 'purchase_orders:send') || canCreatePo;
+  const canCancelPo = hasPermission(currentUser, 'purchase_orders:cancel');
+  const canReceivePo = hasPermission(currentUser, 'purchase_orders:receive') || canCreatePo;
+  const canClosePo = hasPermission(currentUser, 'purchase_orders:discrepancy') || canCreatePo;
+  const currentAuthorName =
+    currentUser?.fullName || currentUser?.username || currentUser?.email || 'Người dùng';
+  const currentAuthorInitial = currentAuthorName.trim().charAt(0).toUpperCase() || 'U';
 
   const handleSendPO = async () => {
     const ok = await confirm({
@@ -134,15 +174,21 @@ const PurchaseOrderDetail = () => {
   const handleAddComment = (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
-    setComments(prev => [
-      ...prev,
-      {
-        id: Date.now(),
-        author: 'Administrator',
-        content: newComment.trim(),
-        createdAt: new Date().toISOString()
+    const nextComment = {
+      id: Date.now(),
+      author: currentAuthorName,
+      content: newComment.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    setComments((prev) => {
+      const next = [...prev, nextComment];
+      try {
+        localStorage.setItem(`po_comments_${id}`, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
       }
-    ]);
+      return next;
+    });
     setNewComment('');
   };
 
@@ -246,44 +292,52 @@ const PurchaseOrderDetail = () => {
               </button>
             </div>
 
-            <button
-              type="button"
-              className="erp-btn-secondary"
-              title="Nhân bản thành đơn mua mới"
-              onClick={() => navigate(`/purchase/purchase-orders/create?duplicateFrom=${order.id}`)}
-            >
-              <Copy size={15} />
-              <span>Nhân bản</span>
-            </button>
+            {canCreatePo && (
+              <button
+                type="button"
+                className="erp-btn-secondary"
+                title="Nhân bản thành đơn mua mới"
+                onClick={() => navigate(`/purchase/purchase-orders/create?duplicateFrom=${order.id}`)}
+              >
+                <Copy size={15} />
+                <span>Nhân bản</span>
+              </button>
+            )}
 
             {/* Quick Action Buttons */}
             {(order.status === 'DRAFT' || order.status === 'REJECTED') && (
               <>
-                <button 
-                  type="button" 
-                  className="erp-btn-secondary"
-                  onClick={() => navigate(`/purchase/purchase-orders/${order.id}/edit`)}
-                >
-                  Chỉnh sửa
-                </button>
-                <button 
-                  type="button" 
-                  className="erp-btn-primary"
-                  onClick={handleSendPO}
-                >
-                  <Send size={15} />
-                  <span>{order.status === 'REJECTED' ? 'Gửi Admin duyệt lại' : 'Gửi Admin duyệt đặt'}</span>
-                </button>
-                <button 
-                  type="button" 
-                  className="erp-btn-danger-outline"
-                  onClick={() => {
-                    setReasonActionType('CANCEL');
-                    setIsReasonModalOpen(true);
-                  }}
-                >
-                  Hủy đơn
-                </button>
+                {canCreatePo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-secondary"
+                    onClick={() => navigate(`/purchase/purchase-orders/${order.id}/edit`)}
+                  >
+                    Chỉnh sửa
+                  </button>
+                )}
+                {canSendPo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-primary"
+                    onClick={handleSendPO}
+                  >
+                    <Send size={15} />
+                    <span>{order.status === 'REJECTED' ? 'Gửi Admin duyệt lại' : 'Gửi Admin duyệt đặt'}</span>
+                  </button>
+                )}
+                {canCancelPo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-danger-outline"
+                    onClick={() => {
+                      setReasonActionType('CANCEL');
+                      setIsReasonModalOpen(true);
+                    }}
+                  >
+                    Hủy đơn
+                  </button>
+                )}
               </>
             )}
 
@@ -312,63 +366,73 @@ const PurchaseOrderDetail = () => {
                     </button>
                   </>
                 )}
-                <button
-                  type="button"
-                  className="erp-btn-danger-outline"
-                  onClick={() => {
-                    setReasonActionType('CANCEL');
-                    setIsReasonModalOpen(true);
-                  }}
-                >
-                  Hủy đơn
-                </button>
+                {canCancelPo && (
+                  <button
+                    type="button"
+                    className="erp-btn-danger-outline"
+                    onClick={() => {
+                      setReasonActionType('CANCEL');
+                      setIsReasonModalOpen(true);
+                    }}
+                  >
+                    Hủy đơn
+                  </button>
+                )}
               </>
             )}
 
             {order.status === 'WAITING_RECEIVE' && (
               <>
-                <button 
-                  type="button" 
-                  className="erp-btn-primary success"
-                  onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
-                >
-                  <PackageCheck size={15} />
-                  <span>Nhận hàng nhập kho</span>
-                </button>
-                <button 
-                  type="button" 
-                  className="erp-btn-danger-outline"
-                  onClick={() => {
-                    setReasonActionType('CANCEL');
-                    setIsReasonModalOpen(true);
-                  }}
-                >
-                  Hủy đơn
-                </button>
+                {canReceivePo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-primary success"
+                    onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
+                  >
+                    <PackageCheck size={15} />
+                    <span>Nhận hàng nhập kho</span>
+                  </button>
+                )}
+                {canCancelPo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-danger-outline"
+                    onClick={() => {
+                      setReasonActionType('CANCEL');
+                      setIsReasonModalOpen(true);
+                    }}
+                  >
+                    Hủy đơn
+                  </button>
+                )}
               </>
             )}
 
             {order.status === 'PARTIALLY_RECEIVED' && (
               <>
-                <button 
-                  type="button" 
-                  className="erp-btn-primary success"
-                  onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
-                >
-                  <PackageCheck size={15} />
-                  <span>Tiếp tục nhận đợt tiếp</span>
-                </button>
-                <button 
-                  type="button" 
-                  className="erp-btn-secondary"
-                  onClick={() => {
-                    setReasonActionType('CLOSE');
-                    setIsReasonModalOpen(true);
-                  }}
-                >
-                  <CheckSquare size={15} color="#d97706" />
-                  <span>Đóng đơn thiếu</span>
-                </button>
+                {canReceivePo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-primary success"
+                    onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
+                  >
+                    <PackageCheck size={15} />
+                    <span>Tiếp tục nhận đợt tiếp</span>
+                  </button>
+                )}
+                {canClosePo && (
+                  <button 
+                    type="button" 
+                    className="erp-btn-secondary"
+                    onClick={() => {
+                      setReasonActionType('CLOSE');
+                      setIsReasonModalOpen(true);
+                    }}
+                  >
+                    <CheckSquare size={15} color="#d97706" />
+                    <span>Đóng đơn thiếu</span>
+                  </button>
+                )}
               </>
             )}
 
@@ -398,7 +462,7 @@ const PurchaseOrderDetail = () => {
             className={`erp-tab-item ${activeTab === 'connections' ? 'active' : ''}`}
             onClick={() => setActiveTab('connections')}
           >
-            Liên kết (Connections)
+            Chứng từ liên kết
           </button>
         </div>
       </div>
@@ -668,7 +732,7 @@ const PurchaseOrderDetail = () => {
                   className="erp-accordion-header"
                   onClick={() => toggleAccordion('additional')}
                 >
-                  <span className="erp-accordion-title">Printing Settings & Additional Info</span>
+                  <span className="erp-accordion-title">Cài đặt in ấn &amp; Thông tin bổ sung</span>
                   <ChevronDown size={16} className="erp-accordion-chevron" />
                 </div>
 
@@ -694,13 +758,13 @@ const PurchaseOrderDetail = () => {
               <div className="erp-activity-section">
                 {/* Comments box */}
                 <div className="erp-comments-container">
-                  <h3 className="erp-section-heading">Comments</h3>
+                  <h3 className="erp-section-heading">Bình luận &amp; Ghi chú nội bộ</h3>
                   <form onSubmit={handleAddComment} className="erp-comment-form">
-                    <div className="erp-comment-avatar">A</div>
+                    <div className="erp-comment-avatar">{currentAuthorInitial}</div>
                     <div className="erp-comment-input-wrap">
                       <input 
                         type="text" 
-                        placeholder="Type a reply / comment"
+                        placeholder="Nhập nội dung bình luận hoặc ghi chú..."
                         className="erp-comment-input"
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
@@ -715,7 +779,9 @@ const PurchaseOrderDetail = () => {
                     <div className="erp-comment-list">
                       {comments.map(c => (
                         <div key={c.id} className="erp-comment-bubble">
-                          <div className="erp-comment-avatar small">A</div>
+                          <div className="erp-comment-avatar small">
+                            {(c.author || 'U').trim().charAt(0).toUpperCase()}
+                          </div>
                           <div className="erp-comment-body">
                             <div className="erp-comment-meta">
                               <strong>{c.author}</strong>
@@ -742,9 +808,11 @@ const PurchaseOrderDetail = () => {
                         <div className="erp-timeline-marker"></div>
                         <div className="erp-timeline-details">
                           <span className="erp-timeline-text">
-                            <strong>{h.changedBy?.fullName || 'Administrator'}</strong>
+                            <strong>{h.changedBy?.fullName || 'Hệ thống'}</strong>
                             {' '}chuyển trạng thái sang{' '}
-                            <span className="erp-highlight-status">{h.toStatus}</span>
+                            <span className="erp-highlight-status">
+                              {PO_STATUS_LABELS[h.toStatus] || h.toStatus}
+                            </span>
                             {h.notes && ` - "${h.notes}"`}
                           </span>
                           <span className="erp-timeline-date">
@@ -759,7 +827,7 @@ const PurchaseOrderDetail = () => {
                       <div className="erp-timeline-marker"></div>
                       <div className="erp-timeline-details">
                         <span className="erp-timeline-text">
-                          <strong>{order.createdBy?.fullName || 'You'}</strong> created this document
+                          <strong>{order.createdBy?.fullName || 'Hệ thống'}</strong> đã khởi tạo chứng từ này
                         </span>
                         <span className="erp-timeline-date">
                           {new Date(order.createdAt).toLocaleString('vi-VN')}
@@ -785,7 +853,7 @@ const PurchaseOrderDetail = () => {
                       <div className="erp-conn-desc">
                         {order.deliveryTrip
                           ? `Trạng thái: ${order.deliveryTrip.status} • Dự kiến: ${order.deliveryTrip.expectedDeliveryDate || 'Chưa đặt'}`
-                          : 'Chưa phát hành (sẽ tự tạo khi Gửi NCC)'}
+                          : 'Chưa phát hành (sẽ tự tạo sau khi Admin phê duyệt đơn PO)'}
                       </div>
                     </div>
                     {order.deliveryTrip && (

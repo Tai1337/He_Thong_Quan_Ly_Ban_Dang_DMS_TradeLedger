@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
 import { InvoiceRepository } from './invoice.repository';
 
@@ -6,9 +6,12 @@ import { InvoiceRepository } from './invoice.repository';
 export class InvoiceService {
   constructor(private readonly invoiceRepository: InvoiceRepository) {}
 
-  async getInvoices(distributorId: string | number, filters: any) {
-    const page = parseInt(filters.page || 1, 10);
-    const limit = parseInt(filters.limit || 25, 10);
+  async getInvoices(distributorId: string | number, filters: any = {}) {
+    const rawPage = Number.parseInt(String(filters?.page ?? 1), 10);
+    const rawLimit = Number.parseInt(String(filters?.limit ?? 25), 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 25;
 
     const { invoices, total, summary } = await this.invoiceRepository.getInvoices(
       distributorId,
@@ -64,7 +67,9 @@ export class InvoiceService {
 
   async getInvoiceById(id: string | number, distributorId: string | number) {
     const inv = await this.invoiceRepository.getInvoiceById(id, distributorId);
-    if (!inv) return null;
+    if (!inv) {
+      throw new NotFoundException('Không tìm thấy hóa đơn');
+    }
 
     const totalAmount = Number(inv.totalAmount);
     const paidAmount = Number(inv.paidAmount);

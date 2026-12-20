@@ -29,7 +29,7 @@ const PurchaseReceivingList = () => {
   });
 
   // Custom Hook Pattern
-  const { trips, total, loading, error } = useInboundDeliveryTrips(filters);
+  const { trips, total, summary, loading, error } = useInboundDeliveryTrips(filters);
 
   // Điều hướng tới trang Nhập kho chuyến xe (full page thay vì modal cũ)
   const handleOpenReceivePage = (trip) => {
@@ -38,9 +38,10 @@ const PurchaseReceivingList = () => {
 
   const totalPages = Math.ceil(total / (filters.limit || 15)) || 1;
 
-  // KPI calculations
-  const dueCount = trips.filter(t => t.isDueForReceiving && t.status !== 'COMPLETED').length;
-  const completedCount = trips.filter(t => t.status === 'COMPLETED').length;
+  // KPI calculations (ưu tiên số liệu tổng cục từ API, không tụt về 0 khi đổi tab lọc)
+  const totalAllTrips = summary?.totalTrips ?? total;
+  const dueCount = summary?.dueCount ?? trips.filter((t) => t.isDueForReceiving && t.status !== 'COMPLETED').length;
+  const completedCount = summary?.completedCount ?? trips.filter((t) => t.status === 'COMPLETED').length;
 
   return (
     <div className="receiving-page-container">
@@ -84,7 +85,7 @@ const PurchaseReceivingList = () => {
             <Layers size={22} />
           </div>
           <div className="kpi-info">
-            <span className="kpi-val">{total}</span>
+            <span className="kpi-val">{totalAllTrips}</span>
             <span className="kpi-label">Tổng chuyến xe INBOUND</span>
           </div>
         </div>

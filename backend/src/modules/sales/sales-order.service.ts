@@ -1,4 +1,9 @@
-import { Injectable, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
 import {
@@ -43,18 +48,40 @@ export class SalesOrderService {
     @Optional() private readonly promotionService?: PromotionService,
   ) {}
 
+  private isAllDistributor(distributorId: unknown): boolean {
+    if (distributorId === undefined || distributorId === null) return true;
+    const str = String(distributorId).trim();
+    return str === '' || str.toUpperCase() === 'ALL';
+  }
+
+  private parsePositiveBigInt(raw: unknown, fieldName: string): bigint {
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return BigInt(str);
+  }
+
+  private buildDistributorWhere(distributorId?: unknown): { distributorId?: bigint } {
+    if (this.isAllDistributor(distributorId)) return {};
+    return { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') };
+  }
+
   /**
    * Lấy danh sách đơn hàng kèm KPIs và kiểm tra tồn kho
    */
   async getSalesOrdersWithKPIs(distributorId: string | number | bigint, filters: SalesOrderFilterParams = {}) {
     const stockFilter = (filters as any).stockFilter || 'all';
     const hasStockFilter = stockFilter === 'enough' || stockFilter === 'shortage';
-    const pageNum = parseInt(String(filters.page || 1), 10);
-    const limitNum = parseInt(String(filters.limit || 10), 10);
+    const rawPage = Number.parseInt(String(filters.page ?? 1), 10);
+    const rawLimit = Number.parseInt(String(filters.limit ?? 10), 10);
+    const pageNum = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limitNum =
+      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 10;
 
     const queryFilters = hasStockFilter
       ? { ...filters, page: 1, limit: 1000 }
-      : filters;
+      : { ...filters, page: pageNum, limit: limitNum };
 
     const { orders, total } = await this.salesOrderRepo.findSalesOrdersByDistributor(distributorId, queryFilters);
 
@@ -159,10 +186,8 @@ export class SalesOrderService {
 
     const unclosedWhere: any = {
       status: { in: ['DELIVERED', 'INVOICED'] },
+      ...this.buildDistributorWhere(distributorId),
     };
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      unclosedWhere.distributorId = BigInt(distributorId);
-    }
 
     const unclosedOrdersList = await this.prisma.salesOrder.findMany({
       where: unclosedWhere,
@@ -213,7 +238,7 @@ export class SalesOrderService {
   async getOrderDetail(id: string | number | bigint, distributorId?: string | number | bigint) {
     const order = await this.salesOrderRepo.findSalesOrderById(id, distributorId);
     if (!order) {
-      throw new Error('Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập');
+      throw new NotFoundException('Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập');
     }
 
     const expectedDate = new Date(order.createdAt);
@@ -329,11 +354,14 @@ export class SalesOrderService {
     distributorId?: string | number | bigint,
     changedById?: string | number | bigint,
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: {
           items: {
@@ -343,17 +371,17 @@ export class SalesOrderService {
       });
 
       if (!order) {
-        throw new Error('Đơn hàng không tồn tại hoặc không thuộc quyền quản lý');
+        throw new NotFoundException('Đơn hàng không tồn tại hoặc không thuộc quyền quản lý');
       }
 
       if (order.status !== 'PENDING' && order.status !== 'SUBMITTED') {
-        throw new Error(
+        throw new BadRequestException(
           `Đơn hàng đang ở trạng thái "${order.status}", chỉ có thể xác nhận đơn ở trạng thái "Chờ duyệt" (PENDING hoặc SUBMITTED)`,
         );
       }
 
       if (!order.items || order.items.length === 0) {
-        throw new Error('Đơn hàng không có sản phẩm để xác nhận');
+        throw new BadRequestException('Đơn hàng không có sản phẩm để xác nhận');
       }
 
       const now = new Date();
@@ -374,7 +402,7 @@ export class SalesOrderService {
       }
 
       if (totalRequiredByProduct.size === 0) {
-        throw new Error(
+        throw new BadRequestException(
           'Đơn hàng không có sản phẩm nào có số lượng > 0 để phân bổ lô. Vui lòng thêm sản phẩm hoặc huỷ đơn hàng này.',
         );
       }
@@ -414,7 +442,7 @@ export class SalesOrderService {
           0,
         );
         if (totalAvailForProd < req.requiredQty) {
-          throw new Error(
+          throw new BadRequestException(
             `Không thể xác nhận đơn hàng: Sản phẩm "${req.product?.name || 'SP'}" (SKU: ${req.product?.sku || ''}) không đủ tồn kho khả dụng (Cần: ${req.requiredQty}, Tồn khả dụng: ${totalAvailForProd}, Thiếu: ${req.requiredQty - totalAvailForProd}).`,
           );
         }
@@ -478,7 +506,7 @@ export class SalesOrderService {
         }
 
         if (totalAvailable < requiredQty) {
-          throw new Error(
+          throw new BadRequestException(
             `Sản phẩm "${item.product.name}" (SKU: ${item.product.sku}) không đủ tồn kho khả dụng để xác nhận đơn. Yêu cầu: ${requiredQty}, Tồn khả dụng hiện tại: ${totalAvailable}. Vui lòng rà soát điều chỉnh qua RPT005 hoặc nhập thêm hàng!`,
           );
         }
@@ -510,7 +538,7 @@ export class SalesOrderService {
       }
 
       if (validItemsToAllocate === 0) {
-        throw new Error(
+        throw new BadRequestException(
           'Đơn hàng không có sản phẩm nào có số lượng > 0 để phân bổ lô. Vui lòng thêm sản phẩm hoặc huỷ đơn hàng này.',
         );
       }
@@ -548,8 +576,9 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
   ) {
     if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
-      throw new Error('Vui lòng chọn ít nhất một đơn hàng để xác nhận');
+      throw new BadRequestException('Vui lòng chọn ít nhất một đơn hàng để xác nhận');
     }
+    orderIds.forEach((id) => this.parsePositiveBigInt(id, 'orderId'));
 
     const results: { success: any[]; failed: any[] } = {
       success: [],
@@ -586,14 +615,16 @@ export class SalesOrderService {
     reason: string = '',
   ) {
     if (!reason || !reason.trim()) {
-      throw new Error('Vui lòng nhập lý do huỷ đơn hàng');
+      throw new BadRequestException('Vui lòng nhập lý do huỷ đơn hàng');
     }
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
 
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: {
           items: {
@@ -605,11 +636,11 @@ export class SalesOrderService {
       });
 
       if (!order) {
-        throw new Error('Đơn hàng không tồn tại hoặc không thuộc quyền quản lý');
+        throw new NotFoundException('Đơn hàng không tồn tại hoặc không thuộc quyền quản lý');
       }
 
       if (order.status !== 'PENDING' && order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           `Không thể huỷ đơn hàng đang ở trạng thái "${order.status}". Chỉ được huỷ khi chưa bàn giao xe (Đã gửi đơn hoặc Chờ giao)`,
         );
       }
@@ -667,34 +698,44 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
   ) {
     if (!tripId) {
-      throw new Error('Vui lòng chọn chuyến xe giao hàng');
+      throw new BadRequestException('Vui lòng chọn chuyến xe giao hàng');
     }
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const parsedTripId = this.parsePositiveBigInt(tripId, 'tripId');
+    const distWhere = this.buildDistributorWhere(distributorId);
 
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
       });
 
       if (!order) {
-        throw new Error('Không tìm thấy đơn hàng');
+        throw new NotFoundException('Không tìm thấy đơn hàng');
       }
 
       if (order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           `Chỉ có thể gán chuyến xe cho đơn hàng ở trạng thái "Chờ giao" (ALLOCATED). Trạng thái hiện tại: ${order.status}`,
         );
       }
 
       const trip = await tx.deliveryTrip.findUnique({
-        where: { id: BigInt(tripId) },
+        where: { id: parsedTripId },
         include: { driver: true },
       });
 
       if (!trip) {
-        throw new Error('Chuyến xe không tồn tại');
+        throw new NotFoundException('Chuyến xe không tồn tại');
+      }
+      if (
+        trip.distributorId !== undefined &&
+        order.distributorId !== undefined &&
+        BigInt(trip.distributorId) !== BigInt(order.distributorId)
+      ) {
+        throw new BadRequestException('Chuyến xe không thuộc cùng Nhà phân phối với đơn hàng');
       }
 
       await tx.salesOrder.update({
@@ -734,11 +775,14 @@ export class SalesOrderService {
     isSuccess: boolean = true,
     note: string = '',
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: {
           items: {
@@ -751,11 +795,11 @@ export class SalesOrderService {
       });
 
       if (!order) {
-        throw new Error('Không tìm thấy đơn hàng');
+        throw new NotFoundException('Không tìm thấy đơn hàng');
       }
 
       if (order.status !== 'SHIPPED') {
-        throw new Error(
+        throw new BadRequestException(
           `Chỉ có thể xác nhận giao hàng cho đơn đang ở trạng thái "Đang giao" (SHIPPED). Trạng thái hiện tại: ${order.status}`,
         );
       }
@@ -894,19 +938,22 @@ export class SalesOrderService {
     distributorId?: string | number | bigint,
     changedById?: string | number | bigint,
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     const order = await this.prisma.salesOrder.findFirst({
       where: {
-        id: BigInt(orderId),
-        ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+        id: parsedOrderId,
+        ...distWhere,
       },
     });
 
     if (!order) {
-      throw new Error('Không tìm thấy đơn hàng');
+      throw new NotFoundException('Không tìm thấy đơn hàng');
     }
 
     if (order.status !== 'DELIVERED') {
-      throw new Error(
+      throw new BadRequestException(
         `Chỉ có thể đóng đơn hàng khi đã ở trạng thái "Đã giao" (DELIVERED). Trạng thái hiện tại: ${order.status}`,
       );
     }
@@ -951,7 +998,7 @@ export class SalesOrderService {
       },
     });
 
-    if (!order) throw new Error('Không tìm thấy đơn hàng');
+    if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
 
     for (const item of order.items) {
       for (const alloc of item.allocations || []) {
@@ -1000,7 +1047,7 @@ export class SalesOrderService {
       }
 
       if (totalAvailable < requiredQty) {
-        throw new Error(
+        throw new BadRequestException(
           `Sản phẩm "${item.product.name}" (SKU: ${item.product.sku}) không đủ tồn kho khả dụng để phân bổ. Yêu cầu: ${requiredQty}, Tồn khả dụng hiện tại: ${totalAvailable}`,
         );
       }
@@ -1043,37 +1090,40 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
     reason: string = '',
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const parsedItemId = this.parsePositiveBigInt(itemId, 'itemId');
+    const distWhere = this.buildDistributorWhere(distributorId);
     const qty = Number(newQuantity);
-    if (isNaN(qty) || qty < 0) {
-      throw new Error('Số lượng sản phẩm không hợp lệ (phải từ 0 trở lên)');
+    if (!Number.isFinite(qty) || qty < 0) {
+      throw new BadRequestException('Số lượng sản phẩm không hợp lệ (phải từ 0 trở lên)');
     }
 
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
 
       if (order.deliveryTripId) {
-        throw new Error('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
+        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
       }
 
       if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           'Chỉ được chỉnh sửa số lượng khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
         );
       }
 
       const item = await tx.salesOrderItem.findUnique({
-        where: { id: BigInt(itemId) },
+        where: { id: parsedItemId },
         include: { product: true },
       });
 
-      if (!item) throw new Error('Không tìm thấy dòng sản phẩm trong đơn');
+      if (!item) throw new NotFoundException('Không tìm thấy dòng sản phẩm trong đơn');
 
       const oldQty = Number(item.quantity);
 
@@ -1118,15 +1168,62 @@ export class SalesOrderService {
     distributorId: string | number | bigint,
     createdById?: string | number | bigint,
   ) {
-    const { retailerId, warehouseId, orderType = 'LATER', items, notes, orderDate } = orderData;
+    const { retailerId, warehouseId, orderType = 'LATER', items, notes, orderDate } = orderData || ({} as CreateSalesOrderDto);
 
-    if (!retailerId) throw new Error('Vui lòng chọn khách hàng / đại lý');
-    if (!warehouseId) throw new Error('Vui lòng chọn kho xuất hàng');
+    if (!retailerId) throw new BadRequestException('Vui lòng chọn khách hàng / đại lý');
+    if (!warehouseId) throw new BadRequestException('Vui lòng chọn kho xuất hàng');
     if (!items || !Array.isArray(items) || items.length === 0) {
-      throw new Error('Đơn hàng phải có ít nhất 1 sản phẩm');
+      throw new BadRequestException('Đơn hàng phải có ít nhất 1 sản phẩm');
     }
 
+    const parsedDistributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
+    const parsedRetailerId = this.parsePositiveBigInt(retailerId, 'retailerId');
+    const parsedWarehouseId = this.parsePositiveBigInt(warehouseId, 'warehouseId');
+
+    const normalizedItems = items.map((it) => {
+      const itAny = (it || {}) as any;
+      if (!itAny.productId) {
+        throw new BadRequestException('Thiếu mã sản phẩm (productId) trong đơn hàng');
+      }
+      const parsedProductId = this.parsePositiveBigInt(itAny.productId, 'productId');
+      const rawQty = itAny.quantity ?? itAny.orderedQuantity;
+      const qty = Number(rawQty);
+      if (rawQty === undefined || rawQty === null || !Number.isFinite(qty) || qty <= 0) {
+        throw new BadRequestException('Số lượng sản phẩm phải lớn hơn 0');
+      }
+      const isPromo = Boolean(itAny.isPromotion);
+      const rawPrice = itAny.unitPrice;
+      const price = rawPrice === undefined || rawPrice === null || rawPrice === '' ? 0 : Number(rawPrice);
+      if (!Number.isFinite(price) || price < 0) {
+        throw new BadRequestException('Đơn giá sản phẩm không hợp lệ');
+      }
+      const parsedPromoId =
+        itAny.appliedPromotionId !== undefined &&
+        itAny.appliedPromotionId !== null &&
+        String(itAny.appliedPromotionId).trim() !== ''
+          ? this.parsePositiveBigInt(itAny.appliedPromotionId, 'appliedPromotionId')
+          : null;
+      const discountAmount = Number(itAny.discountAmount ?? 0);
+      if (!Number.isFinite(discountAmount) || discountAmount < 0) {
+        throw new BadRequestException('Số tiền giảm giá không hợp lệ');
+      }
+
+      return {
+        product: { connect: { id: parsedProductId } },
+        quantity: qty,
+        unitPrice: isPromo ? 0 : price,
+        isPromotion: isPromo,
+        ...(parsedPromoId
+          ? { appliedPromotion: { connect: { id: parsedPromoId } } }
+          : {}),
+        discountAmount,
+      };
+    });
+
     const date = orderDate ? new Date(orderDate) : new Date();
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException('Ngày đặt hàng không hợp lệ');
+    }
     const yyyymmdd = date.toISOString().slice(0, 10).replace(/-/g, '');
     const rand = Math.floor(10000 + Math.random() * 90000);
     const orderCode = `SO-${yyyymmdd}-${rand}`;
@@ -1135,30 +1232,15 @@ export class SalesOrderService {
       const order = await tx.salesOrder.create({
         data: {
           orderCode,
-          distributorId: BigInt(distributorId),
-          warehouseId: BigInt(warehouseId),
-          retailerId: BigInt(retailerId),
+          distributorId: parsedDistributorId,
+          warehouseId: parsedWarehouseId,
+          retailerId: parsedRetailerId,
           orderType: orderType || 'LATER',
           status: 'PENDING',
           createdById: createdById ? BigInt(createdById) : null,
           createdAt: date,
           items: {
-            create: items.map((it) => {
-              const itAny = it as any;
-              const qty = Number(it.quantity ?? (it as any).orderedQuantity ?? 1);
-              const price = Number(it.unitPrice ?? 0);
-              const isPromo = Boolean(itAny.isPromotion);
-              return {
-                product: { connect: { id: BigInt(it.productId) } },
-                quantity: isNaN(qty) || qty <= 0 ? 1 : qty,
-                unitPrice: isPromo ? 0 : (isNaN(price) ? 0 : price),
-                isPromotion: isPromo,
-                ...(itAny.appliedPromotionId
-                  ? { appliedPromotion: { connect: { id: BigInt(itAny.appliedPromotionId) } } }
-                  : {}),
-                discountAmount: Number(itAny.discountAmount) || 0,
-              };
-            }),
+            create: normalizedItems,
           },
         },
         include: {
@@ -1201,17 +1283,20 @@ export class SalesOrderService {
     distributorId?: string | number | bigint,
     changedById?: string | number | bigint,
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
       if (order.status !== 'PENDING') {
-        throw new Error(
+        throw new BadRequestException(
           `Chỉ có thể nộp duyệt đơn hàng ở trạng thái "Mới tạo" (PENDING). Trạng thái hiện tại: ${order.status}`,
         );
       }
@@ -1249,18 +1334,21 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
     reason: string = '',
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: { deliveryTrip: true },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
       if (order.status !== 'SHIPPED') {
-        throw new Error(
+        throw new BadRequestException(
           `Chỉ có thể huỷ gán chuyến xe cho đơn hàng đang ở trạng thái "Đang giao" (SHIPPED). Trạng thái hiện tại: ${order.status}`,
         );
       }
@@ -1304,37 +1392,42 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
     itemData: any = {},
   ) {
-    const { productId, quantity = 1, unitPrice = 0, isPromotion = false } = itemData;
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
+    const { productId, quantity = 1, unitPrice = 0, isPromotion = false } = itemData || {};
     const qty = Number(quantity);
     const price = Number(unitPrice);
 
-    if (!productId) throw new Error('Vui lòng chọn sản phẩm');
-    if (isNaN(qty) || qty <= 0) throw new Error('Số lượng sản phẩm phải lớn hơn 0');
+    if (!productId) throw new BadRequestException('Vui lòng chọn sản phẩm');
+    const parsedProductId = this.parsePositiveBigInt(productId, 'productId');
+    if (!Number.isFinite(qty) || qty <= 0) {
+      throw new BadRequestException('Số lượng sản phẩm phải lớn hơn 0');
+    }
 
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
 
       if (order.deliveryTripId) {
-        throw new Error('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
+        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
       }
 
       if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           'Chỉ có thể thêm sản phẩm khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
         );
       }
 
       const product = await tx.product.findUnique({
-        where: { id: BigInt(productId) },
+        where: { id: parsedProductId },
       });
-      if (!product) throw new Error('Sản phẩm không tồn tại');
+      if (!product) throw new NotFoundException('Sản phẩm không tồn tại');
 
       const existing = await tx.salesOrderItem.findUnique({
         where: {
@@ -1397,38 +1490,42 @@ export class SalesOrderService {
     distributorId?: string | number | bigint,
     changedById?: string | number | bigint,
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const parsedItemId = this.parsePositiveBigInt(itemId, 'itemId');
+    const distWhere = this.buildDistributorWhere(distributorId);
+
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: { items: true },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
 
       if (order.deliveryTripId) {
-        throw new Error('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
+        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
       }
 
       if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           'Chỉ có thể xoá sản phẩm khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
         );
       }
 
       if (order.items.length <= 1) {
-        throw new Error('Đơn hàng phải có ít nhất 1 sản phẩm. Không thể xoá hết');
+        throw new BadRequestException('Đơn hàng phải có ít nhất 1 sản phẩm. Không thể xoá hết');
       }
 
       const item = await tx.salesOrderItem.findUnique({
-        where: { id: BigInt(itemId) },
+        where: { id: parsedItemId },
         include: { product: true },
       });
 
       if (!item || item.salesOrderId !== order.id) {
-        throw new Error('Không tìm thấy dòng sản phẩm trong đơn');
+        throw new NotFoundException('Không tìm thấy dòng sản phẩm trong đơn');
       }
 
       if (order.status === 'ALLOCATED') {
@@ -1485,14 +1582,17 @@ export class SalesOrderService {
     changedById?: string | number | bigint,
     payload: any = {},
   ) {
+    const parsedOrderId = this.parsePositiveBigInt(orderId, 'id');
+    const distWhere = this.buildDistributorWhere(distributorId);
     const rawItems = Array.isArray(payload?.items) ? payload.items : [];
     const groupedByPid = new Map<string, { productId: string; quantity: number; unitPrice: number }>();
 
     for (const raw of rawItems) {
       if (raw?.isPromotion) continue;
-      const pid = raw?.productId ? String(raw.productId) : '';
+      const pid = raw?.productId ? String(raw.productId).trim() : '';
       const qty = Number(raw?.quantity || 0);
-      if (!pid || isNaN(qty) || qty <= 0) continue;
+      if (!pid || !Number.isFinite(qty) || qty <= 0) continue;
+      this.parsePositiveBigInt(pid, 'productId');
 
       const existing = groupedByPid.get(pid);
       if (existing) {
@@ -1507,7 +1607,7 @@ export class SalesOrderService {
     }
 
     if (groupedByPid.size === 0) {
-      throw new Error('Đơn hàng phải có ít nhất 1 sản phẩm hợp lệ.');
+      throw new BadRequestException('Đơn hàng phải có ít nhất 1 sản phẩm hợp lệ.');
     }
 
     const promoSvc = this.promotionService || new PromotionService(this.prisma as any);
@@ -1520,7 +1620,7 @@ export class SalesOrderService {
     const paidLines = [...groupedByPid.values()].map((entry) => {
       const prod: any = productMap.get(entry.productId);
       if (!prod) {
-        throw new Error(`Không tìm thấy sản phẩm ID ${entry.productId}`);
+        throw new NotFoundException(`Không tìm thấy sản phẩm ID ${entry.productId}`);
       }
       const price = entry.unitPrice > 0 ? entry.unitPrice : Number(prod.basePrice || 0);
       return {
@@ -1536,8 +1636,8 @@ export class SalesOrderService {
     return this.prisma.$transaction(async (tx: any) => {
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(distributorId ? { distributorId: BigInt(distributorId) } : {}),
+          id: parsedOrderId,
+          ...distWhere,
         },
         include: {
           items: {
@@ -1549,12 +1649,12 @@ export class SalesOrderService {
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
       if (order.deliveryTripId) {
-        throw new Error('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
+        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
       }
       if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new Error(
+        throw new BadRequestException(
           'Chỉ có thể chỉnh sửa đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
         );
       }

@@ -10,6 +10,18 @@ const STOCK_FILTER_LABELS = {
   shortage: 'Đơn thiếu tồn',
 };
 
+const STATUS_LABELS = {
+  PENDING: 'Chờ duyệt',
+  SUBMITTED: 'Chờ phân bổ',
+  ALLOCATED: 'Chờ giao',
+  SHIPPED: 'Đang giao',
+  DELIVERED: 'Đã giao',
+  DELIVERY_FAILED: 'Giao thất bại',
+  INVOICED: 'Đã lập HĐ',
+  PAID: 'Đã đóng',
+  CANCELLED: 'Đã huỷ',
+};
+
 const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) => {
   const { confirm } = useNotification();
   const initialStockFilter = appliedFilters.stockFilter || 'all';
@@ -68,6 +80,17 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
       active = false;
     };
   }, [isOpen, fetchReport]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const handleStartEdit = (row) => {
     setEditingItemId(row.itemId);
@@ -252,7 +275,7 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <span className={`status-badge ${row.status.toLowerCase()}`}>
-                          {row.status}
+                          {STATUS_LABELS[row.status] || row.status}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>

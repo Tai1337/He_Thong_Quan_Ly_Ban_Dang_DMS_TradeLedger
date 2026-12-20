@@ -168,15 +168,44 @@ export default function PurchaseTripReceivePage() {
     if (!trip || isCompletedTrip) return;
 
     setSubmitError('');
+    const negativeRow = rows.find((r) => Number(r.quantityReceivedNow) < 0);
+    if (negativeRow) {
+      setSubmitError(
+        `Sản phẩm [${negativeRow.productSku}] không được nhập số lượng thực nhận âm.`,
+      );
+      return;
+    }
+
     const activeRows = rows.filter((r) => Number(r.quantityReceivedNow) > 0);
     if (activeRows.length === 0) {
       setSubmitError('Vui lòng nhập số lượng thực nhận (> 0) cho ít nhất 1 sản phẩm.');
       return;
     }
 
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date();
+    todayEnd.setHours(23, 59, 59, 999);
+
     for (const r of activeRows) {
       if (!r.lotNumber || !r.lotNumber.trim()) {
         setSubmitError(`Sản phẩm [${r.productSku}] thiếu Số lô (Batch).`);
+        return;
+      }
+      if (!r.expDate) {
+        setSubmitError(`Sản phẩm [${r.productSku}] (Lô ${r.lotNumber}) bắt buộc nhập Hạn sử dụng.`);
+        return;
+      }
+      if (r.mfgDate && new Date(r.mfgDate) > todayEnd) {
+        setSubmitError(
+          `Sản phẩm [${r.productSku}] (Lô ${r.lotNumber}): Ngày sản xuất không được lớn hơn ngày hiện tại.`,
+        );
+        return;
+      }
+      if (new Date(r.expDate) <= todayStart) {
+        setSubmitError(
+          `Sản phẩm [${r.productSku}] (Lô ${r.lotNumber}): Không được nhập kho lô hàng đã hết hạn sử dụng.`,
+        );
         return;
       }
       if (r.mfgDate && r.expDate && new Date(r.expDate) <= new Date(r.mfgDate)) {

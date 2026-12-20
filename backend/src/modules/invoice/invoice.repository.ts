@@ -1,9 +1,48 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+
+const VALID_INVOICE_STATUSES = new Set([
+  'UNPAID',
+  'PARTIALLY_PAID',
+  'PAID',
+  'OVERDUE',
+]);
+
+const VALID_PAYMENT_METHODS = new Set([
+  'CASH',
+  'BANK_TRANSFER',
+  'CHECK',
+  'VIETQR',
+]);
 
 @Injectable()
 export class InvoiceRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  private isAllDistributor(distributorId: unknown): boolean {
+    if (distributorId === undefined || distributorId === null) return true;
+    const str = String(distributorId).trim();
+    return str === '' || str.toUpperCase() === 'ALL';
+  }
+
+  private parsePositiveBigInt(raw: unknown, fieldName: string): bigint {
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return BigInt(str);
+  }
+
+  private parseOptionalDate(raw: unknown, fieldName: string): Date | undefined {
+    if (raw === undefined || raw === null || String(raw).trim() === '') {
+      return undefined;
+    }
+    const d = new Date(raw as string | number | Date);
+    if (Number.isNaN(d.getTime())) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return d;
+  }
 
   async getInvoices(distributorId: string | number, filters: any = {}) {
     const {
@@ -14,32 +53,46 @@ export class InvoiceRepository {
       search,
       fromDate,
       toDate,
-    } = filters;
+    } = filters || {};
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const where: any = {};
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
-    }
+    const rawPage = Number.parseInt(String(page), 10);
+    const rawLimit = Number.parseInt(String(limit), 10);
+    const safePage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const safeLimit =
+      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100000) : 25;
+    const skip = (safePage - 1) * safeLimit;
 
-    if (status && status !== 'ALL') {
-      if (status === 'OVERDUE') {
+    const distWhere: any = !this.isAllDistributor(distributorId)
+      ? { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') }
+      : {};
+    const where: any = { ...distWhere };
+
+    if (status && String(status).trim() !== '' && String(status).toUpperCase() !== 'ALL') {
+      const normalizedStatus = String(status).trim().toUpperCase();
+      if (!VALID_INVOICE_STATUSES.has(normalizedStatus)) {
+        throw new BadRequestException({ error: 'Trạng thái hóa đơn không hợp lệ' });
+      }
+      if (normalizedStatus === 'OVERDUE') {
         where.dueDate = { lt: new Date() };
         where.status = { not: 'PAID' };
       } else {
-        where.status = status;
+        where.status = normalizedStatus;
       }
     }
 
-    if (retailerId) {
-      where.salesOrder = { retailerId: BigInt(retailerId) };
+    if (retailerId !== undefined && retailerId !== null && String(retailerId).trim() !== '') {
+      where.salesOrder = {
+        retailerId: this.parsePositiveBigInt(retailerId, 'retailerId'),
+      };
     }
 
-    if (fromDate || toDate) {
+    const parsedFromDate = this.parseOptionalDate(fromDate, 'fromDate');
+    const parsedToDate = this.parseOptionalDate(toDate, 'toDate');
+    if (parsedFromDate || parsedToDate) {
       const dateFilter: any = {};
-      if (fromDate) dateFilter.gte = new Date(fromDate);
-      if (toDate) {
-        const end = new Date(toDate);
+      if (parsedFromDate) dateFilter.gte = parsedFromDate;
+      if (parsedToDate) {
+        const end = new Date(parsedToDate);
         end.setHours(23, 59, 59, 999);
         dateFilter.lte = end;
       }
@@ -59,7 +112,7 @@ export class InvoiceRepository {
       this.prisma.invoice.findMany({
         where,
         skip,
-        take: Number(limit),
+        take: safeLimit,
         include: {
           salesOrder: {
             include: {
@@ -76,7 +129,7 @@ export class InvoiceRepository {
       }),
       this.prisma.invoice.count({ where }),
       this.prisma.invoice.aggregate({
-        where: { distributorId: BigInt(distributorId) },
+        where: distWhere,
         _sum: {
           totalAmount: true,
           paidAmount: true,
@@ -85,7 +138,7 @@ export class InvoiceRepository {
       }),
       this.prisma.invoice.aggregate({
         where: {
-          distributorId: BigInt(distributorId),
+          ...distWhere,
           dueDate: { lt: new Date() },
           status: { not: 'PAID' },
         },
@@ -120,11 +173,14 @@ export class InvoiceRepository {
   }
 
   async getInvoiceById(id: string | number, distributorId: string | number) {
+    const parsedId = this.parsePositiveBigInt(id, 'id');
+    const where: any = { id: parsedId };
+    if (!this.isAllDistributor(distributorId)) {
+      where.distributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
+    }
+
     return this.prisma.invoice.findFirst({
-      where: {
-        id: BigInt(id),
-        distributorId: BigInt(distributorId),
-      },
+      where,
       include: {
         salesOrder: {
           include: {
@@ -148,38 +204,53 @@ export class InvoiceRepository {
     distributorId: string | number,
     paymentData: { amount: number; paymentMethod: any; note?: string; paymentDate?: string },
   ) {
-    const inv = await this.prisma.invoice.findFirst({
-      where: { id: BigInt(invoiceId), distributorId: BigInt(distributorId) },
-    });
+    const parsedId = this.parsePositiveBigInt(invoiceId, 'id');
+    const where: any = { id: parsedId };
+    if (!this.isAllDistributor(distributorId)) {
+      where.distributorId = this.parsePositiveBigInt(distributorId, 'distributorId');
+    }
+
+    const inv = await this.prisma.invoice.findFirst({ where });
 
     if (!inv) {
-      throw new Error('Hoá đơn không tồn tại hoặc không thuộc quyền quản lý');
+      throw new NotFoundException('Hoá đơn không tồn tại hoặc không thuộc quyền quản lý');
     }
 
-    const payAmount = Number(paymentData.amount);
-    if (payAmount <= 0) {
-      throw new Error('Số tiền thanh toán phải lớn hơn 0');
+    const payAmount = Number(paymentData?.amount);
+    if (!Number.isFinite(payAmount) || payAmount <= 0) {
+      throw new BadRequestException('Số tiền thanh toán phải lớn hơn 0');
     }
+
+    let method = 'CASH';
+    if (
+      paymentData?.paymentMethod !== undefined &&
+      paymentData?.paymentMethod !== null &&
+      String(paymentData.paymentMethod).trim() !== ''
+    ) {
+      const normalizedMethod = String(paymentData.paymentMethod).trim().toUpperCase();
+      if (!VALID_PAYMENT_METHODS.has(normalizedMethod)) {
+        throw new BadRequestException('Phương thức thanh toán không hợp lệ');
+      }
+      method = normalizedMethod;
+    }
+
+    const paymentDate =
+      this.parseOptionalDate(paymentData?.paymentDate, 'paymentDate') || new Date();
 
     const currentPaid = Number(inv.paidAmount);
     const totalAmount = Number(inv.totalAmount);
     const newPaidAmount = currentPaid + payAmount;
 
-    let newStatus = inv.status;
-    if (newPaidAmount >= totalAmount) {
-      newStatus = 'PAID';
-    } else {
-      newStatus = 'PARTIALLY_PAID';
-    }
+    const newStatus = newPaidAmount >= totalAmount ? 'PAID' : 'PARTIALLY_PAID';
 
     return this.prisma.$transaction(async (tx) => {
       const payment = await tx.payment.create({
         data: {
           invoiceId: inv.id,
           amount: payAmount,
-          paymentMethod: paymentData.paymentMethod || 'CASH',
-          paymentDate: paymentData.paymentDate ? new Date(paymentData.paymentDate) : new Date(),
-          note: paymentData.note || '',
+          paymentMethod: method as any,
+          paymentDate,
+          note: paymentData?.note || '',
         },
       });
 
@@ -201,4 +272,3 @@ export class InvoiceRepository {
     });
   }
 }
-

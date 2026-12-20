@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvoiceService } from './invoice.service';
 import { InvoiceRepository } from './invoice.repository';
@@ -90,9 +91,9 @@ describe('InvoiceService', () => {
     });
   });
 
-  it('returns detailed invoice by id or null when not found', async () => {
+  it('returns detailed invoice by id or throws NotFoundException when not found', async () => {
     invoiceRepo.getInvoiceById.mockResolvedValueOnce(null);
-    expect(await service.getInvoiceById(99, 1)).toBeNull();
+    await expect(service.getInvoiceById(99, 1)).rejects.toThrow(NotFoundException);
 
     invoiceRepo.getInvoiceById.mockResolvedValueOnce(sampleInvoices[0]);
     const detail = await service.getInvoiceById(1, 1);

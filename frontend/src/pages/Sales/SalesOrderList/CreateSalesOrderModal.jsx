@@ -8,6 +8,7 @@ import {
   evaluateOrderPromotions 
 } from '../../../services/api';
 import InlineSkuProductPicker from './InlineSkuProductPicker';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './CreateSalesOrderModal.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
@@ -72,9 +73,10 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       setAutoOpenRowKey(null);
       setPromoData({ subtotal: 0, freeItems: [], invoiceDiscount: null, appliedPromotions: [], upsellHints: [], totalDiscountAmount: 0, finalAmount: 0 });
       setNotes('');
+      const activeDistId = getActiveDistributorId(undefined, { allowAll: false }) || getActiveDistributorId();
       Promise.all([
-        getRetailers({ distributorId: 1 }),
-        getWarehouses(1),
+        getRetailers(activeDistId ? { distributorId: activeDistId } : {}),
+        getWarehouses(activeDistId || undefined),
         getProducts({ limit: 500 })
       ]).then(([retRes, whRes, prodRes]) => {
         if (!active) return;
@@ -94,6 +96,17 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
       active = false;
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, submitting, onClose]);
 
   // Auto calculate trade promotions when items change
   useEffect(() => {
@@ -276,8 +289,9 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onOrderCreated }) => {
 
     setSubmitting(true);
     try {
+      const activeDistId = getActiveDistributorId(undefined, { allowAll: false });
       const payload = {
-        distributorId: 1,
+        ...(activeDistId ? { distributorId: activeDistId } : {}),
         retailerId,
         warehouseId,
         orderType,

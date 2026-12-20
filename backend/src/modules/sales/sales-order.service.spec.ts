@@ -1,3 +1,4 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SalesOrderService } from './sales-order.service';
 import { SalesOrderRepository } from './sales-order.repository';
@@ -347,6 +348,24 @@ describe('SalesOrderService (full lifecycle)', () => {
       await expect(service.createNewSalesOrder({ warehouseId: 1, items: [] } as any, 1)).rejects.toThrow('khách hàng');
       await expect(service.createNewSalesOrder({ retailerId: 1, items: [] } as any, 1)).rejects.toThrow('kho xuất');
       await expect(service.createNewSalesOrder({ retailerId: 1, warehouseId: 1, items: [] } as any, 1)).rejects.toThrow('1 sản phẩm');
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 'abc', items: [{ productId: 10, quantity: 1, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 1, items: [{ productId: 10, quantity: 0, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 1, items: [{ productId: 10, quantity: -2, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
 
       prisma.salesOrder.create.mockResolvedValueOnce({
         id: 77n,
@@ -505,6 +524,9 @@ describe('SalesOrderService (full lifecycle)', () => {
       repo.getTotalAvailableStock.mockResolvedValue(50);
       const meta = await service.getSalesOrderMetadata(1);
       expect(meta.products[0].availableStock).toBe(50);
+
+      repo.findSalesOrderById.mockResolvedValueOnce(null);
+      await expect(service.getOrderDetail(999, 1)).rejects.toThrow(NotFoundException);
 
       repo.getSalesSummaryAnalytics.mockResolvedValue({
         statusCounts: [{ status: 'PAID', _count: { id: 5 } }],

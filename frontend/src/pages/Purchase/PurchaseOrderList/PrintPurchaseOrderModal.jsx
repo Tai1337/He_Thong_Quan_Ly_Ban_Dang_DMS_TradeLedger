@@ -54,7 +54,21 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
     };
   }, [isOpen, order, orderId]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
+
+  const distributorName = poData?.distributor?.name || 'Nhà phân phối';
+  const distributorLabel = poData?.distributor?.code
+    ? `${distributorName} (${poData.distributor.code})`
+    : distributorName;
 
   const handlePrint = () => {
     window.print();
@@ -115,7 +129,7 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
               <div className="po-print-header">
                 <div className="po-print-company-info">
                   <h2 className="po-print-company-name">HỆ THỐNG PHÂN PHỐI DMS - TRADE LEDGER</h2>
-                  <p><strong>Đơn vị:</strong> Nhà Phân Phối Trọng Điểm Miền Nam</p>
+                  <p><strong>Đơn vị:</strong> {distributorLabel}</p>
                   <p><strong>Kho nhận hàng:</strong> {poData.warehouse?.name || 'Kho chính NPP'} ({poData.warehouse?.code || 'KHO-01'})</p>
                   <p>Hotline: 1900-8888 | Email: purchasing@tradeledger.dms</p>
                 </div>
@@ -141,7 +155,7 @@ const PrintPurchaseOrderModal = ({ isOpen, onClose, order, orderId }) => {
               <div className="po-print-meta-grid">
                 <div className="po-print-meta-block">
                   <h3 className="po-meta-block-title">ĐƠN VỊ ĐẶT HÀNG (BÊN MUA):</h3>
-                  <p><strong>Nhà phân phối:</strong> DMS-NPP TradeLedger</p>
+                  <p><strong>Nhà phân phối:</strong> {distributorLabel}</p>
                   <p><strong>Kho nhập:</strong> {poData.warehouse?.name || 'Kho chính'}</p>
                   <p><strong>Người lập đơn:</strong> {poData.createdBy?.fullName || poData.createdBy?.username || 'Quản lý kho / Thu mua'}</p>
                   <p><strong>Ngày dự kiến nhận:</strong> {poData.expectedDate ? new Date(poData.expectedDate).toLocaleDateString('vi-VN') : 'Theo thỏa thuận'}</p>

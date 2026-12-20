@@ -43,6 +43,7 @@ import { useNotification } from '../../../components/Common/NotificationContext'
 import DmsDocumentShell from '../../../components/DmsUi/DmsDocumentShell';
 import { numberToVietnameseWords } from '../../../utils/chartFormatters';
 import InlineSkuProductPicker from './InlineSkuProductPicker';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import './SalesOrderDetail.css';
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(val || 0);
@@ -143,8 +144,26 @@ const SalesOrderDetail = () => {
 
   useEffect(() => {
     Promise.resolve().then(() => loadOrderDetail());
-    getDeliveryTrips({ distributorId: 1 }).then(setTrips).catch(console.error);
+    getDeliveryTrips({ distributorId: getActiveDistributorId() }).then(setTrips).catch(console.error);
   }, [loadOrderDetail]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (cancelModalOpen) {
+        setCancelModalOpen(false);
+        setCancelError('');
+      } else if (tripModalOpen) {
+        setTripModalOpen(false);
+      } else if (deliveryModalOpen) {
+        setDeliveryModalOpen(false);
+      } else if (promoConfirmModal && !savingOrder) {
+        setPromoConfirmModal(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [cancelModalOpen, tripModalOpen, deliveryModalOpen, promoConfirmModal, savingOrder]);
 
   useEffect(() => {
     if (successMsg) {

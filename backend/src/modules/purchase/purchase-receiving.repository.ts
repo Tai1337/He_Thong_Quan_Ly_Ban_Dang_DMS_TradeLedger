@@ -1,6 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { TripStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+
+const VALID_TRIP_STATUSES = new Set<string>(Object.values(TripStatus));
+
+const parseBigIntId = (val: string | number | bigint, fieldName = 'id'): bigint => {
+  if (typeof val === 'bigint') {
+    if (val <= 0n) throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    return val;
+  }
+  const str = String(val ?? '').trim();
+  if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+    throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+  }
+  return BigInt(str);
+};
 
 export interface InboundTripsFilters {
   status?: string;
@@ -25,18 +40,23 @@ export class PurchaseReceivingRepository {
     const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     const { status, dateFilter, search, warehouseId, page = 1, limit = 20 } = filters;
 
-    const where: any = {
+    const baseScopeWhere: any = {
       tripType: 'INBOUND',
+      ...(isAll ? {} : { distributorId: parseBigIntId(distributorId, 'distributorId') }),
     };
-    if (!isAll) {
-      where.distributorId = BigInt(distributorId);
-    }
+
+    const where: any = {
+      ...baseScopeWhere,
+    };
 
     if (warehouseId) {
-      where.warehouseId = BigInt(warehouseId);
+      where.warehouseId = parseBigIntId(warehouseId, 'warehouseId');
     }
 
     if (status && status !== 'ALL') {
+      if (!VALID_TRIP_STATUSES.has(status)) {
+        throw new BadRequestException({ error: `Trạng thái chuyến xe không hợp lệ: ${status}` });
+      }
       where.status = status;
     } else {
       where.status = { not: 'CANCELLED' };
@@ -58,18 +78,23 @@ export class PurchaseReceivingRepository {
       where.expectedDeliveryDate = { gt: endOfToday };
     }
 
-    if (search) {
+    if (search && String(search).trim()) {
+      const q = String(search).trim();
       where.OR = [
-        { tripCode: { contains: search } },
-        { supplier: { name: { contains: search } } },
-        { purchaseOrders: { some: { poCode: { contains: search } } } },
+        { tripCode: { contains: q } },
+        { supplier: { name: { contains: q } } },
+        { purchaseOrders: { some: { poCode: { contains: q } } } },
       ];
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit);
+    const rawPage = Number(page);
+    const rawLimit = Number(limit);
+    const safePage = Number.isFinite(rawPage) ? Math.max(1, Math.floor(rawPage)) : 1;
+    const safeLimit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.floor(rawLimit))) : 20;
+    const skip = (safePage - 1) * safeLimit;
+    const take = safeLimit;
 
-    const [total, trips] = await Promise.all([
+    const [total, trips, summaryTotal, summaryDue, summaryCompleted] = await Promise.all([
       this.prisma.deliveryTrip.count({ where }),
       this.prisma.deliveryTrip.findMany({
         where,
@@ -91,9 +116,32 @@ export class PurchaseReceivingRepository {
           },
         },
       }),
+      this.prisma.deliveryTrip.count({
+        where: { ...baseScopeWhere, status: { not: 'CANCELLED' } },
+      }),
+      this.prisma.deliveryTrip.count({
+        where: {
+          ...baseScopeWhere,
+          status: { notIn: ['COMPLETED', 'CANCELLED'] },
+          expectedDeliveryDate: { lte: endOfToday },
+        },
+      }),
+      this.prisma.deliveryTrip.count({
+        where: { ...baseScopeWhere, status: 'COMPLETED' },
+      }),
     ]);
 
-    return { total, trips, page: Number(page), limit: Number(limit) };
+    return {
+      total,
+      trips,
+      page: safePage,
+      limit: take,
+      summary: {
+        totalTrips: summaryTotal,
+        dueCount: summaryDue,
+        completedCount: summaryCompleted,
+      },
+    };
   }
 
   /**
@@ -103,8 +151,8 @@ export class PurchaseReceivingRepository {
     const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     return this.prisma.deliveryTrip.findFirst({
       where: {
-        id: BigInt(tripId),
-        ...(isAll ? {} : { distributorId: BigInt(distributorId) }),
+        id: parseBigIntId(tripId, 'tripId'),
+        ...(isAll ? {} : { distributorId: parseBigIntId(distributorId, 'distributorId') }),
         tripType: 'INBOUND',
       },
       include: {
@@ -128,11 +176,11 @@ export class PurchaseReceivingRepository {
    * Lấy chuyến xe INBOUND kèm PO và PO items phục vụ transaction Nhập kho
    */
   async findInboundTripForReceiving(tripId: string | number | bigint, distributorId: string | number | bigint) {
-    const distId = BigInt(distributorId);
+    const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
     return this.prisma.deliveryTrip.findFirst({
       where: {
-        id: BigInt(tripId),
-        distributorId: distId,
+        id: parseBigIntId(tripId, 'tripId'),
+        ...(isAll ? {} : { distributorId: parseBigIntId(distributorId, 'distributorId') }),
         tripType: 'INBOUND',
       },
       include: {
