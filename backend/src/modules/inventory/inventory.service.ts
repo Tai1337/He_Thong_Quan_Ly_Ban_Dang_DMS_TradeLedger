@@ -293,6 +293,7 @@ export class InventoryService {
         case 'INVENTORY_COUNT': return 'Cân đối kiểm kê';
         case 'INVENTORY_ADJUSTMENT': return 'Điều chỉnh tồn kho';
         case 'STOCK_TRANSFER': return 'Điều chuyển kho';
+        case 'SALES_RETURN': return 'Đổi trả điểm bán';
         case 'PURCHASE_RETURN': return 'Trả hàng NCC';
         default: return type || 'Thủ công';
       }

@@ -23,6 +23,7 @@ import {
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
 import { getCurrentUser } from '../../../utils/activeDistributor';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import LocationPickerMap from '../../../components/Map/LocationPickerMap';
 import './WarehouseManagement.css';
@@ -66,6 +67,12 @@ export default function WarehouseManagement({ user }) {
   const [editingWh, setEditingWh] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+
+  const closeModal = useCallback(() => {
+    setModalOpen(false);
+  }, []);
+
+  useEscapeKey(modalOpen, closeModal);
 
   const loadAll = useCallback(async () => {
     setLoading(true);

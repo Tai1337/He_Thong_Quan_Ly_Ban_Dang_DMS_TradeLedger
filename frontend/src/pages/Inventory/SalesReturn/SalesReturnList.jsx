@@ -17,6 +17,7 @@ import {
   rejectSalesReturn,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import SearchableSelect from '../../../components/Common/SearchableSelect';
 import './SalesReturnList.css';
@@ -48,6 +49,26 @@ export default function SalesReturnList({ user }) {
     qtySmall: '0',
     reason: '',
   });
+
+  const closeModal = useCallback(() => {
+    const holdingWh = warehouses.find((w) => w.type === 'HOLDING') || warehouses[0];
+    const salesWh = warehouses.find((w) => w.type === 'SALES') || warehouses[0];
+    setModalOpen(false);
+    setForm({
+      retailerId: retailers[0]?.id ? String(retailers[0].id) : '',
+      resolutionType: 'CREDIT_NOTE',
+      holdingWarehouseId: holdingWh?.id ? String(holdingWh.id) : '',
+      salesWarehouseId: salesWh?.id ? String(salesWh.id) : '',
+      productId: products[0]?.id ? String(products[0].id) : '',
+      lotNumber: '',
+      condition: 'DEFECTIVE',
+      qtyBig: '1',
+      qtySmall: '0',
+      reason: '',
+    });
+  }, [warehouses, retailers, products]);
+
+  useEscapeKey(modalOpen, closeModal);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -121,7 +142,7 @@ export default function SalesReturnList({ user }) {
         ],
       });
       notify.success(res.message || 'Đã tạo phiếu đổi trả điểm bán');
-      setModalOpen(false);
+      closeModal();
       await loadData();
     } catch (err) {
       notify.error(err.message || 'Không thể tạo phiếu đổi trả');
@@ -259,13 +280,13 @@ export default function SalesReturnList({ user }) {
       </DmsSectionPanel>
 
       {modalOpen && (
-        <div className="sr-modal-overlay" onClick={() => setModalOpen(false)}>
+        <div className="sr-modal-overlay" onClick={closeModal}>
           <div className="sr-modal" onClick={(e) => e.stopPropagation()}>
             <div className="sr-modal-head">
               <h3>
                 <RotateCcw size={16} /> Lập Phiếu Thu Hồi / Đổi Trả Điểm Bán
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)}>
+              <button type="button" onClick={closeModal}>
                 <X size={18} />
               </button>
             </div>
@@ -402,7 +423,7 @@ export default function SalesReturnList({ user }) {
                 </label>
               </div>
               <div className="sr-modal-foot">
-                <button type="button" className="dms-btn dms-btn-outline" onClick={() => setModalOpen(false)}>
+                <button type="button" className="dms-btn dms-btn-outline" onClick={closeModal}>
                   Hủy
                 </button>
                 <button type="submit" className="dms-btn dms-btn-steel" disabled={submitting}>

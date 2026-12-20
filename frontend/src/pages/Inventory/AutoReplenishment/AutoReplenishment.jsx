@@ -83,6 +83,9 @@ export default function AutoReplenishment({ user }) {
       })
     : allRows;
   const summary = report?.summary;
+  const pickedRows = rows.filter(
+    (r) => selectedIds.includes(r.productId) && r.suggestedOrderQty > 0,
+  );
 
   const toggleProduct = (pid) => {
     setSelectedIds((prev) =>
@@ -91,8 +94,7 @@ export default function AutoReplenishment({ user }) {
   };
 
   const handleCreateDraftPo = async () => {
-    const picked = rows.filter((r) => selectedIds.includes(r.productId) && r.suggestedOrderQty > 0);
-    if (picked.length === 0) {
+    if (pickedRows.length === 0) {
       notify.error('Vui lòng chọn ít nhất 1 sản phẩm có số lượng đề xuất > 0');
       return;
     }
@@ -100,7 +102,7 @@ export default function AutoReplenishment({ user }) {
     try {
       const res = await createDraftPoFromReplenishment({
         warehouseId: warehouseId || report?.warehouseId,
-        items: picked.map((p) => ({
+        items: pickedRows.map((p) => ({
           productId: p.productId,
           quantity: p.suggestedOrderQty,
           unitPrice: p.unitPrice,
@@ -132,11 +134,11 @@ export default function AutoReplenishment({ user }) {
             <button
               type="button"
               className="dms-btn dms-btn-steel"
-              disabled={creatingPo || selectedIds.length === 0}
+              disabled={creatingPo || pickedRows.length === 0}
               onClick={handleCreateDraftPo}
             >
               <ShoppingCart size={15} />
-              <span>{creatingPo ? 'Đang tạo PO...' : `Tạo PO Nháp (${selectedIds.length} SKU)`}</span>
+              <span>{creatingPo ? 'Đang tạo PO...' : `Tạo PO Nháp (${pickedRows.length} SKU)`}</span>
             </button>
           )}
         </div>
