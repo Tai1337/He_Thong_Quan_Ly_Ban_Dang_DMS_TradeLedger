@@ -46,6 +46,12 @@ import {
 import { getActiveDistributorId, getCurrentUser } from '../../../utils/activeDistributor';
 import { hasPermission } from '../../../utils/authPermission';
 
+import {
+  buildStocktakeCommonColumns,
+  DEFAULT_STOCKTAKE_FILTERS,
+  formatSyncTimestamp,
+  toggleCurrentMonthFilter,
+} from './stocktakeListShared';
 import './InventoryCountList.css';
 
 const COUNT_TYPE_LABELS = {
@@ -120,11 +126,7 @@ const InventoryCountList = () => {
 
   // Format giờ đồng bộ
   const updateSyncTimestamp = () => {
-    const now = new Date();
-    const hours = now.getHours().toString().padStart(2, '0');
-    const minutes = now.getMinutes().toString().padStart(2, '0');
-    const ampm = now.getHours() >= 12 ? 'CH' : 'SA';
-    setSyncTime(`${hours}:${minutes} ${ampm}`);
+    setSyncTime(formatSyncTimestamp());
   };
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -366,89 +368,11 @@ const InventoryCountList = () => {
         </span>
       ),
     },
-    {
-      title: 'KHO KIỂM KÊ',
-      key: 'warehouse',
-      render: (_, row) => (
-        <div className="erp-warehouse-cell">
-          <span className="wh-name">{row.warehouse?.name || 'Kho NPP mặc định'}</span>
-          <span className="wh-code">{row.warehouse?.code || 'G-10KF1292'}</span>
-        </div>
-      ),
-    },
-    {
-      title: 'HÌNH THỨC',
-      key: 'countType',
-      render: (_, row) => (
-        <StatusBadge
-          variant="neutral"
-          dot={false}
-          label={COUNT_TYPE_LABELS[row.countType] || 'Đột xuất SKU'}
-        />
-      ),
-    },
-    {
-      title: 'NGÀY TẠO',
-      key: 'createdAt',
-      render: (_, row) => {
-        const dateObj = new Date(row.createdAt);
-        const dateStr = dateObj.toLocaleDateString('vi-VN', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        });
-        const timeStr = dateObj.toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        });
-        return (
-          <div className="erp-date-cell">
-            <span className="date-part">{dateStr}</span>
-            <span className="time-part">{timeStr}</span>
-          </div>
-        );
-      },
-    },
-    {
-      title: 'NGƯỜI LẬP',
-      key: 'createdBy',
-      render: (_, row) => (
-        <span className="erp-author-text">
-          {row.createdBy?.fullName || 'Hệ thống'}
-        </span>
-      ),
-    },
-    {
-      title: 'SỐ LƯỢNG SKU',
-      key: 'skuCount',
-      align: 'center',
-      render: (_, row) => (
-        <span className="erp-sku-number">
-          {row.summary?.totalSkus || row._count?.items || 0}
-        </span>
-      ),
-    },
-    {
-      title: 'KẾT QUẢ ĐỐI SOÁT',
-      key: 'auditResult',
-      render: (_, row) => {
-        const summary = row.summary || {};
-        if (row.status === 'DRAFT' && !summary.hasVariance && (!summary.totalSkus || summary.uncountedCount > 0)) {
-          return <StatusBadge variant="secondary" dot={false} label="Chưa kiểm đếm" />;
-        }
-        if (summary.hasVariance) {
-          return (
-            <StatusBadge
-              variant="danger"
-              dot
-              label={`Lệch: +${summary.surplusCount || 0} / -${summary.deficitCount || 0}`}
-            />
-          );
-        }
-        return <StatusBadge variant="success" dot label="Đã khớp 100%" />;
-      },
-    },
+    ...buildStocktakeCommonColumns({
+      defaultWarehouseCode: 'G-10KF1292',
+      defaultAuthorName: 'Hệ thống',
+      dateLocaleOptions: { day: '2-digit', month: '2-digit', year: 'numeric' },
+    }),
     {
       title: 'TRẠNG THÁI',
       key: 'status',
@@ -704,21 +628,7 @@ const InventoryCountList = () => {
             <button
               type="button"
               className="erp-date-filter-btn"
-              onClick={() => {
-                const now = new Date();
-                const from = new Date(now.getFullYear(), now.getMonth(), 1)
-                  .toISOString()
-                  .slice(0, 10);
-                const to = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-                  .toISOString()
-                  .slice(0, 10);
-                setFilters((prev) => ({
-                  ...prev,
-                  fromDate: prev.fromDate ? '' : from,
-                  toDate: prev.toDate ? '' : to,
-                  page: 1,
-                }));
-              }}
+              onClick={() => setFilters(toggleCurrentMonthFilter)}
               title="Lọc theo tháng hiện tại"
             >
               📅 {filters.fromDate ? 'Đang lọc tháng' : 'Tháng này'}
@@ -727,16 +637,7 @@ const InventoryCountList = () => {
         }
         onReset={() => {
           setActiveTab('all');
-          setFilters({
-            search: '',
-            warehouseId: '',
-            status: '',
-            countType: '',
-            fromDate: '',
-            toDate: '',
-            page: 1,
-            limit: 10,
-          });
+          setFilters(DEFAULT_STOCKTAKE_FILTERS);
         }}
       />
 

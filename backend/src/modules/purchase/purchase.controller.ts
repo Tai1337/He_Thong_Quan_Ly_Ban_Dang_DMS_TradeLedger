@@ -1,8 +1,6 @@
 import {
-  BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -15,17 +13,17 @@ import { PurchaseService } from './purchase.service';
 import { RequireAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import {
+  parsePositiveBigIntParam,
+  resolveScopedDistributorId,
+} from '../../common/utils/request-scope.util';
 
 @Controller()
 export class PurchaseController {
   constructor(private readonly purchaseService: PurchaseService) {}
 
   private parsePositiveBigIntParam(raw: unknown, fieldName: string): string {
-    const str = String(raw ?? '').trim();
-    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
-      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
-    }
-    return str;
+    return parsePositiveBigIntParam(raw, fieldName);
   }
 
   private resolveDistributorId(
@@ -33,35 +31,10 @@ export class PurchaseController {
     requested?: string | number | null,
     allowAll = false,
   ): string | number {
-    const hasRequested =
-      requested !== undefined && requested !== null && String(requested).trim() !== '';
-
-    if (user?.roleCode !== 'ADMIN' && user?.distributorId) {
-      if (hasRequested) {
-        const reqStr = String(requested).trim();
-        if (reqStr.toUpperCase() === 'ALL') {
-          throw new ForbiddenException({
-            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
-          });
-        }
-        this.parsePositiveBigIntParam(reqStr, 'distributorId');
-        if (reqStr !== String(user.distributorId)) {
-          throw new ForbiddenException({
-            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
-          });
-        }
-      }
-      return user.distributorId;
-    }
-
-    if (!hasRequested) {
-      return allowAll ? 'ALL' : 1;
-    }
-    const reqStr = String(requested).trim();
-    if (reqStr.toUpperCase() === 'ALL') {
-      return 'ALL';
-    }
-    return this.parsePositiveBigIntParam(reqStr, 'distributorId');
+    return resolveScopedDistributorId(user, requested, {
+      allowAll,
+      allowAllRegardless: true,
+    });
   }
 
   // ==========================================

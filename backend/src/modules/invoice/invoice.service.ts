@@ -6,75 +6,10 @@ import { InvoiceRepository } from './invoice.repository';
 export class InvoiceService {
   constructor(private readonly invoiceRepository: InvoiceRepository) {}
 
-  async getInvoices(distributorId: string | number, filters: any = {}) {
-    const rawPage = Number.parseInt(String(filters?.page ?? 1), 10);
-    const rawLimit = Number.parseInt(String(filters?.limit ?? 25), 10);
-    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
-    const limit =
-      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 25;
-
-    const { invoices, total, summary } = await this.invoiceRepository.getInvoices(
-      distributorId,
-      { ...filters, page, limit },
-    );
-
-    const now = new Date();
-
-    const formattedData = invoices.map((inv) => {
-      const totalAmount = Number(inv.totalAmount);
-      const paidAmount = Number(inv.paidAmount);
-      const remainingDebt = Math.max(0, totalAmount - paidAmount);
-      const isOverdue = new Date(inv.dueDate) < now && inv.status !== 'PAID';
-
-      return {
-        id: inv.id.toString(),
-        invoiceCode: inv.invoiceCode,
-        salesOrderId: inv.salesOrderId?.toString(),
-        orderCode: inv.salesOrder?.orderCode || '',
-        invoiceDate: inv.invoiceDate,
-        dueDate: inv.dueDate,
-        isOverdue,
-        subtotal: Number(inv.subtotal),
-        vatRate: Number(inv.vatRate),
-        vatAmount: Number(inv.vatAmount),
-        discountAmount: Number(inv.invoiceDiscountAmount || 0),
-        totalAmount,
-        paidAmount,
-        remainingDebt,
-        status: isOverdue && inv.status === 'UNPAID' ? 'OVERDUE' : inv.status,
-        retailer: {
-          id: inv.salesOrder?.retailer?.id?.toString(),
-          code: inv.salesOrder?.retailer?.code || '',
-          name: inv.salesOrder?.retailer?.name || '',
-          phone: inv.salesOrder?.retailer?.phone || '',
-          address: inv.salesOrder?.retailer?.address || '',
-        },
-        paymentCount: inv.payments?.length || 0,
-      };
-    });
-
-    return {
-      data: formattedData,
-      summary,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit) || 1,
-      },
-    };
-  }
-
-  async getInvoiceById(id: string | number, distributorId: string | number) {
-    const inv = await this.invoiceRepository.getInvoiceById(id, distributorId);
-    if (!inv) {
-      throw new NotFoundException('Không tìm thấy hóa đơn');
-    }
-
+  private formatInvoiceSummary(inv: any, now: Date) {
     const totalAmount = Number(inv.totalAmount);
     const paidAmount = Number(inv.paidAmount);
     const remainingDebt = Math.max(0, totalAmount - paidAmount);
-    const now = new Date();
     const isOverdue = new Date(inv.dueDate) < now && inv.status !== 'PAID';
 
     return {
@@ -100,6 +35,47 @@ export class InvoiceService {
         phone: inv.salesOrder?.retailer?.phone || '',
         address: inv.salesOrder?.retailer?.address || '',
       },
+    };
+  }
+
+  async getInvoices(distributorId: string | number, filters: any = {}) {
+    const rawPage = Number.parseInt(String(filters?.page ?? 1), 10);
+    const rawLimit = Number.parseInt(String(filters?.limit ?? 25), 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 25;
+
+    const { invoices, total, summary } = await this.invoiceRepository.getInvoices(
+      distributorId,
+      { ...filters, page, limit },
+    );
+
+    const now = new Date();
+    const formattedData = invoices.map((inv) => ({
+      ...this.formatInvoiceSummary(inv, now),
+      paymentCount: inv.payments?.length || 0,
+    }));
+
+    return {
+      data: formattedData,
+      summary,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
+
+  async getInvoiceById(id: string | number, distributorId: string | number) {
+    const inv = await this.invoiceRepository.getInvoiceById(id, distributorId);
+    if (!inv) {
+      throw new NotFoundException('Không tìm thấy hóa đơn');
+    }
+
+    return {
+      ...this.formatInvoiceSummary(inv, new Date()),
       orderItems: (inv.salesOrder?.items || []).map((it) => ({
         id: it.id.toString(),
         productName: it.product?.name || '',
