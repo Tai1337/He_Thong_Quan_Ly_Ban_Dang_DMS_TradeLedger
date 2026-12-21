@@ -220,8 +220,11 @@ export class InventoryRepository {
     const adjIds = transactions
       .filter((t) => t.referenceType === 'INVENTORY_ADJUSTMENT' && t.referenceId)
       .map((t) => t.referenceId);
+    const srIds = transactions
+      .filter((t) => t.referenceType === 'SALES_RETURN' && t.referenceId)
+      .map((t) => t.referenceId);
 
-    const [salesOrders, purchaseOrders, inventoryCounts, adjustments] = await Promise.all([
+    const [salesOrders, purchaseOrders, inventoryCounts, adjustments, salesReturns] = await Promise.all([
       soIds.length
         ? this.prisma.salesOrder.findMany({
             where: { id: { in: soIds } },
@@ -246,6 +249,12 @@ export class InventoryRepository {
             select: { id: true, adjustmentCode: true },
           })
         : [],
+      srIds.length
+        ? this.prisma.salesReturn.findMany({
+            where: { id: { in: srIds } },
+            select: { id: true, returnCode: true },
+          })
+        : [],
     ]);
 
     const soMap = new Map<string, string>();
@@ -260,6 +269,9 @@ export class InventoryRepository {
     const adjMap = new Map<string, string>();
     adjustments.forEach((a) => adjMap.set(a.id.toString(), a.adjustmentCode));
 
+    const srMap = new Map<string, string>();
+    salesReturns.forEach((sr) => srMap.set(sr.id.toString(), sr.returnCode));
+
     const enrichedTransactions = transactions.map((t) => {
       let refCode = '';
       const refIdStr = t.referenceId?.toString() || '';
@@ -267,6 +279,7 @@ export class InventoryRepository {
       else if (t.referenceType === 'PURCHASE_ORDER') refCode = poMap.get(refIdStr) || (refIdStr ? `PO#${refIdStr}` : '');
       else if (t.referenceType === 'INVENTORY_COUNT') refCode = countMap.get(refIdStr) || (refIdStr ? `CNT#${refIdStr}` : '');
       else if (t.referenceType === 'INVENTORY_ADJUSTMENT') refCode = adjMap.get(refIdStr) || (refIdStr ? `ADJ#${refIdStr}` : '');
+      else if (t.referenceType === 'SALES_RETURN') refCode = srMap.get(refIdStr) || (refIdStr ? `SR#${refIdStr}` : '');
       else if (refIdStr) refCode = `#${refIdStr}`;
 
       return {

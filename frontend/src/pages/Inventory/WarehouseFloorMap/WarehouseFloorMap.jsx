@@ -39,10 +39,21 @@ import {
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
 import { getCurrentUser } from '../../../utils/activeDistributor';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import './WarehouseFloorMap.css';
 
 const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 const WMS_ADMIN_SLOT_ROLES = ['ADMIN', 'WAREHOUSE_KEEPER'];
+const INITIAL_ZONE_FORM = {
+  code: '',
+  name: '',
+  zonePurpose: 'AVAILABLE',
+  allowMixedSku: false,
+  color: '#2563eb',
+  rowsCount: 2,
+  colsCount: 5,
+  maxCartons: 60,
+};
 
 const ZONE_PURPOSE_LABELS = {
   AVAILABLE: 'Hàng Bán (Available)',
@@ -96,17 +107,20 @@ export default function WarehouseFloorMap({ user }) {
 
   // Add Zone Modal
   const [zoneModalOpen, setZoneModalOpen] = useState(false);
-  const [zoneForm, setZoneForm] = useState({
-    code: '',
-    name: '',
-    zonePurpose: 'AVAILABLE',
-    allowMixedSku: false,
-    color: '#2563eb',
-    rowsCount: 2,
-    colsCount: 5,
-    maxCartons: 60,
-  });
+  const [zoneForm, setZoneForm] = useState(INITIAL_ZONE_FORM);
   const [creatingZone, setCreatingZone] = useState(false);
+
+  const closeMoveModal = useCallback(() => {
+    setMoveModal(null);
+  }, []);
+
+  const closeZoneModal = useCallback(() => {
+    setZoneModalOpen(false);
+    setZoneForm(INITIAL_ZONE_FORM);
+  }, []);
+
+  useEscapeKey(Boolean(moveModal), closeMoveModal);
+  useEscapeKey(zoneModalOpen, closeZoneModal);
 
   const loadWarehouses = useCallback(async () => {
     try {
@@ -1401,11 +1415,11 @@ export default function WarehouseFloorMap({ user }) {
 
       {/* ADD ZONE MODAL */}
       {zoneModalOpen && (
-        <div className="wfm-modal-overlay" onClick={() => setZoneModalOpen(false)}>
+        <div className="wfm-modal-overlay" onClick={closeZoneModal}>
           <div className="wfm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="wfm-modal-head">
               <h3>Thêm Khu Vực (Zone) & Tự Động Sinh Khối Pallet</h3>
-              <button type="button" onClick={() => setZoneModalOpen(false)}>
+              <button type="button" onClick={closeZoneModal}>
                 <X size={18} />
               </button>
             </div>
@@ -1517,7 +1531,7 @@ export default function WarehouseFloorMap({ user }) {
                 <button
                   type="button"
                   className="dms-btn dms-btn-outline"
-                  onClick={() => setZoneModalOpen(false)}
+                  onClick={closeZoneModal}
                 >
                   Hủy
                 </button>
