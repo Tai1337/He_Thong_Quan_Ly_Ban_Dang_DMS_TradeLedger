@@ -11,6 +11,10 @@ import {
   SalesOrderFilterParams,
 } from './sales-order.repository';
 import { PromotionService } from '../promotion/promotion.service';
+import {
+  isAllDistributor,
+  parsePositiveBigInt,
+} from '../../common/utils/request-scope.util';
 
 export interface CreateSalesOrderDto {
   retailerId: string | number | bigint;
@@ -49,22 +53,78 @@ export class SalesOrderService {
   ) {}
 
   private isAllDistributor(distributorId: unknown): boolean {
-    if (distributorId === undefined || distributorId === null) return true;
-    const str = String(distributorId).trim();
-    return str === '' || str.toUpperCase() === 'ALL';
+    return isAllDistributor(distributorId);
   }
 
   private parsePositiveBigInt(raw: unknown, fieldName: string): bigint {
-    const str = String(raw ?? '').trim();
-    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
-      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
-    }
-    return BigInt(str);
+    return parsePositiveBigInt(raw, fieldName);
   }
 
   private buildDistributorWhere(distributorId?: unknown): { distributorId?: bigint } {
     if (this.isAllDistributor(distributorId)) return {};
     return { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') };
+  }
+
+  private async reserveFefoLotsForItem(
+    tx: any,
+    salesOrderItemId: bigint,
+    validLots: Array<{ lot: any; available: number }>,
+    requiredQty: number,
+  ) {
+    let remainingQty = requiredQty;
+    for (const { lot, available } of validLots) {
+      if (remainingQty <= 0) break;
+      const allocateQty = Math.min(available, remainingQty);
+
+      await tx.salesOrderItemAllocation.create({
+        data: {
+          salesOrderItemId,
+          lotId: lot.id,
+          quantity: allocateQty,
+        },
+      });
+
+      await tx.stockBalance.update({
+        where: { lotId: lot.id },
+        data: {
+          quantityReserved: {
+            increment: allocateQty,
+          },
+        },
+      });
+
+      remainingQty -= allocateQty;
+    }
+  }
+
+  private async findEditableOrderOrThrow(
+    tx: any,
+    parsedOrderId: bigint,
+    distWhere: { distributorId?: bigint },
+    actionVerb: string,
+  ) {
+    const order = await tx.salesOrder.findFirst({
+      where: {
+        id: parsedOrderId,
+        ...distWhere,
+      },
+    });
+
+    if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
+
+    if (order.deliveryTripId) {
+      throw new BadRequestException(
+        'Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!',
+      );
+    }
+
+    if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
+      throw new BadRequestException(
+        `Chỉ ${actionVerb} khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)`,
+      );
+    }
+
+    return order;
   }
 
   /**
@@ -511,30 +571,7 @@ export class SalesOrderService {
           );
         }
 
-        let remainingQty = requiredQty;
-        for (const { lot, available } of validLots) {
-          if (remainingQty <= 0) break;
-          const allocateQty = Math.min(available, remainingQty);
-
-          await tx.salesOrderItemAllocation.create({
-            data: {
-              salesOrderItemId: item.id,
-              lotId: lot.id,
-              quantity: allocateQty,
-            },
-          });
-
-          await tx.stockBalance.update({
-            where: { lotId: lot.id },
-            data: {
-              quantityReserved: {
-                increment: allocateQty,
-              },
-            },
-          });
-
-          remainingQty -= allocateQty;
-        }
+        await this.reserveFefoLotsForItem(tx, item.id, validLots, requiredQty);
       }
 
       if (validItemsToAllocate === 0) {
@@ -1052,30 +1089,7 @@ export class SalesOrderService {
         );
       }
 
-      let remainingQty = requiredQty;
-      for (const { lot, available } of validLots) {
-        if (remainingQty <= 0) break;
-        const allocateQty = Math.min(available, remainingQty);
-
-        await tx.salesOrderItemAllocation.create({
-          data: {
-            salesOrderItemId: item.id,
-            lotId: lot.id,
-            quantity: allocateQty,
-          },
-        });
-
-        await tx.stockBalance.update({
-          where: { lotId: lot.id },
-          data: {
-            quantityReserved: {
-              increment: allocateQty,
-            },
-          },
-        });
-
-        remainingQty -= allocateQty;
-      }
+      await this.reserveFefoLotsForItem(tx, item.id, validLots, requiredQty);
     }
   }
 
@@ -1099,24 +1113,12 @@ export class SalesOrderService {
     }
 
     return this.prisma.$transaction(async (tx: any) => {
-      const order = await tx.salesOrder.findFirst({
-        where: {
-          id: parsedOrderId,
-          ...distWhere,
-        },
-      });
-
-      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
-
-      if (order.deliveryTripId) {
-        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
-      }
-
-      if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new BadRequestException(
-          'Chỉ được chỉnh sửa số lượng khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
-        );
-      }
+      const order = await this.findEditableOrderOrThrow(
+        tx,
+        parsedOrderId,
+        distWhere,
+        'được chỉnh sửa số lượng',
+      );
 
       const item = await tx.salesOrderItem.findUnique({
         where: { id: parsedItemId },
@@ -1405,24 +1407,12 @@ export class SalesOrderService {
     }
 
     return this.prisma.$transaction(async (tx: any) => {
-      const order = await tx.salesOrder.findFirst({
-        where: {
-          id: parsedOrderId,
-          ...distWhere,
-        },
-      });
-
-      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng');
-
-      if (order.deliveryTripId) {
-        throw new BadRequestException('Đơn hàng đã được gán vào chuyến xe giao hàng, không thể chỉnh sửa!');
-      }
-
-      if (order.status !== 'PENDING' && order.status !== 'SUBMITTED' && order.status !== 'ALLOCATED') {
-        throw new BadRequestException(
-          'Chỉ có thể thêm sản phẩm khi đơn hàng ở trạng thái "Chờ duyệt" hoặc "Chờ giao" (chưa gán chuyến xe)',
-        );
-      }
+      const order = await this.findEditableOrderOrThrow(
+        tx,
+        parsedOrderId,
+        distWhere,
+        'có thể thêm sản phẩm',
+      );
 
       const product = await tx.product.findUnique({
         where: { id: parsedProductId },

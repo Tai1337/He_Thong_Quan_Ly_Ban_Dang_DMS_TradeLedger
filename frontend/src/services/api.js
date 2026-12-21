@@ -10,6 +10,47 @@ const getAuthHeaders = (extra = {}) => {
   };
 };
 
+const toQueryString = (params = {}) => {
+  const clean = {};
+  Object.keys(params || {}).forEach((k) => {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+      clean[k] = params[k];
+    }
+  });
+  return new URLSearchParams(clean).toString();
+};
+
+const withScopedActor = (payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
+  const changedById = payload?.changedById || getCurrentUserId();
+  return {
+    ...payload,
+    ...(distId ? { distributorId: distId } : {}),
+    ...(changedById ? { changedById } : {}),
+  };
+};
+
+const requestJson = async (
+  url,
+  { method = 'GET', body, headers, auth = false, fallbackError = 'Yêu cầu thất bại' } = {},
+) => {
+  const baseHeaders = {
+    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...headers,
+  };
+  const finalHeaders = auth ? getAuthHeaders(baseHeaders) : baseHeaders;
+  const response = await fetch(url, {
+    ...(method !== 'GET' ? { method } : {}),
+    ...(Object.keys(finalHeaders).length > 0 ? { headers: finalHeaders } : {}),
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || fallbackError);
+  }
+  return data;
+};
+
 // Kiểm tra endpoint công khai / Web Shop khách hàng (không gắn DMS staff token hoặc ép logout DMS)
 const isPublicOrCustomerUrl = (url) => {
   const path = String(url || '');
@@ -192,184 +233,82 @@ export const getSalesOrderById = async (id, distributorId = getActiveDistributor
 
 export const createSalesOrder = async (payload) => {
   const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const response = await fetch(`${API_URL}/sales-orders`, {
+  return requestJson(`${API_URL}/sales-orders`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
+    body: { ...payload, ...(distId ? { distributorId: distId } : {}) },
+    fallbackError: 'Lỗi khi tạo đơn hàng mới',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tạo đơn hàng mới');
-  }
-  return data;
 };
 
-
-export const confirmSalesOrder = async (id, payload = {}) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/${id}/confirm`, {
+export const confirmSalesOrder = async (id, payload = {}) =>
+  requestJson(`${API_URL}/sales-orders/${id}/confirm`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi xác nhận đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi xác nhận đơn hàng');
-  }
-  return data;
-};
 
-export const bulkConfirmSalesOrders = async (payload) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/bulk-confirm`, {
+export const bulkConfirmSalesOrders = async (payload) =>
+  requestJson(`${API_URL}/sales-orders/bulk-confirm`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi xác nhận hàng loạt',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi xác nhận hàng loạt');
-  }
-  return data;
-};
 
-export const cancelSalesOrder = async (id, payload) => {
-  const response = await fetch(`${API_URL}/sales-orders/${id}/cancel`, {
+export const cancelSalesOrder = async (id, payload) =>
+  requestJson(`${API_URL}/sales-orders/${id}/cancel`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: payload,
+    fallbackError: 'Lỗi khi huỷ đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi huỷ đơn hàng');
-  }
-  return data;
-};
 
-export const assignTripSalesOrder = async (id, payload) => {
-  const response = await fetch(`${API_URL}/sales-orders/${id}/assign-trip`, {
+export const assignTripSalesOrder = async (id, payload) =>
+  requestJson(`${API_URL}/sales-orders/${id}/assign-trip`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: payload,
+    fallbackError: 'Lỗi khi gán chuyến xe',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi gán chuyến xe');
-  }
-  return data;
-};
 
-export const confirmDeliverySalesOrder = async (id, payload) => {
-  const response = await fetch(`${API_URL}/sales-orders/${id}/confirm-delivery`, {
+export const confirmDeliverySalesOrder = async (id, payload) =>
+  requestJson(`${API_URL}/sales-orders/${id}/confirm-delivery`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: payload,
+    fallbackError: 'Lỗi khi xác nhận giao hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi xác nhận giao hàng');
-  }
-  return data;
-};
 
-export const closeSalesOrder = async (id, payload = {}) => {
-  const response = await fetch(`${API_URL}/sales-orders/${id}/close`, {
+export const closeSalesOrder = async (id, payload = {}) =>
+  requestJson(`${API_URL}/sales-orders/${id}/close`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: payload,
+    fallbackError: 'Lỗi khi đóng đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi đóng đơn hàng');
-  }
-  return data;
-};
 
-export const updateSalesOrderItemQty = async (orderId, itemId, payload) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
+export const updateSalesOrderItemQty = async (orderId, itemId, payload) =>
+  requestJson(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi cập nhật số lượng mặt hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi cập nhật số lượng mặt hàng');
-  }
-  return data;
-};
 
-export const addSalesOrderItem = async (orderId, payload) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/${orderId}/items`, {
+export const addSalesOrderItem = async (orderId, payload) =>
+  requestJson(`${API_URL}/sales-orders/${orderId}/items`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi thêm sản phẩm vào đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi thêm sản phẩm vào đơn hàng');
-  }
-  return data;
-};
 
-export const removeSalesOrderItem = async (orderId, itemId, payload = {}) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
+export const removeSalesOrderItem = async (orderId, itemId, payload = {}) =>
+  requestJson(`${API_URL}/sales-orders/${orderId}/items/${itemId}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi xoá sản phẩm khỏi đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi xoá sản phẩm khỏi đơn hàng');
-  }
-  return data;
-};
 
-export const syncSalesOrderItems = async (orderId, payload = {}) => {
-  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
-  const changedById = payload?.changedById || getCurrentUserId();
-  const response = await fetch(`${API_URL}/sales-orders/${orderId}/sync-items`, {
+export const syncSalesOrderItems = async (orderId, payload = {}) =>
+  requestJson(`${API_URL}/sales-orders/${orderId}/sync-items`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...payload,
-      ...(distId ? { distributorId: distId } : {}),
-      ...(changedById ? { changedById } : {}),
-    })
+    body: withScopedActor(payload),
+    fallbackError: 'Lỗi khi lưu thay đổi đơn hàng',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi lưu thay đổi đơn hàng');
-  }
-  return data;
-};
 
 // --- MASTER DATA ---
 
@@ -963,25 +902,13 @@ export const getShopCategories = async () => {
 };
 
 export const getShopProducts = async (params = {}) => {
-  const clean = {};
-  Object.keys(params).forEach((k) => {
-    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
-      clean[k] = params[k];
-    }
-  });
-  const query = new URLSearchParams(clean).toString();
+  const query = toQueryString(params);
   const response = await fetch(`${API_URL}/shop/products${query ? `?${query}` : ''}`);
   return parseJsonOrThrow(response, 'Lỗi khi tải danh sách sản phẩm');
 };
 
 export const getShopProductDetail = async (id, params = {}) => {
-  const clean = {};
-  Object.keys(params).forEach((k) => {
-    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
-      clean[k] = params[k];
-    }
-  });
-  const query = new URLSearchParams(clean).toString();
+  const query = toQueryString(params);
   const response = await fetch(`${API_URL}/shop/products/${id}${query ? `?${query}` : ''}`);
   return parseJsonOrThrow(response, 'Lỗi khi tải chi tiết sản phẩm');
 };
@@ -1098,13 +1025,7 @@ export const uploadAdminMediaViaApi = async (imageData, folder = 'storefront') =
 // --- ADMIN DUYỆT ĐĂNG KÝ KHÁCH HÀNG & QUẢN LÝ MEDIA WEB SHOP ---
 
 export const getAdminShopRegistrations = async (params = {}) => {
-  const clean = {};
-  Object.keys(params).forEach((k) => {
-    if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
-      clean[k] = params[k];
-    }
-  });
-  const query = new URLSearchParams(clean).toString();
+  const query = toQueryString(params);
   const response = await fetch(
     `${API_URL}/shop/admin/registrations${query ? `?${query}` : ''}`,
     { headers: getAuthHeaders(), credentials: 'include' },
@@ -1562,287 +1483,160 @@ export const exportInventoryCountExcel = async (id, distributorId = getActiveDis
 
 // --- ROLES & PERMISSIONS RBAC ---
 
-export const getRoles = async () => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/roles`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+export const getRoles = async () =>
+  requestJson(`${API_URL}/auth/roles`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi lấy danh sách vai trò',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi lấy danh sách vai trò');
-  }
-  return data;
-};
 
-export const getPermissions = async () => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/permissions`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+export const getPermissions = async () =>
+  requestJson(`${API_URL}/auth/permissions`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi lấy danh mục quyền',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi lấy danh mục quyền');
-  }
-  return data;
-};
 
-export const getRolePermissions = async (roleId) => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/roles/${roleId}/permissions`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+export const getRolePermissions = async (roleId) =>
+  requestJson(`${API_URL}/auth/roles/${roleId}/permissions`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi lấy quyền của vai trò',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi lấy quyền của vai trò');
-  }
-  return data;
-};
 
-export const updateRolePermissions = async (roleId, permissionIds) => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/roles/${roleId}/permissions`, {
+export const updateRolePermissions = async (roleId, permissionIds) =>
+  requestJson(`${API_URL}/auth/roles/${roleId}/permissions`, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: JSON.stringify({ permissionIds }),
+    body: { permissionIds },
+    auth: true,
+    fallbackError: 'Lỗi khi cập nhật quyền vai trò',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi cập nhật quyền vai trò');
-  }
-  return data;
-};
 
 // --- DISTRIBUTOR (NPP) & USER MANAGEMENT ---
 
-export const getDistributors = async (filters = {}) => {
-  const clean = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      clean[k] = filters[k];
-    }
+export const getDistributors = async (filters = {}) =>
+  requestJson(`${API_URL}/distributors?${toQueryString(filters)}`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi tải danh sách Nhà Phân Phối',
   });
-  const query = new URLSearchParams(clean).toString();
-  const response = await fetch(`${API_URL}/distributors?${query}`, {
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tải danh sách Nhà Phân Phối');
-  }
-  return data;
-};
 
-export const getDistributorOverview = async () => {
-  const response = await fetch(`${API_URL}/distributors/overview`, {
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+export const getDistributorOverview = async () =>
+  requestJson(`${API_URL}/distributors/overview`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi tải tổng quan hệ thống NPP',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tải tổng quan hệ thống NPP');
-  }
-  return data;
-};
 
-export const createDistributor = async (payload) => {
-  const response = await fetch(`${API_URL}/distributors`, {
+export const createDistributor = async (payload) =>
+  requestJson(`${API_URL}/distributors`, {
     method: 'POST',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi tạo Nhà Phân Phối',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tạo Nhà Phân Phối');
-  }
-  return data;
-};
 
-export const updateDistributor = async (id, payload) => {
-  const response = await fetch(`${API_URL}/distributors/${id}`, {
+export const updateDistributor = async (id, payload) =>
+  requestJson(`${API_URL}/distributors/${id}`, {
     method: 'PUT',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi cập nhật Nhà Phân Phối',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi cập nhật Nhà Phân Phối');
-  }
-  return data;
-};
 
-export const toggleDistributorStatus = async (id) => {
-  const response = await fetch(`${API_URL}/distributors/${id}/toggle-status`, {
+export const toggleDistributorStatus = async (id) =>
+  requestJson(`${API_URL}/distributors/${id}/toggle-status`, {
     method: 'PATCH',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi thay đổi trạng thái NPP',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi thay đổi trạng thái NPP');
-  }
-  return data;
-};
 
 export const getUsers = async (filters = {}) => {
-  const clean = {};
-  Object.keys(filters).forEach((k) => {
-    if (filters[k] !== undefined && filters[k] !== null && filters[k] !== '') {
-      clean[k] = filters[k];
-    }
+  const query = toQueryString(filters);
+  return requestJson(`${API_URL}/auth/users${query ? `?${query}` : ''}`, {
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi tải danh sách người dùng',
   });
-  const query = new URLSearchParams(clean).toString();
-  const response = await fetch(`${API_URL}/auth/users${query ? `?${query}` : ''}`, {
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách người dùng');
-  }
-  return data;
 };
 
-export const createUser = async (payload) => {
-  const response = await fetch(`${API_URL}/auth/users`, {
+export const createUser = async (payload) =>
+  requestJson(`${API_URL}/auth/users`, {
     method: 'POST',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi tạo người dùng mới',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tạo người dùng mới');
-  }
-  return data;
-};
 
-export const updateUser = async (userId, payload) => {
-  const response = await fetch(`${API_URL}/auth/users/${userId}`, {
+export const updateUser = async (userId, payload) =>
+  requestJson(`${API_URL}/auth/users/${userId}`, {
     method: 'PUT',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi cập nhật thông tin tài khoản',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi cập nhật thông tin tài khoản');
-  }
-  return data;
-};
 
-export const toggleUserStatus = async (userId) => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/users/${userId}/toggle-status`, {
+export const toggleUserStatus = async (userId) =>
+  requestJson(`${API_URL}/auth/users/${userId}/toggle-status`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    headers: { 'Content-Type': 'application/json' },
+    auth: true,
+    fallbackError: 'Lỗi khi thay đổi trạng thái tài khoản',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi thay đổi trạng thái tài khoản');
-  }
-  return data;
-};
 
-export const changePassword = async (oldPassword, newPassword) => {
-  const token = localStorage.getItem('access_token');
-  const response = await fetch(`${API_URL}/auth/change-password`, {
+export const changePassword = async (oldPassword, newPassword) =>
+  requestJson(`${API_URL}/auth/change-password`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: JSON.stringify({ oldPassword, newPassword }),
+    body: { oldPassword, newPassword },
+    auth: true,
+    fallbackError: 'Lỗi khi đổi mật khẩu',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi đổi mật khẩu');
-  }
-  return data;
-};
 
 // --- PROMOTIONS (TRADE MARKETING, CIRCULAR & CLAIMS) ---
 
 export const getPromotions = async (filters = {}) => {
-  const cleanFilters = buildDistributorParams(filters);
-
-  const queryParams = new URLSearchParams(cleanFilters).toString();
-  const response = await fetch(`${API_URL}/promotions?${queryParams}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tải danh sách chương trình khuyến mãi');
-  }
-  return data;
-};
-
-export const getPromotionById = async (id, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/promotions/${id}?distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tải thông tin khuyến mãi');
-  }
-  return data;
-};
-
-export const createPromotion = async (payload) => {
-  const response = await fetch(`${API_URL}/promotions`, {
-    method: 'POST',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+  const queryParams = new URLSearchParams(buildDistributorParams(filters)).toString();
+  return requestJson(`${API_URL}/promotions?${queryParams}`, {
+    fallbackError: 'Lỗi khi tải danh sách chương trình khuyến mãi',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tạo chương trình khuyến mãi');
-  }
-  return data;
 };
 
-export const updatePromotion = async (id, payload) => {
-  const response = await fetch(`${API_URL}/promotions/${id}`, {
+export const getPromotionById = async (id, distributorId = getActiveDistributorId()) =>
+  requestJson(`${API_URL}/promotions/${id}?distributorId=${distributorId}`, {
+    fallbackError: 'Lỗi khi tải thông tin khuyến mãi',
+  });
+
+export const createPromotion = async (payload) =>
+  requestJson(`${API_URL}/promotions`, {
+    method: 'POST',
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi tạo chương trình khuyến mãi',
+  });
+
+export const updatePromotion = async (id, payload) =>
+  requestJson(`${API_URL}/promotions/${id}`, {
     method: 'PATCH',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
+    fallbackError: 'Lỗi khi cập nhật khuyến mãi',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi cập nhật khuyến mãi');
-  }
-  return data;
-};
 
-export const deletePromotion = async (id, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/promotions/${id}?distributorId=${distributorId}`, {
+export const deletePromotion = async (id, distributorId = getActiveDistributorId()) =>
+  requestJson(`${API_URL}/promotions/${id}?distributorId=${distributorId}`, {
     method: 'DELETE',
-    headers: getAuthHeaders(),
+    auth: true,
+    fallbackError: 'Lỗi khi xóa chương trình khuyến mãi',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi xóa chương trình khuyến mãi');
-  }
-  return data;
-};
 
-export const sendPromotionCircular = async (id, senderUserId) => {
-  const response = await fetch(`${API_URL}/promotions/${id}/send-circular`, {
+export const sendPromotionCircular = async (id, senderUserId) =>
+  requestJson(`${API_URL}/promotions/${id}/send-circular`, {
     method: 'POST',
-    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ senderUserId }),
+    body: { senderUserId },
+    auth: true,
+    fallbackError: 'Lỗi khi gửi công văn khuyến mãi',
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi gửi công văn khuyến mãi');
-  }
-  return data;
-};
 
 export const previewPromotionClaim = async (distributorId, claimMonth) => {
   const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });

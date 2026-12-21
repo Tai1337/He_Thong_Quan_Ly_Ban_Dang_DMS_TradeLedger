@@ -327,46 +327,6 @@ const PurchaseOrderDetail = () => {
                   </button>
                 )}
                 {canCancelPo && (
-                  <button 
-                    type="button" 
-                    className="erp-btn-danger-outline"
-                    onClick={() => {
-                      setReasonActionType('CANCEL');
-                      setIsReasonModalOpen(true);
-                    }}
-                  >
-                    Hủy đơn
-                  </button>
-                )}
-              </>
-            )}
-
-            {order.status === 'PENDING_APPROVAL' && (
-              <>
-                {isAdmin && (
-                  <>
-                    <button
-                      type="button"
-                      className="erp-btn-primary success"
-                      onClick={handleApprovePO}
-                    >
-                      <CheckCircle2 size={15} />
-                      <span>Phê duyệt & Đặt hàng</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="erp-btn-danger-outline"
-                      onClick={() => {
-                        setReasonActionType('REJECT');
-                        setIsReasonModalOpen(true);
-                      }}
-                    >
-                      <XCircle size={15} />
-                      <span>Không duyệt (Ghi lý do)</span>
-                    </button>
-                  </>
-                )}
-                {canCancelPo && (
                   <button
                     type="button"
                     className="erp-btn-danger-outline"
@@ -381,32 +341,54 @@ const PurchaseOrderDetail = () => {
               </>
             )}
 
-            {order.status === 'WAITING_RECEIVE' && (
+            {order.status === 'PENDING_APPROVAL' && isAdmin && (
               <>
-                {canReceivePo && (
-                  <button 
-                    type="button" 
-                    className="erp-btn-primary success"
-                    onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
-                  >
-                    <PackageCheck size={15} />
-                    <span>Nhận hàng nhập kho</span>
-                  </button>
-                )}
-                {canCancelPo && (
-                  <button 
-                    type="button" 
-                    className="erp-btn-danger-outline"
-                    onClick={() => {
-                      setReasonActionType('CANCEL');
-                      setIsReasonModalOpen(true);
-                    }}
-                  >
-                    Hủy đơn
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="erp-btn-primary success"
+                  onClick={handleApprovePO}
+                >
+                  <CheckCircle2 size={15} />
+                  <span>Phê duyệt & Đặt hàng</span>
+                </button>
+                <button
+                  type="button"
+                  className="erp-btn-danger-outline"
+                  onClick={() => {
+                    setReasonActionType('REJECT');
+                    setIsReasonModalOpen(true);
+                  }}
+                >
+                  <XCircle size={15} />
+                  <span>Không duyệt (Ghi lý do)</span>
+                </button>
               </>
             )}
+
+            {order.status === 'WAITING_RECEIVE' && canReceivePo && (
+              <button
+                type="button"
+                className="erp-btn-primary success"
+                onClick={() => navigate(`/purchase/purchase-orders/${order.id}/receive`)}
+              >
+                <PackageCheck size={15} />
+                <span>Nhận hàng nhập kho</span>
+              </button>
+            )}
+
+            {(order.status === 'PENDING_APPROVAL' || order.status === 'WAITING_RECEIVE') &&
+              canCancelPo && (
+                <button
+                  type="button"
+                  className="erp-btn-danger-outline"
+                  onClick={() => {
+                    setReasonActionType('CANCEL');
+                    setIsReasonModalOpen(true);
+                  }}
+                >
+                  Hủy đơn
+                </button>
+              )}
 
             {order.status === 'PARTIALLY_RECEIVED' && (
               <>

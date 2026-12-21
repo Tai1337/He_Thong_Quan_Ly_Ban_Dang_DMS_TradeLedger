@@ -1,6 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+import {
+  isAllDistributor,
+  parseOptionalDate,
+  parsePositiveBigInt,
+} from '../../common/utils/request-scope.util';
 
 const VALID_SALES_ORDER_STATUSES = new Set([
   'PENDING',
@@ -35,28 +40,15 @@ export class SalesOrderRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   private isAllDistributor(distributorId: unknown): boolean {
-    if (distributorId === undefined || distributorId === null) return true;
-    const str = String(distributorId).trim();
-    return str === '' || str.toUpperCase() === 'ALL';
+    return isAllDistributor(distributorId);
   }
 
   private parsePositiveBigInt(raw: unknown, fieldName: string): bigint {
-    const str = String(raw ?? '').trim();
-    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
-      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
-    }
-    return BigInt(str);
+    return parsePositiveBigInt(raw, fieldName);
   }
 
   private parseOptionalDate(raw: unknown, fieldName: string): Date | undefined {
-    if (raw === undefined || raw === null || String(raw).trim() === '') {
-      return undefined;
-    }
-    const d = new Date(raw as string | number | Date);
-    if (Number.isNaN(d.getTime())) {
-      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
-    }
-    return d;
+    return parseOptionalDate(raw, fieldName);
   }
 
   /**

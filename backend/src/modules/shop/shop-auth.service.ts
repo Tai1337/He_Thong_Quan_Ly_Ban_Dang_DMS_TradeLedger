@@ -50,6 +50,56 @@ export interface CheckRegistrationStepPayload {
   excludeCustomerId?: string | number;
 }
 
+const CUSTOMER_ACCOUNT_PROFILE_INCLUDE = {
+  retailer: {
+    include: {
+      distributor: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          phone: true,
+          address: true,
+          region: true,
+        },
+      },
+    },
+  },
+  preferredDistributor: {
+    select: { id: true, code: true, name: true, region: true },
+  },
+  approvedBy: { select: { fullName: true } },
+};
+
+const parseValidCoordinates = (
+  latitude: number | string | undefined | null,
+  longitude: number | string | undefined | null,
+): { lat: number; lng: number } | null => {
+  if (
+    latitude === undefined ||
+    latitude === null ||
+    latitude === '' ||
+    longitude === undefined ||
+    longitude === null ||
+    longitude === ''
+  ) {
+    return null;
+  }
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (
+    Number.isNaN(lat) ||
+    Number.isNaN(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    return null;
+  }
+  return { lat, lng };
+};
+
 @Injectable()
 export class ShopAuthService {
   constructor(
@@ -86,29 +136,15 @@ export class ShopAuthService {
       );
     }
 
-    const lat = Number(payload.latitude);
-    const lng = Number(payload.longitude);
-    if (
-      payload.latitude === undefined ||
-      payload.latitude === null ||
-      payload.latitude === '' ||
-      payload.longitude === undefined ||
-      payload.longitude === null ||
-      payload.longitude === '' ||
-      Number.isNaN(lat) ||
-      Number.isNaN(lng) ||
-      lat < -90 ||
-      lat > 90 ||
-      lng < -180 ||
-      lng > 180
-    ) {
+    const coords = parseValidCoordinates(payload.latitude, payload.longitude);
+    if (!coords) {
       throw new BadRequestException(
         'Vui lòng ghim tọa độ GPS vị trí nhận hàng trên bản đồ để Admin xác nhận giao nhận',
       );
     }
 
     const fullAddress = [streetAddress, ward, district, province].filter(Boolean).join(', ');
-    return { province, district, ward, streetAddress, fullAddress, lat, lng };
+    return { province, district, ward, streetAddress, fullAddress, lat: coords.lat, lng: coords.lng };
   }
 
   private normalizePhone(raw?: string): string {
@@ -286,22 +322,10 @@ export class ShopAuthService {
       fieldErrors.streetAddress = 'Vui lòng nhập đầy đủ Số nhà, tên đường (tối thiểu 3 ký tự)';
     }
 
-    const lat = Number(payload.latitude);
-    const lng = Number(payload.longitude);
-    if (
-      payload.latitude === undefined ||
-      payload.latitude === null ||
-      payload.latitude === '' ||
-      payload.longitude === undefined ||
-      payload.longitude === null ||
-      payload.longitude === '' ||
-      Number.isNaN(lat) ||
-      Number.isNaN(lng) ||
-      lat < -90 ||
-      lat > 90 ||
-      lng < -180 ||
-      lng > 180
-    ) {
+    const coords = parseValidCoordinates(payload.latitude, payload.longitude);
+    const lat = coords?.lat ?? Number.NaN;
+    const lng = coords?.lng ?? Number.NaN;
+    if (!coords) {
       fieldErrors.coordinates = 'Vui lòng ghim tọa độ GPS vị trí nhận hàng trên bản đồ';
     }
 
@@ -411,26 +435,7 @@ export class ShopAuthService {
 
     const account = await this.prisma.customerAccount.findUnique({
       where: { phone },
-      include: {
-        retailer: {
-          include: {
-            distributor: {
-              select: {
-                id: true,
-                code: true,
-                name: true,
-                phone: true,
-                address: true,
-                region: true,
-              },
-            },
-          },
-        },
-        preferredDistributor: {
-          select: { id: true, code: true, name: true, region: true },
-        },
-        approvedBy: { select: { fullName: true } },
-      },
+      include: CUSTOMER_ACCOUNT_PROFILE_INCLUDE,
     });
 
     if (!account) {
@@ -456,26 +461,7 @@ export class ShopAuthService {
   async getProfile(customerId: bigint) {
     const account = await this.prisma.customerAccount.findUnique({
       where: { id: customerId },
-      include: {
-        retailer: {
-          include: {
-            distributor: {
-              select: {
-                id: true,
-                code: true,
-                name: true,
-                phone: true,
-                address: true,
-                region: true,
-              },
-            },
-          },
-        },
-        preferredDistributor: {
-          select: { id: true, code: true, name: true, region: true },
-        },
-        approvedBy: { select: { fullName: true } },
-      },
+      include: CUSTOMER_ACCOUNT_PROFILE_INCLUDE,
     });
     if (!account) {
       throw new NotFoundException('Không tìm thấy tài khoản khách hàng');

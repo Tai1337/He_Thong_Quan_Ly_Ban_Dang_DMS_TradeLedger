@@ -1,9 +1,7 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -17,6 +15,10 @@ import { SalesService } from './sales.service';
 import { ReportService } from '../report/report.service';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import {
+  parsePositiveBigIntParam,
+  resolveScopedDistributorId,
+} from '../../common/utils/request-scope.util';
 
 @Controller(['sales', 'sales-orders'])
 export class SalesController {
@@ -26,11 +28,7 @@ export class SalesController {
   ) {}
 
   private parsePositiveBigIntParam(raw: unknown, fieldName: string): string {
-    const str = String(raw ?? '').trim();
-    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
-      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
-    }
-    return str;
+    return parsePositiveBigIntParam(raw, fieldName);
   }
 
   private resolveDistributorId(
@@ -38,40 +36,21 @@ export class SalesController {
     requested?: string | number | null,
     allowAll = false,
   ): string | number {
-    const hasRequested =
-      requested !== undefined && requested !== null && String(requested).trim() !== '';
-
-    if (user?.roleCode !== 'ADMIN' && user?.distributorId) {
-      if (hasRequested) {
-        const reqStr = String(requested).trim();
-        if (reqStr.toUpperCase() === 'ALL') {
-          throw new ForbiddenException({
-            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
-          });
-        }
-        this.parsePositiveBigIntParam(reqStr, 'distributorId');
-        if (reqStr !== String(user.distributorId)) {
-          throw new ForbiddenException({
-            error: 'Không có quyền truy cập dữ liệu Nhà phân phối khác',
-          });
-        }
-      }
-      return user.distributorId;
-    }
-
-    if (!hasRequested) {
-      return allowAll ? 'ALL' : 1;
-    }
-    const reqStr = String(requested).trim();
-    if (reqStr.toUpperCase() === 'ALL') {
-      if (allowAll) return 'ALL';
-      throw new BadRequestException({ error: 'distributorId không hợp lệ' });
-    }
-    return this.parsePositiveBigIntParam(reqStr, 'distributorId');
+    return resolveScopedDistributorId(user, requested, { allowAll });
   }
 
   private resolveActorUserId(user: any, fallback?: any): string | number {
     return user?.id || fallback || 1;
+  }
+
+  private resolveOrderMutationCtx(id: string, body: any, qDistId: any, user: any) {
+    const safeBody = body || {};
+    return {
+      safeBody,
+      parsedId: this.parsePositiveBigIntParam(id, 'id'),
+      distributorId: this.resolveDistributorId(user, qDistId ?? safeBody.distributorId, true),
+      userId: this.resolveActorUserId(user, safeBody.changedById),
+    };
   }
 
   @Get('export')
@@ -247,14 +226,7 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, safeBody.changedById);
+    const { parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     return this.salesService.submitOrder(parsedId, distributorId, userId);
   }
 
@@ -266,15 +238,8 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const changedById = this.resolveActorUserId(user, safeBody.changedById);
-    return this.salesService.confirmOrder(parsedId, distributorId, changedById);
+    const { parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
+    return this.salesService.confirmOrder(parsedId, distributorId, userId);
   }
 
   @Patch(':id/cancel')
@@ -285,16 +250,8 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const { reason, changedById } = safeBody;
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, changedById);
-    return this.salesService.cancelOrder(parsedId, distributorId, userId, reason);
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
+    return this.salesService.cancelOrder(parsedId, distributorId, userId, safeBody.reason);
   }
 
   @Patch(':id/assign-trip')
@@ -305,16 +262,8 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const { tripId, changedById } = safeBody;
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, changedById);
-    return this.salesService.assignDeliveryTrip(parsedId, distributorId, tripId, userId);
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
+    return this.salesService.assignDeliveryTrip(parsedId, distributorId, safeBody.tripId, userId);
   }
 
   @Patch(':id/unassign-trip')
@@ -325,16 +274,8 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const { reason, changedById } = safeBody;
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, changedById);
-    return this.salesService.unassignDeliveryTrip(parsedId, distributorId, userId, reason);
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
+    return this.salesService.unassignDeliveryTrip(parsedId, distributorId, userId, safeBody.reason);
   }
 
   @Patch(':id/confirm-delivery')
@@ -345,22 +286,9 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const { isSuccess = true, note, changedById } = safeBody;
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, changedById);
-    return this.salesService.confirmDelivery(
-      parsedId,
-      distributorId,
-      userId,
-      isSuccess,
-      note,
-    );
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
+    const { isSuccess = true, note } = safeBody;
+    return this.salesService.confirmDelivery(parsedId, distributorId, userId, isSuccess, note);
   }
 
   @Patch(':id/close')
@@ -371,14 +299,7 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, safeBody.changedById);
+    const { parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     return this.salesService.closeOrder(parsedId, distributorId, userId);
   }
 
@@ -390,14 +311,7 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, safeBody.changedById);
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     return this.salesService.syncOrderItemsAndPromotions(parsedId, distributorId, userId, safeBody);
   }
 
@@ -409,14 +323,7 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, safeBody.changedById);
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     return this.salesService.addOrderItem(parsedId, distributorId, userId, safeBody);
   }
 
@@ -429,24 +336,16 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
+    const { safeBody, parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     const parsedItemId = this.parsePositiveBigIntParam(itemId, 'itemId');
-    const { newQuantity, quantity, reason, changedById } = safeBody;
-    const finalQty = newQuantity !== undefined ? newQuantity : quantity;
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, changedById);
+    const finalQty = safeBody.newQuantity !== undefined ? safeBody.newQuantity : safeBody.quantity;
     return this.salesService.updateOrderItemQuantity(
       parsedId,
       parsedItemId,
       finalQty,
       distributorId,
       userId,
-      reason,
+      safeBody.reason,
     );
   }
 
@@ -459,15 +358,8 @@ export class SalesController {
     @Query('distributorId') qDistId: any,
     @CurrentUser() user: any,
   ) {
-    const safeBody = body || {};
-    const parsedId = this.parsePositiveBigIntParam(id, 'id');
+    const { parsedId, distributorId, userId } = this.resolveOrderMutationCtx(id, body, qDistId, user);
     const parsedItemId = this.parsePositiveBigIntParam(itemId, 'itemId');
-    const distributorId = this.resolveDistributorId(
-      user,
-      qDistId ?? safeBody.distributorId,
-      true,
-    );
-    const userId = this.resolveActorUserId(user, safeBody.changedById);
     return this.salesService.removeOrderItem(parsedId, parsedItemId, distributorId, userId);
   }
 }
