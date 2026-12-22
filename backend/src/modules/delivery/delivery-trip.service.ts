@@ -1151,7 +1151,7 @@ export class DeliveryTripService {
           body: `Chuyến xe ${result.tripCode} đã sẵn sàng, vui lòng chuẩn bị hàng và xác nhận xuất kho.`,
           senderId: changedById,
           referenceId: tripId,
-          refType: 'delivery_trip',
+          refType: 'DELIVERY_TRIP',
           navigateTo: `/warehouse/delivery/${tripId}`,
         });
       } else if (toStatus === 'SHIPPING' || toStatus === 'COMPLETED') {
@@ -1161,7 +1161,7 @@ export class DeliveryTripService {
           body: `Chuyến xe ${result.tripCode} đã chuyển sang trạng thái ${toStatus}.`,
           senderId: changedById,
           referenceId: tripId,
-          refType: 'delivery_trip',
+          refType: 'DELIVERY_TRIP',
           navigateTo: `/logistics/delivery-trips/${tripId}`,
         });
       }

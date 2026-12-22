@@ -177,7 +177,7 @@ export class InventoryCountService {
         body: `Phiếu kiểm kê ${created.countCode} đã được tạo và giao cho bộ phận kho.`,
         senderId: dto.createdById || null,
         referenceId: created.id,
-        refType: 'inventory_count',
+        refType: 'INVENTORY_COUNT',
         navigateTo: `/warehouse/stocktake/${created.id}`,
       });
     }
@@ -235,7 +235,7 @@ export class InventoryCountService {
         body: `Thủ kho đã hoàn thành và gửi duyệt phiếu kiểm kê ${count.countCode}.`,
         senderId: userId || null,
         referenceId: count.id,
-        refType: 'inventory_count',
+        refType: 'INVENTORY_COUNT',
         navigateTo: `/inventory/counts/${count.id}`,
       });
     }
@@ -257,7 +257,7 @@ export class InventoryCountService {
         body: `Phiếu kiểm kê ${result.count.countCode} đã được Admin phê duyệt và cân kho.`,
         senderId: userId || null,
         referenceId: result.count.id,
-        refType: 'inventory_count',
+        refType: 'INVENTORY_COUNT',
         navigateTo: `/warehouse/stocktake/${result.count.id}`,
       });
     }
@@ -294,7 +294,7 @@ export class InventoryCountService {
         body: `Phiếu kiểm kê ${updated.countCode} bị từ chối. Lý do: ${cleanReason}`,
         senderId: userId || null,
         referenceId: updated.id,
-        refType: 'inventory_count',
+        refType: 'INVENTORY_COUNT',
         navigateTo: `/warehouse/stocktake/${updated.id}`,
       });
     }

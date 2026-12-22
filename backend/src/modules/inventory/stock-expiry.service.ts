@@ -174,7 +174,7 @@ export class StockExpiryService implements OnModuleInit {
           title: `Phát hiện ${whLots.length} lô hàng hết hạn tại ${wh.name}`,
           body: `Hệ thống đã tự động chuyển ${whLots.length} lô quá hạn sang trạng thái EXPIRED. Vui lòng chuyển kho cách ly hoặc lập phiếu hủy / trả NCC.`,
           referenceId: wh.id,
-          refType: 'stock_expiry',
+          refType: 'STOCK_EXPIRY',
           navigateTo: '/inventory/expiry?alertLevel=EXPIRED',
         });
       }
@@ -201,7 +201,7 @@ export class StockExpiryService implements OnModuleInit {
           type: NotificationType.STOCK_NEAR_EXPIRY,
           title: `Cảnh báo ${distLotsCount} lô hàng cận date (≤ 30 ngày)`,
           body: `Có ${distLotsCount} lô hàng sắp hết hạn trong 30 ngày tới. Bộ phận Kinh doanh nên sớm chạy khuyến mãi đẩy hàng FEFO.`,
-          refType: 'stock_near_expiry',
+          refType: 'STOCK_NEAR_EXPIRY',
           navigateTo: '/inventory/expiry?alertLevel=CRITICAL_30',
         });
       }
