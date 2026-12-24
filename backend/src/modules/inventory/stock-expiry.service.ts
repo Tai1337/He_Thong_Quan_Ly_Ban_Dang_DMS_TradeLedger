@@ -3,6 +3,7 @@ import { Cron } from '@nestjs/schedule';
 import { AdjustmentType, DocStatus, NotificationType, StockStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
+import { AlertService } from '../monitoring/alert.service';
 import { breakDownQuantity, computeExpiryMeta, getStartOfToday } from './utils/uom.util';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class StockExpiryService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly notificationService?: NotificationService,
+    @Optional() private readonly alertService?: AlertService,
   ) {}
 
   async onModuleInit() {
@@ -32,7 +34,39 @@ export class StockExpiryService implements OnModuleInit {
   @Cron('5 0 * * *')
   async scheduledDailyExpiryScan() {
     this.logger.log('Running scheduled 00:05 daily stock expiry scan...');
-    await this.scanAndExpireLots({ source: 'CRON_00_05' });
+    try {
+      const summary = await this.scanAndExpireLots({ source: 'CRON_00_05' });
+      if (summary?.transitionedLotsCount > 0) {
+        void this.alertService?.sendAlert({
+          severity: 'WARNING',
+          category: 'CRON_JOB',
+          title: `Quét kho 00:05 phát hiện ${summary.transitionedLotsCount} lô hàng quá hạn`,
+          message:
+            'Tác vụ định kỳ 00:05 đã tự động chuyển các lô hàng quá hạn sử dụng sang trạng thái EXPIRED và lập phiếu điều chỉnh tồn kho.',
+          dedupeKey: 'cron:stock-expiry-daily',
+          metadata: {
+            transitionedLotsCount: summary.transitionedLotsCount,
+            totalExpiredUnits: summary.totalExpiredUnits,
+            nearExpiry30Count: summary.nearExpiry30Count,
+            adjustments: summary.createdAdjustmentCodes,
+          },
+        });
+      }
+    } catch (err: any) {
+      const errMsg = err?.message || String(err);
+      this.logger.error(`Scheduled daily expiry scan failed: ${errMsg}`, err?.stack);
+      void this.alertService?.sendAlert({
+        severity: 'CRITICAL',
+        category: 'CRON_JOB',
+        title: 'Tác vụ quét hạn sử dụng hàng ngày (00:05) thất bại',
+        message: errMsg,
+        dedupeKey: 'cron:stock-expiry-failed',
+        metadata: {
+          job: 'scheduledDailyExpiryScan',
+          stack: err?.stack ? String(err.stack).slice(0, 1500) : undefined,
+        },
+      });
+    }
   }
 
   /**

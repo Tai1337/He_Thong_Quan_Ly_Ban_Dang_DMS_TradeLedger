@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -15,6 +16,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventsGateway } from '../../events/events.gateway';
 import { NotificationService } from '../notification/notification.service';
+import { AlertService } from '../monitoring/alert.service';
 import { CodPaymentAdapter } from './adapters/cod.adapter';
 import { VietQrPaymentAdapter } from './adapters/vietqr.adapter';
 import { InitiatePaymentInput, PaymentGatewayStrategy } from './payment-gateway.interface';
@@ -30,6 +32,7 @@ export class PaymentService {
     private readonly notificationService: NotificationService,
     private readonly codAdapter: CodPaymentAdapter,
     private readonly vietQrAdapter: VietQrPaymentAdapter,
+    @Optional() private readonly alertService?: AlertService,
   ) {
     this.strategies = {
       COD: this.codAdapter,
@@ -527,6 +530,19 @@ export class PaymentService {
   async handleSePayWebhook(authHeader: string | undefined, body: any) {
     const valid = this.vietQrAdapter.verifySePaySignature(authHeader);
     if (!valid) {
+      void this.alertService?.sendAlert({
+        severity: 'WARNING',
+        category: 'PAYMENT_WEBHOOK',
+        title: 'Webhook SePay bị từ chối do sai API Key / chữ ký',
+        message:
+          'Máy chủ nhận được yêu cầu Webhook SePay nhưng xác thực SEPAY_WEBHOOK_TOKEN thất bại. Cần kiểm tra cấu hình hoặc nguy cơ giả mạo giao dịch.',
+        dedupeKey: 'webhook:invalid-signature:SEPAY',
+        metadata: {
+          provider: 'SEPAY',
+          transferType: body?.transferType,
+          transferAmount: body?.transferAmount ?? body?.amount,
+        },
+      });
       throw new UnauthorizedException('Chữ ký / API Key webhook SePay không hợp lệ');
     }
     if (body?.transferType && String(body.transferType).toLowerCase() !== 'in') {
@@ -555,6 +571,19 @@ export class PaymentService {
   async handlePayOsWebhook(body: any) {
     const valid = this.vietQrAdapter.verifyPayOsSignature(body);
     if (!valid) {
+      void this.alertService?.sendAlert({
+        severity: 'WARNING',
+        category: 'PAYMENT_WEBHOOK',
+        title: 'Webhook PayOS bị từ chối do sai chữ ký HMAC-SHA256',
+        message:
+          'Máy chủ nhận được yêu cầu Webhook PayOS nhưng xác thực chữ ký PAYOS_CHECKSUM_KEY thất bại. Cần kiểm tra cấu hình hoặc nguy cơ giả mạo giao dịch.',
+        dedupeKey: 'webhook:invalid-signature:PAYOS',
+        metadata: {
+          provider: 'PAYOS',
+          code: body?.code,
+          amount: body?.data?.amount,
+        },
+      });
       throw new UnauthorizedException('Chữ ký HMAC-SHA256 webhook PayOS không hợp lệ');
     }
     const data = body?.data || {};
