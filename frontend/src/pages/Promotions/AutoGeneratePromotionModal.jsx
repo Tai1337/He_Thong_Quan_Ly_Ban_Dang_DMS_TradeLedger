@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Sparkles, Percent, TrendingDown, Tag, Gift, Calendar, AlertCircle } from 'lucide-react';
 import { getProducts, getClearanceCandidates, autoGeneratePromotion } from '../../services/api';
 import { useNotification } from '../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import './CreatePromotionModal.css';
 
 export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess }) {
@@ -54,6 +55,8 @@ export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess 
       isMounted = false;
     };
   }, [isOpen]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -308,7 +311,7 @@ export default function AutoGeneratePromotionModal({ isOpen, onClose, onSuccess 
                     <input
                       type="number"
                       min="10000"
-                      step="50000"
+                      step="10000"
                       className="form-input"
                       value={minOrderAmount}
                       onChange={(e) => setMinOrderAmount(e.target.value)}

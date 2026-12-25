@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Printer, Send, X } from 'lucide-react';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import './PromotionCircularPrintModal.css';
 
 const formatDate = (val) => {
@@ -18,18 +19,22 @@ const renderMechanismLines = (promo) => {
   if (!promo) return [];
   const type = promo.promotionType;
   if (type === 'PERCENTAGE') {
-    const cfg = promo.percentageConfig || {};
-    const skus = (promo.itemTargets || []).map((t) => `${t.product?.sku || ''} - ${t.product?.name || ''}`);
+    const cfg = promo.percentageDiscount || promo.percentageConfig || {};
+    const productRows = cfg.products || promo.itemTargets || [];
+    const skus = productRows
+      .map((t) => [t.product?.sku, t.product?.name].filter(Boolean).join(' - '))
+      .filter(Boolean);
     return [
-      `Hình thức: Giảm ${cfg.discountPercent || 0}% trên đơn giá sản phẩm.`,
-      `Điều kiện số lượng tối thiểu: từ ${cfg.minQuantity || 1} sản phẩm trở lên.`,
-      cfg.maxQuantityPerOrder ? `Giới hạn tối đa: ${cfg.maxQuantityPerOrder} sản phẩm/đơn.` : null,
+      `Hình thức: Giảm ${Number(cfg.discountPercent || 0)}% trên đơn giá sản phẩm.`,
+      `Điều kiện số lượng tối thiểu: từ ${Number(cfg.minQuantity || 1)} sản phẩm trở lên.`,
+      cfg.maxQuantityPerOrder ? `Giới hạn tối đa: ${Number(cfg.maxQuantityPerOrder)} sản phẩm/đơn.` : null,
       skus.length > 0 ? `Sản phẩm áp dụng: ${skus.join('; ')}.` : 'Áp dụng cho tất cả sản phẩm chỉ định.',
     ].filter(Boolean);
   }
   if (type === 'COMBO') {
-    const cfg = promo.comboConfig || {};
-    const items = (promo.comboItems || []).map(
+    const cfg = promo.combo || promo.comboConfig || {};
+    const comboRows = cfg.items || promo.comboItems || [];
+    const items = comboRows.map(
       (ci) => `${ci.quantity} x ${ci.product?.name || ci.product?.sku || 'SKU'}`,
     );
     return [
@@ -38,21 +43,26 @@ const renderMechanismLines = (promo) => {
     ].filter(Boolean);
   }
   if (type === 'BUY_N_GET_M') {
-    const cfg = promo.buyNGetMConfig || {};
-    const pairs = (promo.buyNGetMItems || []).map(
+    const cfg = promo.buyNGetM || promo.buyNGetMConfig || {};
+    const buyQty = Number(cfg.buyQuantity || 0);
+    const freeQty = Number(cfg.freeQuantity || 0);
+    const itemPairs = cfg.items || promo.buyNGetMItems || [];
+    const pairs = itemPairs.map(
       (pair) =>
-        `Mua ${cfg.buyQuantity || 0} ${pair.buyProduct?.name || pair.buyProduct?.sku || ''} → Tặng ${cfg.freeQuantity || 0} ${pair.freeProduct?.name || pair.freeProduct?.sku || ''} (0đ)`,
+        `Mua ${buyQty} ${pair.buyProduct?.name || pair.buyProduct?.sku || ''} → Tặng ${freeQty} ${pair.freeProduct?.name || pair.freeProduct?.sku || ''} (0đ)`,
     );
     return [
       'Hình thức: Tặng hàng khuyến mãi (FOC).',
-      ...(pairs.length > 0 ? pairs : [`Mua ${cfg.buyQuantity || 0} tặng ${cfg.freeQuantity || 0}`]),
+      ...(pairs.length > 0 ? pairs : [`Mua ${buyQty} tặng ${freeQty}`]),
     ];
   }
   if (type === 'INVOICE_DISCOUNT') {
     const cfg = promo.invoiceDiscount || {};
-    const benefit = cfg.discountPercent
-      ? `Giảm ${cfg.discountPercent}% tổng hóa đơn`
-      : `Trừ trực tiếp ${formatCurrency(cfg.discountAmount || 0)}`;
+    const discountPct = Number(cfg.discountPercent || 0);
+    const benefit =
+      discountPct > 0
+        ? `Giảm ${discountPct}% tổng hóa đơn`
+        : `Trừ trực tiếp ${formatCurrency(cfg.discountAmount || 0)}`;
     return [
       'Hình thức: Chiết khấu bậc thang theo tổng giá trị hóa đơn.',
       `Áp dụng cho đơn hàng từ ${formatCurrency(cfg.minOrderAmount || 0)}: ${benefit}.`,
@@ -70,6 +80,7 @@ const PromotionCircularPrintModal = ({
   onClose,
 }) => {
   const [fallbackDate] = useState(() => new Date());
+  useEscapeKey(Boolean(isOpen && promotion), onClose);
   if (!isOpen || !promotion) return null;
 
   const isAllScope = promotion.scope === 'ALL' || !promotion.distributor;
