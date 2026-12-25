@@ -231,18 +231,28 @@ export default function ShopAuth() {
   );
 
   const updateField = (key, val) => {
-    setForm((prev) => ({ ...prev, [key]: val }));
+    setForm((prev) => ({
+      ...prev,
+      [key]: val,
+      ...(key === 'accountType' && val === 'CONSUMER'
+        ? { storeName: '', taxCode: '', contactPhone: '' }
+        : {}),
+    }));
     setErrorMsg('');
+    const keysToClear =
+      key === 'accountType'
+        ? [key, 'storeName', 'storeCategory', 'taxCode', 'contactPhone', 'idCardNumber']
+        : [key];
     setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
+      if (!keysToClear.some((k) => prev[k])) return prev;
       const next = { ...prev };
-      delete next[key];
+      keysToClear.forEach((k) => delete next[k]);
       return next;
     });
     setVerifiedFields((prev) => {
-      if (!prev[key]) return prev;
+      if (!keysToClear.some((k) => prev[k])) return prev;
       const next = { ...prev };
-      delete next[key];
+      keysToClear.forEach((k) => delete next[k]);
       return next;
     });
   };
@@ -328,19 +338,19 @@ export default function ShopAuth() {
         if (!idCard) {
           errs.idCardNumber = 'Cửa hàng / Điểm bán bắt buộc nhập số CCCD/CMND chủ hộ kinh doanh';
         }
+
+        const tax = form.taxCode.trim();
+        if (tax && !TAX_CODE_REGEX.test(tax)) {
+          errs.taxCode = 'Mã số thuế không hợp lệ (10 chữ số hoặc 10 số-3 số, VD: 0312345678)';
+        }
+
+        const cPhone = form.contactPhone.trim().replace(/\s+/g, '');
+        if (cPhone && !VN_PHONE_REGEX.test(cPhone)) {
+          errs.contactPhone = 'SĐT liên hệ phụ không đúng định dạng Việt Nam (10 chữ số)';
+        }
       }
       if (idCard && !ID_CARD_REGEX.test(idCard)) {
         errs.idCardNumber = 'Số CCCD/CMND phải gồm đúng 9 chữ số (CMND) hoặc 12 chữ số (CCCD)';
-      }
-
-      const tax = form.taxCode.trim();
-      if (tax && !TAX_CODE_REGEX.test(tax)) {
-        errs.taxCode = 'Mã số thuế không hợp lệ (10 chữ số hoặc 10 số-3 số, VD: 0312345678)';
-      }
-
-      const cPhone = form.contactPhone.trim().replace(/\s+/g, '');
-      if (cPhone && !VN_PHONE_REGEX.test(cPhone)) {
-        errs.contactPhone = 'SĐT liên hệ phụ không đúng định dạng Việt Nam (10 chữ số)';
       }
 
       const photo = form.storePhotoUrl.trim();
@@ -489,8 +499,9 @@ export default function ShopAuth() {
                 step: 2,
                 accountType: form.accountType,
                 idCardNumber: form.idCardNumber.trim() || undefined,
-                taxCode: form.taxCode.trim() || undefined,
-                contactPhone: form.contactPhone.trim() || undefined,
+                taxCode: form.accountType === 'STORE' ? form.taxCode.trim() || undefined : undefined,
+                contactPhone:
+                  form.accountType === 'STORE' ? form.contactPhone.trim() || undefined : undefined,
               };
 
         const res = await checkShopRegistrationAvailability(payload);
@@ -552,8 +563,8 @@ export default function ShopAuth() {
         idCardNumber: form.idCardNumber.trim() || undefined,
         storeName: form.accountType === 'STORE' ? form.storeName.trim() : undefined,
         storeCategory: form.accountType === 'STORE' ? form.storeCategory : undefined,
-        taxCode: form.taxCode.trim() || undefined,
-        contactPhone: form.contactPhone.trim() || undefined,
+        taxCode: form.accountType === 'STORE' ? form.taxCode.trim() || undefined : undefined,
+        contactPhone: form.accountType === 'STORE' ? form.contactPhone.trim() || undefined : undefined,
         preferredDistributorId: form.preferredDistributorId || undefined,
         registrationNotes: form.registrationNotes.trim() || undefined,
         storePhotoUrl: form.storePhotoUrl.trim() || undefined,
