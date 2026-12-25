@@ -31,7 +31,7 @@ export class ReportController {
         { label: 'Mã đơn hàng', key: 'orderCode', width: 18 },
         { label: 'Ngày đặt', key: 'orderDate', width: 14, align: 'center' },
         { label: 'Khách hàng', key: 'retailerName', width: 28 },
-        { label: 'VNBH', key: 'vnbhName', width: 20 },
+        { label: 'NVBH', key: 'vnbhName', width: 20 },
         { label: 'Mã SKU', key: 'sku', width: 16 },
         { label: 'Tên sản phẩm', key: 'productName', width: 32 },
         { label: 'ĐVT', key: 'unit', width: 10, align: 'center' },
@@ -105,8 +105,8 @@ export class ReportController {
         title = 'RPT057 - BÁO CÁO DOANH SỐ THEO NHÂN VIÊN BÁN HÀNG';
         headers = [
           { label: 'STT', key: '__stt', width: 6, align: 'center' },
-          { label: 'Mã VNBH', key: 'vnbhCode', width: 16 },
-          { label: 'Họ tên VNBH', key: 'vnbhName', width: 26 },
+          { label: 'Mã NVBH', key: 'vnbhCode', width: 16 },
+          { label: 'Họ tên NVBH', key: 'vnbhName', width: 26 },
           { label: 'Tổng số đơn', key: 'totalOrders', width: 14, format: 'number' },
           {
             label: 'Tổng sản lượng (Thùng)',
@@ -213,7 +213,7 @@ export class ReportController {
         { label: 'Mã đơn hàng', key: 'orderCode', width: 18 },
         { label: 'Ngày đặt', key: 'orderDate', width: 14, align: 'center' },
         { label: 'Khách hàng', key: 'retailerName', width: 28 },
-        { label: 'VNBH', key: 'vnbhName', width: 20 },
+        { label: 'NVBH', key: 'vnbhName', width: 20 },
         { label: 'Mã SKU', key: 'sku', width: 16 },
         { label: 'Tên sản phẩm', key: 'productName', width: 32 },
         { label: 'ĐVT', key: 'unit', width: 10, align: 'center' },

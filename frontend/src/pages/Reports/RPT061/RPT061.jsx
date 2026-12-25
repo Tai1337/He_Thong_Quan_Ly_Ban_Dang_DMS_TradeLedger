@@ -486,7 +486,7 @@ export default function RPT061() {
                     <th style={{ width: '130px' }}>Mã Đơn (SO)</th>
                     <th style={{ width: '100px' }} className="text-center">Ngày Đặt</th>
                     <th>Khách Hàng / Đại Lý</th>
-                    <th style={{ width: '130px' }}>Nhân Viên (VNBH)</th>
+                    <th style={{ width: '130px' }}>Nhân Viên (NVBH)</th>
                     <th style={{ width: '110px' }}>Mã SKU</th>
                     <th>Tên Sản Phẩm</th>
                     <th style={{ width: '80px' }} className="text-center">ĐVT</th>
