@@ -1288,6 +1288,7 @@ export class ReportDataService {
         meta: {
           warehouseId: cnt.warehouseId?.toString() || '',
           warehouseName: cnt.warehouse?.name || '',
+          distributorId: cnt.distributorId?.toString() || '',
           countType: cnt.countType,
           notes: cnt.notes || '',
         },
@@ -1324,6 +1325,7 @@ export class ReportDataService {
         meta: {
           warehouseId: wh.id.toString(),
           warehouseName: wh.name,
+          distributorId: wh.distributorId?.toString() || '',
           countType: 'MONTHLY',
           notes: `Lịch kiểm kê kho định kỳ đầu tháng ${String(monthNum).padStart(2, '0')}/${yearNum} cho ${wh.name}.`,
         },
