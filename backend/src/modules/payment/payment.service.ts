@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -15,6 +16,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventsGateway } from '../../events/events.gateway';
 import { NotificationService } from '../notification/notification.service';
+import { AlertService } from '../monitoring/alert.service';
 import { CodPaymentAdapter } from './adapters/cod.adapter';
 import { VietQrPaymentAdapter } from './adapters/vietqr.adapter';
 import { InitiatePaymentInput, PaymentGatewayStrategy } from './payment-gateway.interface';
@@ -30,6 +32,7 @@ export class PaymentService {
     private readonly notificationService: NotificationService,
     private readonly codAdapter: CodPaymentAdapter,
     private readonly vietQrAdapter: VietQrPaymentAdapter,
+    @Optional() private readonly alertService?: AlertService,
   ) {
     this.strategies = {
       COD: this.codAdapter,
@@ -270,11 +273,19 @@ export class PaymentService {
     };
   }
 
+  private normalizeAccountNo(raw?: string | null): string {
+    return String(raw || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
+  }
+
   async confirmPaymentSuccess(params: {
     orderCode?: string;
     transferContentText?: string;
     providerTxnId?: string;
     paidAmount?: number;
+    receivedAccountNumbers?: string[];
     rawCallback?: any;
     confirmedByUserId?: bigint | null;
     source: 'SEPAY_WEBHOOK' | 'PAYOS_WEBHOOK' | 'SANDBOX' | 'ADMIN_MANUAL';
@@ -357,6 +368,38 @@ export class PaymentService {
         orderCode: targetOrder.orderCode,
         transactionCode: latestTxn.transactionCode,
       };
+    }
+
+    const expectedAccountNo = this.normalizeAccountNo(latestTxn?.bankAccountNo);
+    const normalizedReceivedAccounts = (params.receivedAccountNumbers || [])
+      .map((acc) => this.normalizeAccountNo(acc))
+      .filter(Boolean);
+
+    if (
+      (params.source === 'SEPAY_WEBHOOK' || params.source === 'PAYOS_WEBHOOK') &&
+      expectedAccountNo &&
+      normalizedReceivedAccounts.length > 0 &&
+      !normalizedReceivedAccounts.includes(expectedAccountNo)
+    ) {
+      void this.alertService?.sendAlert({
+        severity: 'WARNING',
+        category: 'PAYMENT_WEBHOOK',
+        title: `Sai tài khoản thụ hưởng cho đơn ${targetOrder.orderCode}`,
+        message: `Webhook ${params.source} báo tiền vào tài khoản [${normalizedReceivedAccounts.join(', ')}] nhưng đơn ${targetOrder.orderCode} yêu cầu chuyển vào tài khoản NPP [${latestTxn.bankAccountNo}]. Giao dịch đã bị chặn tự động để chống chốt nhầm giữa các NPP.`,
+        dedupeKey: `webhook:account-mismatch:${targetOrder.orderCode}`,
+        metadata: {
+          source: params.source,
+          orderCode: targetOrder.orderCode,
+          distributorId:
+            targetOrder.distributorId?.toString?.() ?? String(targetOrder.distributorId),
+          expectedAccountNo: latestTxn.bankAccountNo,
+          receivedAccountNumbers: normalizedReceivedAccounts,
+          paidAmount: params.paidAmount,
+        },
+      });
+      throw new BadRequestException(
+        `Tài khoản thụ hưởng (${normalizedReceivedAccounts.join(' / ')}) không khớp với tài khoản nhận tiền của Nhà Phân Phối cho đơn ${targetOrder.orderCode} (${latestTxn.bankAccountNo})`,
+      );
     }
 
     const expectedAmount = latestTxn
@@ -527,6 +570,19 @@ export class PaymentService {
   async handleSePayWebhook(authHeader: string | undefined, body: any) {
     const valid = this.vietQrAdapter.verifySePaySignature(authHeader);
     if (!valid) {
+      void this.alertService?.sendAlert({
+        severity: 'WARNING',
+        category: 'PAYMENT_WEBHOOK',
+        title: 'Webhook SePay bị từ chối do sai API Key / chữ ký',
+        message:
+          'Máy chủ nhận được yêu cầu Webhook SePay nhưng xác thực SEPAY_WEBHOOK_TOKEN thất bại. Cần kiểm tra cấu hình hoặc nguy cơ giả mạo giao dịch.',
+        dedupeKey: 'webhook:invalid-signature:SEPAY',
+        metadata: {
+          provider: 'SEPAY',
+          transferType: body?.transferType,
+          transferAmount: body?.transferAmount ?? body?.amount,
+        },
+      });
       throw new UnauthorizedException('Chữ ký / API Key webhook SePay không hợp lệ');
     }
     if (body?.transferType && String(body.transferType).toLowerCase() !== 'in') {
@@ -535,6 +591,9 @@ export class PaymentService {
 
     const content = String(body?.content || body?.description || '');
     const amount = Number(body?.transferAmount || body?.amount || 0);
+    const receivedAccountNumbers = [body?.accountNumber, body?.subAccount]
+      .map((v) => (v !== undefined && v !== null ? String(v).trim() : ''))
+      .filter(Boolean);
     const providerTxnId = body?.id
       ? `SEPAY-${body.id}`
       : body?.referenceCode
@@ -545,6 +604,7 @@ export class PaymentService {
       transferContentText: content,
       providerTxnId,
       paidAmount: amount,
+      receivedAccountNumbers,
       rawCallback: body,
       source: 'SEPAY_WEBHOOK',
     });
@@ -555,11 +615,27 @@ export class PaymentService {
   async handlePayOsWebhook(body: any) {
     const valid = this.vietQrAdapter.verifyPayOsSignature(body);
     if (!valid) {
+      void this.alertService?.sendAlert({
+        severity: 'WARNING',
+        category: 'PAYMENT_WEBHOOK',
+        title: 'Webhook PayOS bị từ chối do sai chữ ký HMAC-SHA256',
+        message:
+          'Máy chủ nhận được yêu cầu Webhook PayOS nhưng xác thực chữ ký PAYOS_CHECKSUM_KEY thất bại. Cần kiểm tra cấu hình hoặc nguy cơ giả mạo giao dịch.',
+        dedupeKey: 'webhook:invalid-signature:PAYOS',
+        metadata: {
+          provider: 'PAYOS',
+          code: body?.code,
+          amount: body?.data?.amount,
+        },
+      });
       throw new UnauthorizedException('Chữ ký HMAC-SHA256 webhook PayOS không hợp lệ');
     }
     const data = body?.data || {};
     const content = String(data.description || data.code || '');
     const amount = Number(data.amount || 0);
+    const receivedAccountNumbers = [data?.accountNumber, data?.virtualAccountNumber]
+      .map((v) => (v !== undefined && v !== null ? String(v).trim() : ''))
+      .filter(Boolean);
     const providerTxnId = data.reference
       ? `PAYOS-${data.reference}`
       : data.paymentLinkId
@@ -570,6 +646,7 @@ export class PaymentService {
       transferContentText: content,
       providerTxnId,
       paidAmount: amount,
+      receivedAccountNumbers,
       rawCallback: body,
       source: 'PAYOS_WEBHOOK',
     });

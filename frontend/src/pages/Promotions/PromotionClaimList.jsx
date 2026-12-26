@@ -29,6 +29,7 @@ import {
   isAdminUser,
 } from '../../utils/activeDistributor';
 import { useNotification } from '../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import './PromotionClaimList.css';
 
 const formatCurrency = (val) =>
@@ -50,7 +51,7 @@ const CLAIM_STATUS_MAP = {
 
 const PromotionClaimList = () => {
   const navigate = useNavigate();
-  const { notify } = useNotification();
+  const { notify, confirm } = useNotification();
   const currentUser = getCurrentUser();
   const isAdmin = isAdminUser(currentUser);
   const specificDistId = getActiveDistributorId(undefined, { allowAll: false });
@@ -74,6 +75,9 @@ const PromotionClaimList = () => {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [processingId, setProcessingId] = useState(null);
+
+  useEscapeKey(Boolean(rejectTarget), () => setRejectTarget(null));
+  useEscapeKey(Boolean(selectedClaim) && !rejectTarget, () => setSelectedClaim(null));
 
   const loadClaimsAndBalance = useCallback(async () => {
     try {
@@ -146,7 +150,7 @@ const PromotionClaimList = () => {
         distributorId: Number(specificDistId),
         claimMonth,
         notes: notes.trim(),
-        allowOverride,
+        allowOverride: isAdmin ? allowOverride : false,
         user: currentUser,
       });
       notify.success(`Đã lập hồ sơ thu hồi ${created.claimCode} và gửi Công ty chủ quản duyệt!`);
@@ -160,6 +164,13 @@ const PromotionClaimList = () => {
   };
 
   const handleApproveClaim = async (claim) => {
+    const ok = await confirm({
+      title: 'Phê duyệt hồ sơ thu hồi KM',
+      message: `Bạn có chắc chắn muốn phê duyệt hồ sơ ${claim.claimCode} (${formatCurrency(claim.totalCashAmount)})? Giá trị đã duyệt sẽ tự động cấn trừ vào các đơn PO tiếp theo của NPP.`,
+      confirmText: 'Xác nhận duyệt',
+      variant: 'primary',
+    });
+    if (!ok) return;
     try {
       setProcessingId(claim.id);
       await approvePromotionClaim(claim.id, currentUser);
@@ -303,7 +314,7 @@ const PromotionClaimList = () => {
                 <strong>Kỳ nộp thu hồi ({preview.windowInfo?.windowStart} → {preview.windowInfo?.windowEnd}): </strong>
                 <span>{preview.windowInfo?.message}</span>
               </div>
-              {!preview.windowInfo?.isInWindow && (
+              {isAdmin && !preview.windowInfo?.isInWindow && (
                 <label className="claim-override-toggle">
                   <input
                     type="checkbox"
@@ -404,7 +415,7 @@ const PromotionClaimList = () => {
                 disabled={
                   submitting ||
                   preview.eligibleOrdersCount === 0 ||
-                  (!preview.windowInfo?.isInWindow && !allowOverride)
+                  (!preview.windowInfo?.isInWindow && !(isAdmin && allowOverride))
                 }
                 onClick={handleCreateClaim}
               >

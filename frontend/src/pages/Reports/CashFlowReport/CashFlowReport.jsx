@@ -21,12 +21,13 @@ import FinanceChartCard from '../../../components/Charts/FinanceChartCard';
 import DonutBreakdownChart from '../../../components/Charts/DonutBreakdownChart';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
 import { formatCompactVnd, formatVnd } from '../../../utils/chartFormatters';
 import './CashFlowReport.css';
 
 const CashFlowReport = () => {
-  const { notify } = useNotification();
+  const { notify, confirm } = useNotification();
   const [fiscalYear, setFiscalYear] = useState(() => new Date().getFullYear());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -34,6 +35,8 @@ const CashFlowReport = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [savingExpense, setSavingExpense] = useState(false);
+
+  useEscapeKey(isModalOpen, () => setIsModalOpen(false));
   const [expenseForm, setExpenseForm] = useState(() => ({
     category: 'LOGISTICS',
     amount: '',
@@ -90,9 +93,16 @@ const CashFlowReport = () => {
     }
   };
 
-  const handleDeleteExpense = async (expId) => {
+  const handleDeleteExpense = async (exp) => {
+    const ok = await confirm({
+      title: 'Xóa khoản chi phí vận hành',
+      message: `Bạn có chắc chắn muốn xóa khoản chi phí ${exp.expenseCode || `#${exp.id}`} (${formatVnd(exp.amount)})?`,
+      confirmText: 'Xóa',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
-      await deleteOperatingExpense(expId);
+      await deleteOperatingExpense(exp.id);
       notify.success('Đã xóa khoản chi phí');
       loadData();
     } catch (err) {
@@ -261,7 +271,7 @@ const CashFlowReport = () => {
                         type="button"
                         className="cf-del-btn"
                         title="Xóa khoản chi phí"
-                        onClick={() => handleDeleteExpense(exp.id)}
+                        onClick={() => handleDeleteExpense(exp)}
                       >
                         <Trash2 size={14} />
                       </button>

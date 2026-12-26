@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useShopAuth } from '../../../hooks/useShopAuth';
 import { useShopCart } from '../../../hooks/useShopCart';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import { getShopOrderDetail } from '../../../services/api';
 import './ShopShell.css';
 
@@ -39,6 +40,8 @@ export default function ShopShell({
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState('');
   const [lookupResult, setLookupResult] = useState(null);
+
+  useEscapeKey(lookupOpen, () => setLookupOpen(false));
 
   const effectiveSearch = showSearch ? searchTerm : localSearch;
 

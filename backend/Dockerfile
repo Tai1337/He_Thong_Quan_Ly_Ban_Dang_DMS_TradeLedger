@@ -47,4 +47,4 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -f http://localhost:${PORT:-3001}/api/health || exit 1
 
-CMD ["sh", "-c", "pnpm exec prisma db push --skip-generate && node dist/main.js"]
+CMD ["sh", "-c", "node prisma/sync-schema-names.mjs && pnpm exec prisma db push --skip-generate && node dist/main.js"]

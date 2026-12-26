@@ -348,7 +348,7 @@ export const getSalesReps = async (params = {}) => {
   const response = await fetch(`${API_URL}/master/sales-reps?${query}`);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách VNBH');
+    throw new Error(data.error || 'Lỗi khi tải danh sách NVBH');
   }
   return data;
 };

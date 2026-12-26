@@ -48,7 +48,7 @@ export class NotificationService {
         receiverId: BigInt(payload.receiverId),
         senderId: payload.senderId ? BigInt(payload.senderId) : null,
         referenceId: payload.referenceId ? BigInt(payload.referenceId) : null,
-        refType: payload.refType ?? null,
+        refType: payload.refType ? String(payload.refType).trim().toUpperCase() : null,
         navigateTo: payload.navigateTo ?? null,
       },
       include: {
