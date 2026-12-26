@@ -8,6 +8,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { calculateOrderWeight } from './delivery-trip.service';
+import {
+  isAllDistributor,
+  parseOptionalDate,
+  parsePositiveBigIntParam,
+} from '../../common/utils/request-scope.util';
 
 interface CoordPoint {
   lat: number;
@@ -222,9 +227,9 @@ export class RouteOptimizerService {
       serviceTimeMin = 10,
     } = params;
 
-    const where: any = { id: BigInt(tripId) };
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
+    const where: any = { id: BigInt(parsePositiveBigIntParam(tripId, 'tripId')) };
+    if (!isAllDistributor(distributorId)) {
+      where.distributorId = BigInt(parsePositiveBigIntParam(distributorId, 'distributorId'));
     }
 
     const trip = await this.prisma.deliveryTrip.findFirst({
@@ -426,14 +431,14 @@ export class RouteOptimizerService {
       status: 'ALLOCATED',
       deliveryTripId: null,
     };
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      orderWhere.distributorId = BigInt(distributorId);
+    if (!isAllDistributor(distributorId)) {
+      orderWhere.distributorId = BigInt(parsePositiveBigIntParam(distributorId, 'distributorId'));
     }
     if (warehouseId) {
-      orderWhere.warehouseId = BigInt(warehouseId);
+      orderWhere.warehouseId = BigInt(parsePositiveBigIntParam(warehouseId, 'warehouseId'));
     }
     if (Array.isArray(orderIds) && orderIds.length > 0) {
-      orderWhere.id = { in: orderIds.map((id) => BigInt(id)) };
+      orderWhere.id = { in: orderIds.map((id) => BigInt(parsePositiveBigIntParam(id, 'orderId'))) };
     }
 
     const orders = await this.prisma.salesOrder.findMany({
@@ -458,7 +463,9 @@ export class RouteOptimizerService {
 
     const resolvedWarehouse =
       (warehouseId
-        ? await this.prisma.warehouse.findUnique({ where: { id: BigInt(warehouseId) } })
+        ? await this.prisma.warehouse.findUnique({
+            where: { id: BigInt(parsePositiveBigIntParam(warehouseId, 'warehouseId')) },
+          })
         : null) || orders[0].warehouse;
 
     const ordersWithCoords: Array<{ order: any; coords: CoordPoint; weightKg: number; amount: number }> = [];
@@ -634,18 +641,28 @@ export class RouteOptimizerService {
       throw new BadRequestException('Không có tuyến xe hợp lệ nào để tạo');
     }
 
-    const allOrderIds = validRoutes.flatMap((r) => r.stops.map((s) => BigInt(s.orderId)));
-    const distId = BigInt(distributorId || 1);
-    const whId = BigInt(warehouseId);
-    const deliveryDate = expectedDeliveryDate ? new Date(expectedDeliveryDate) : new Date();
+    const allOrderIds = validRoutes.flatMap((r) =>
+      r.stops.map((s) => BigInt(parsePositiveBigIntParam(s.orderId, 'orderId'))),
+    );
+    const distId = BigInt(parsePositiveBigIntParam(distributorId, 'distributorId'));
+    const whId = BigInt(parsePositiveBigIntParam(warehouseId, 'warehouseId'));
+    const deliveryDate = parseOptionalDate(expectedDeliveryDate, 'expectedDeliveryDate') || new Date();
 
     const dateStr = deliveryDate.toISOString().slice(0, 10).replace(/-/g, '');
 
     return this.prisma.$transaction(async (tx) => {
-      // Re-verify orders are still ALLOCATED & unassigned
+      const warehouse = await tx.warehouse.findFirst({
+        where: { id: whId, distributorId: distId },
+      });
+      if (!warehouse) {
+        throw new BadRequestException('Kho xuất hàng không tồn tại hoặc không thuộc NPP này');
+      }
+
+      // Re-verify orders are still ALLOCATED & unassigned within the same distributor
       const dbOrders = await tx.salesOrder.findMany({
         where: {
           id: { in: allOrderIds },
+          distributorId: distId,
           status: 'ALLOCATED',
           deliveryTripId: null,
         },
@@ -681,7 +698,7 @@ export class RouteOptimizerService {
             tripType: 'OUTBOUND',
             distributorId: distId,
             warehouseId: whId,
-            driverId: route.driverId ? BigInt(route.driverId) : null,
+            driverId: route.driverId ? BigInt(parsePositiveBigIntParam(route.driverId, 'driverId')) : null,
             licensePlate: route.licensePlate || null,
             maxWeightKg: maxWeight,
             currentWeightKg: Math.round(calculatedWeight * 10) / 10,

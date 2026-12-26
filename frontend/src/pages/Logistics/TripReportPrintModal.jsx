@@ -89,6 +89,15 @@ export default function TripReportPrintModal({
     };
   }, [isOpen, initialTrip, tripId]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const meta = REPORT_META[reportType] || REPORT_META.rpt002;

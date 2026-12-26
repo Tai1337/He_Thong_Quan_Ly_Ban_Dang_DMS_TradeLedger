@@ -31,6 +31,15 @@ export default function ConfirmDeliveryModal({
   const [error, setError] = useState('');
   const [promoPreview, setPromoPreview] = useState(null);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, onClose]);
+
   // Khởi tạo state cho các mặt hàng khi order thay đổi
   useEffect(() => {
     if (!order || !order.items) return;

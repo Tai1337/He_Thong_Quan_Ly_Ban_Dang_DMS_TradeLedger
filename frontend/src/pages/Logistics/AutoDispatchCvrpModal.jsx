@@ -222,6 +222,17 @@ export default function AutoDispatchCvrpModal({ isOpen, onClose, onSuccess }) {
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !solving && !applying) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, solving, applying, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
     let active = true;
 
     Promise.resolve().then(() => {
@@ -684,8 +695,7 @@ export default function AutoDispatchCvrpModal({ isOpen, onClose, onSuccess }) {
                   <div className="cvrp-offline-hint">
                     <AlertTriangle size={15} />
                     <span>
-                      Engine rời đang tắt. Khởi động bằng lệnh:{' '}
-                      <code>.\vrp-engine\.venv\Scripts\uvicorn main:app --app-dir vrp-engine --port 8001</code>
+                      Dịch vụ tối ưu lộ trình (VRP Engine) hiện tạm gián đoạn hoặc chưa kết nối. Vui lòng thử lại sau hoặc liên hệ quản trị viên hệ thống.
                     </span>
                   </div>
                 )}

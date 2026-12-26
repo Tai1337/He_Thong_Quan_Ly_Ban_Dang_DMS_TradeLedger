@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, PackageCheck } from 'lucide-react';
 import { getDeliveryTripsList } from '../../../services/api';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
+import { getTripStatusLabel } from '../../../utils/deliveryStatus';
 import { Card } from '../../../components/ui/card';
 import {
   PageHeader,
@@ -15,10 +17,13 @@ import './WarehouseDeliveryList.css';
 
 const WarehouseDeliveryList = ({ user }) => {
   const navigate = useNavigate();
-  const distributorId = user?.distributorId || 1;
+  const [distributorId, setDistributorId] = useState(() =>
+    getActiveDistributorId(user?.distributorId),
+  );
 
   const [trips, setTrips] = useState([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [syncTime, setSyncTime] = useState('');
@@ -66,6 +71,7 @@ const WarehouseDeliveryList = ({ user }) => {
       });
       setTrips(res?.data || []);
       setTotal(res?.total || 0);
+      setSummary(res?.summary || null);
       updateSyncTimestamp();
     } catch (err) {
       setError(err.message || 'Không thể tải danh sách yêu cầu xuất kho');
@@ -75,18 +81,28 @@ const WarehouseDeliveryList = ({ user }) => {
   }, [activeTab, filters.page, filters.limit, filters.status, distributorId]);
 
   useEffect(() => {
+    const handleDistributorChanged = () => {
+      setDistributorId(getActiveDistributorId(user?.distributorId));
+      setFilters((prev) => ({ ...prev, page: 1 }));
+    };
+    window.addEventListener('dms:distributor-changed', handleDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', handleDistributorChanged);
+  }, [user?.distributorId]);
+
+  useEffect(() => {
     Promise.resolve().then(() => fetchTrips());
   }, [fetchTrips]);
 
-  const waitingShipCount = trips.filter((t) => t.status === 'WAITING_SHIP').length;
-  const shippingCount = trips.filter((t) => t.status === 'SHIPPING').length;
-  const completedCount = trips.filter((t) => t.status === 'COMPLETED').length;
+  const totalAllCount = summary?.total ?? total;
+  const waitingShipCount = summary?.waitingShip ?? trips.filter((t) => t.status === 'WAITING_SHIP').length;
+  const shippingCount = summary?.shipping ?? trips.filter((t) => t.status === 'SHIPPING').length;
+  const completedCount = summary?.completed ?? trips.filter((t) => t.status === 'COMPLETED').length;
 
   const toolbarTabs = [
-    { id: 'waiting_ship', label: 'Chờ xuất kho', count: activeTab === 'waiting_ship' ? total : waitingShipCount, variant: 'warning' },
-    { id: 'shipping', label: 'Đang giao hàng', count: activeTab === 'shipping' ? total : shippingCount, variant: 'primary' },
-    { id: 'completed', label: 'Đã hoàn tất', count: activeTab === 'completed' ? total : completedCount, variant: 'success' },
-    { id: 'all', label: 'Tất cả chuyến', count: activeTab === 'all' ? total : trips.length },
+    { id: 'waiting_ship', label: 'Chờ xuất kho', count: waitingShipCount, variant: 'warning' },
+    { id: 'shipping', label: 'Đang giao hàng', count: shippingCount, variant: 'primary' },
+    { id: 'completed', label: 'Đã hoàn tất', count: completedCount, variant: 'success' },
+    { id: 'all', label: 'Tất cả chuyến', count: totalAllCount },
   ];
 
   const columns = [
@@ -139,7 +155,7 @@ const WarehouseDeliveryList = ({ user }) => {
         if (row.status === 'WAITING_SHIP') return <StatusBadge variant="warning" dot label="Chờ xuất kho" />;
         if (row.status === 'SHIPPING') return <StatusBadge variant="primary" dot label="Đã xuất — Đang giao" />;
         if (row.status === 'COMPLETED') return <StatusBadge variant="success" dot label="Hoàn tất" />;
-        return <StatusBadge variant="neutral" dot label={row.status} />;
+        return <StatusBadge variant="neutral" dot label={getTripStatusLabel(row.status)} />;
       },
     },
     {

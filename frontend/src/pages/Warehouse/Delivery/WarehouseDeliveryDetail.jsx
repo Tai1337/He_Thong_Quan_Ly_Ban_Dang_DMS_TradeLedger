@@ -13,6 +13,8 @@ import {
   updateDeliveryTripStatus,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getActiveDistributorId } from '../../../utils/activeDistributor';
+import { getTripStatusLabel } from '../../../utils/deliveryStatus';
 import './WarehouseDeliveryDetail.css';
 
 const WarehouseDeliveryDetail = ({ user }) => {
@@ -20,7 +22,7 @@ const WarehouseDeliveryDetail = ({ user }) => {
   const navigate = useNavigate();
   const { notify, confirm } = useNotification();
 
-  const distributorId = user?.distributorId || 1;
+  const distributorId = getActiveDistributorId(user?.distributorId);
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -118,7 +120,7 @@ const WarehouseDeliveryDetail = ({ user }) => {
         <div className="wh-meta-title">
           <Truck size={20} color="#0b3d70" />
           <h2>{trip.tripCode}</h2>
-          <span className="wh-trip-status-pill">{trip.status}</span>
+          <span className="wh-trip-status-pill">{getTripStatusLabel(trip.status)}</span>
         </div>
 
         <div className="wh-meta-grid">

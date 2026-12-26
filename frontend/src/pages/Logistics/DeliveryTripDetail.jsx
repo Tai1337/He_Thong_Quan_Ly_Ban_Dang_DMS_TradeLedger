@@ -43,6 +43,7 @@ import TripReportPrintModal from './TripReportPrintModal';
 import TripClosingModal from './TripClosingModal';
 import ConfirmDeliveryModal from './ConfirmDeliveryModal';
 import { useNotification } from '../../components/Common/NotificationContext';
+import { getOrderStatusLabel, getTripStatusLabel } from '../../utils/deliveryStatus';
 import './DeliveryTripDetail.css';
 
 const TRIP_PIPELINE_STEPS = [
@@ -154,7 +155,7 @@ export default function DeliveryTripDetail() {
   const handleStatusAdvance = async (toStatus) => {
     if (!trip) return;
     let confirmTitle = 'Xác nhận chuyển trạng thái';
-    let confirmMsg = `Xác nhận chuyển trạng thái chuyến xe sang "${toStatus}"?`;
+    let confirmMsg = `Xác nhận chuyển trạng thái chuyến xe sang "${getTripStatusLabel(toStatus)}"?`;
     let confirmText = 'Xác nhận';
     if (toStatus === 'WAITING_SHIP') {
       confirmTitle = 'Xác nhận sẵn sàng bốc hàng';
@@ -184,7 +185,7 @@ export default function DeliveryTripDetail() {
     setStatusLoading(true);
     try {
       const res = await updateDeliveryTripStatus(trip.id, toStatus);
-      notify.success(res.message || `Đã chuyển trạng thái chuyến xe sang ${toStatus}`);
+      notify.success(res.message || `Đã chuyển trạng thái chuyến xe sang ${getTripStatusLabel(toStatus)}`);
       await loadData();
     } catch (err) {
       notify.error(err.message || 'Không thể cập nhật trạng thái chuyến xe');
@@ -250,7 +251,7 @@ export default function DeliveryTripDetail() {
           </span>
         );
       default:
-        return <span className="trip-status-badge">{status}</span>;
+        return <span className="trip-status-badge">{getTripStatusLabel(status)}</span>;
     }
   };
 
@@ -950,7 +951,7 @@ export default function DeliveryTripDetail() {
                           <td style={{ textAlign: 'center' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                               <span className={`badge-order-status ${String(ord.status).toLowerCase()}`}>
-                                {ord.status}
+                                {getOrderStatusLabel(ord.status)}
                               </span>
                               {(ord.totalFailedQty > 0 || ord.status === 'DELIVERY_FAILED') && (
                                 <span className="badge-dropped-qty">

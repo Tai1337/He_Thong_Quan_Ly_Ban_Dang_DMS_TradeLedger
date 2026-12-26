@@ -14,6 +14,7 @@ import {
 import { getTripReturnSummary, closeDeliveryTrip } from '../../services/api';
 import { useNotification } from '../../components/Common/NotificationContext';
 import { getActiveDistributorId } from '../../utils/activeDistributor';
+import { getTripStatusLabel } from '../../utils/deliveryStatus';
 import './TripClosingModal.css';
 
 export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed }) {
@@ -73,6 +74,17 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
     };
   }, [isOpen, tripId, loadSummary]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !actionLoading) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, actionLoading, onClose]);
+
   if (!isOpen || !tripId) return null;
 
   const isClosed = data?.trip?.status === 'CLOSED';
@@ -94,6 +106,14 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
     if (!cashierConfirmed && expectedCod > 0) {
       setActiveTab('cod');
       const msg = 'Vui lòng tích xác nhận Thủ quỹ đã đối chiếu và thu tiền COD từ tài xế!';
+      setError(msg);
+      notify.warning(msg);
+      return;
+    }
+
+    if (codHandedOver === '' || codHandedOver === null || codHandedOver === undefined || Number.isNaN(Number(codHandedOver)) || Number(codHandedOver) < 0) {
+      setActiveTab('cod');
+      const msg = 'Số tiền COD thực nộp không được âm!';
       setError(msg);
       notify.warning(msg);
       return;
@@ -151,7 +171,7 @@ export default function TripClosingModal({ isOpen, onClose, tripId, onTripClosed
               <div className="closing-header-meta">
                 <span>Chuyến xe: <strong>{data?.trip?.tripCode}</strong> ({data?.trip?.licensePlate || 'Xe NPP'})</span>
                 <span>Tài xế: <strong>{data?.trip?.driverName}</strong></span>
-                <span>Trạng thái: <strong style={{ color: isClosed ? '#475569' : '#059669' }}>{data?.trip?.status}</strong></span>
+                <span>Trạng thái: <strong style={{ color: isClosed ? '#475569' : '#059669' }}>{getTripStatusLabel(data?.trip?.status)}</strong></span>
               </div>
             </div>
           </div>

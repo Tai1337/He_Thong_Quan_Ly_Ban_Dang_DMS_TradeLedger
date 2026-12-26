@@ -817,7 +817,8 @@ const getShopAuthHeaders = (extra = {}) => {
 const parseJsonOrThrow = async (response, fallbackMessage) => {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const err = new Error(data.message || data.error || fallbackMessage);
+    const rawMessage = Array.isArray(data.message) ? data.message.join(', ') : data.message;
+    const err = new Error(rawMessage || data.error || fallbackMessage);
     if (data.fieldErrors) err.fieldErrors = data.fieldErrors;
     if (data.errorStep) err.errorStep = data.errorStep;
     throw err;
@@ -1149,133 +1150,124 @@ export const updateAdminDistributorBank = async (distributorId, payload) => {
 
 export const getDeliveryTripsList = async (params = {}) => {
   const query = new URLSearchParams(buildDistributorParams(params)).toString();
-  const response = await fetch(`${API_URL}/delivery-trips?${query}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách chuyến xe');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/delivery-trips?${query}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải danh sách chuyến xe');
 };
 
 export const getDeliveryTripDetail = async (id, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/delivery-trips/${id}?distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải chi tiết chuyến xe');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/delivery-trips/${id}?distributorId=${distributorId}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải chi tiết chuyến xe');
 };
 
 export const getBatchDeliveryTrips = async (tripIds = [], distributorId = getActiveDistributorId()) => {
   const idsStr = Array.isArray(tripIds) ? tripIds.join(',') : tripIds;
-  const response = await fetch(`${API_URL}/delivery-trips/batch?ids=${idsStr}&distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải thông tin nhiều chuyến xe');
-  }
+  const response = await fetch(`${API_URL}/delivery-trips/batch?ids=${idsStr}&distributorId=${distributorId}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  const data = await parseJsonOrThrow(response, 'Lỗi khi tải thông tin nhiều chuyến xe');
   return data.data || [];
 };
 
 export const getDispatchableOrders = async (warehouseId = '', distributorId = getActiveDistributorId()) => {
   const params = new URLSearchParams({ distributorId });
   if (warehouseId) params.append('warehouseId', warehouseId);
-  const response = await fetch(`${API_URL}/delivery-trips/dispatchable-orders?${params.toString()}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải danh sách đơn chờ xếp xe');
-  }
+  const response = await fetch(`${API_URL}/delivery-trips/dispatchable-orders?${params.toString()}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  const data = await parseJsonOrThrow(response, 'Lỗi khi tải danh sách đơn chờ xếp xe');
   return data.data || [];
 };
 
 export const getDriverAvailability = async (distributorId = getActiveDistributorId(), date = '') => {
   const params = new URLSearchParams({ distributorId });
   if (date) params.append('date', date);
-  const response = await fetch(`${API_URL}/delivery-trips/drivers/availability?${params.toString()}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Lỗi khi tải trạng thái tài xế');
-  }
+  const response = await fetch(`${API_URL}/delivery-trips/drivers/availability?${params.toString()}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  const data = await parseJsonOrThrow(response, 'Lỗi khi tải trạng thái tài xế');
   return data.data || [];
 };
 
-export const createDeliveryTrip = async (payload) => {
+export const createDeliveryTrip = async (payload = {}) => {
+  const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({
+      ...payload,
+      ...(distId ? { distributorId: distId } : {}),
+    }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tạo chuyến xe mới');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi tạo chuyến xe mới');
 };
 
 export const dispatchOrdersToTrip = async (tripId, orderIds, changedById = 1, distributorId) => {
   const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/dispatch-orders`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderIds, changedById, ...(distId ? { distributorId: distId } : {}) })
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ orderIds, changedById, ...(distId ? { distributorId: distId } : {}) }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi xếp đơn hàng lên xe');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi xếp đơn hàng lên xe');
 };
 
 export const removeOrderFromTrip = async (tripId, orderId, reason = '', distributorId) => {
   const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/remove-order`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderId, reason, ...(distId ? { distributorId: distId } : {}) })
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ orderId, reason, ...(distId ? { distributorId: distId } : {}) }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi gỡ đơn hàng khỏi chuyến xe');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi gỡ đơn hàng khỏi chuyến xe');
 };
 
 export const updateDeliveryTripStatus = async (tripId, toStatus, notes = '', distributorId) => {
   const distId = distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/status`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: toStatus, toStatus, notes, ...(distId ? { distributorId: distId } : {}) })
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ status: toStatus, toStatus, notes, ...(distId ? { distributorId: distId } : {}) }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || data.error || 'Lỗi khi cập nhật trạng thái chuyến xe');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi cập nhật trạng thái chuyến xe');
 };
 
 export const getTripCargoManifest = async (tripId, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/manifest?distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải bảng kê hàng hóa số lô');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/manifest?distributorId=${distributorId}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải bảng kê hàng hóa số lô');
 };
 
 export const getTripMapData = async (tripId, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/map?distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Lỗi khi tải dữ liệu bản đồ chuyến xe');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/map?distributorId=${distributorId}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải dữ liệu bản đồ chuyến xe');
 };
 
 // --- EXTERNAL VRP OPTIMIZATION ENGINE (GOOGLE OR-TOOLS) ---
 
 export const getRouteOptimizerHealth = async () => {
-  const response = await fetch(`${API_URL}/delivery-trips/optimizer/health`);
-  return response.json();
+  const response = await fetch(`${API_URL}/delivery-trips/optimizer/health`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Không thể kiểm tra trạng thái engine tối ưu lộ trình');
 };
 
 export const optimizeTripRoute = async (tripId, payload = {}) => {
@@ -1317,37 +1309,30 @@ export const confirmStopDelivery = async (tripId, payload) => {
   const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/confirm-delivery`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || data.error || 'Lỗi khi xác nhận kết quả giao hàng');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi xác nhận kết quả giao hàng');
 };
 
 export const getTripReturnSummary = async (tripId, distributorId = getActiveDistributorId()) => {
-  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/return-summary?distributorId=${distributorId}`);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || data.error || 'Lỗi khi tải bảng kê hàng rớt & quyết toán COD');
-  }
-  return data;
+  const response = await fetch(`${API_URL}/delivery-trips/${tripId}/return-summary?distributorId=${distributorId}`, {
+    headers: getAuthHeaders(),
+    credentials: 'include',
+  });
+  return parseJsonOrThrow(response, 'Lỗi khi tải bảng kê hàng rớt & quyết toán COD');
 };
 
 export const closeDeliveryTrip = async (tripId, payload) => {
   const distId = payload?.distributorId || getActiveDistributorId(undefined, { allowAll: false });
   const response = await fetch(`${API_URL}/delivery-trips/${tripId}/close-trip`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) })
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    credentials: 'include',
+    body: JSON.stringify({ ...payload, ...(distId ? { distributorId: distId } : {}) }),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || data.error || 'Lỗi khi làm thủ tục đóng chuyến xe');
-  }
-  return data;
+  return parseJsonOrThrow(response, 'Lỗi khi làm thủ tục đóng chuyến xe');
 };
 
 // --- KIỂM KÊ KHO (INVENTORY COUNT) ---
