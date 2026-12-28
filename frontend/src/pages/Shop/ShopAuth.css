@@ -790,6 +790,76 @@
   color: #0066da;
 }
 
+.sp-footer-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: #475569;
+  cursor: pointer;
+}
+
+.sp-footer-link-btn:hover {
+  color: #0066da;
+}
+
+.sp-policy-consent-box {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sp-policy-consent-box.has-error {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.sp-policy-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #334155;
+  cursor: pointer;
+}
+
+.sp-policy-checkbox-label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #0066da;
+  cursor: pointer;
+}
+
+.sp-policy-inline-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #0066da;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sp-policy-inline-link:hover {
+  color: #0052b3;
+}
+
+.sp-policy-data-note {
+  margin: 0 0 0 25px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
 @media (max-width: 960px) {
   .sp-split-grid,
   .sp-split-grid.is-register-mode {

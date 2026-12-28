@@ -32,6 +32,7 @@ export interface RegisterCustomerPayload {
   storePhotoUrl?: string;
   preferredDistributorId?: string | number | null;
   registrationNotes?: string;
+  acceptedPolicies?: boolean;
 }
 
 const VN_PHONE_REGEX = /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/;
@@ -327,6 +328,11 @@ export class ShopAuthService {
     const lng = coords?.lng ?? Number.NaN;
     if (!coords) {
       fieldErrors.coordinates = 'Vui lòng ghim tọa độ GPS vị trí nhận hàng trên bản đồ';
+    }
+
+    if (payload.acceptedPolicies !== true) {
+      fieldErrors.acceptedPolicies =
+        'Vui lòng đọc và tích chọn đồng ý Điều khoản dịch vụ, Chính sách bảo mật & Chính sách giao hàng trước khi hoàn tất đăng ký';
     }
 
     if (Object.keys(fieldErrors).length > 0) {

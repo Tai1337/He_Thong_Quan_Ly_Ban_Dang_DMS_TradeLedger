@@ -21,6 +21,7 @@ import {
   User,
 } from 'lucide-react';
 import LocationPickerMap from '../../components/Map/LocationPickerMap';
+import ShopPolicyModal from './components/ShopPolicyModal';
 import { useShopAuth } from '../../hooks/useShopAuth';
 import { useNotification } from '../../components/Common/NotificationContext';
 import { STORE_CATEGORIES, VIETNAM_LOCATIONS } from '../../data/vietnamLocations';
@@ -178,7 +179,11 @@ export default function ShopAuth() {
     streetAddress: '',
     latitude: '',
     longitude: '',
+    acceptedPolicies: false,
   });
+
+  const [policyModal, setPolicyModal] = useState({ open: false, tab: 'terms' });
+  const openPolicyModal = (policyTab) => setPolicyModal({ open: true, tab: policyTab });
 
   // Per-field inline validation & server duplicate verification states
   const [fieldErrors, setFieldErrors] = useState({});
@@ -368,6 +373,10 @@ export default function ShopAuth() {
       }
       if (form.latitude === '' || form.longitude === '') {
         errs.coordinates = 'Vui lòng ghim tọa độ GPS vị trí nhận hàng trên bản đồ';
+      }
+      if (!form.acceptedPolicies) {
+        errs.acceptedPolicies =
+          'Vui lòng đọc và tích chọn đồng ý Điều khoản dịch vụ, Chính sách bảo mật & Chính sách giao hàng trước khi hoàn tất đăng ký';
       }
     }
 
@@ -574,6 +583,7 @@ export default function ShopAuth() {
         streetAddress: form.streetAddress.trim(),
         latitude: Number(form.latitude),
         longitude: Number(form.longitude),
+        acceptedPolicies: Boolean(form.acceptedPolicies),
       });
 
       setSession(res.token, res.customer);
@@ -621,7 +631,7 @@ export default function ShopAuth() {
     const map = {
       1: ['phone', 'email', 'password', 'confirmPassword'],
       2: ['fullName', 'idCardNumber', 'storeName', 'storeCategory', 'taxCode', 'contactPhone', 'storePhotoUrl'],
-      3: ['province', 'district', 'ward', 'streetAddress', 'coordinates'],
+      3: ['province', 'district', 'ward', 'streetAddress', 'coordinates', 'acceptedPolicies'],
     };
     return (map[targetStep] || []).some((k) => Boolean(fieldErrors[k]));
   };
@@ -809,9 +819,22 @@ export default function ShopAuth() {
 
                   <p className="sp-terms-note">
                     Bằng việc đăng nhập, bạn đồng ý với{' '}
-                    <span className="sp-accent-text">Điều khoản dịch vụ</span> &amp;{' '}
-                    <span className="sp-accent-text">Chính sách bảo mật</span> của DMS-NPP
-                    TradeLedger.
+                    <button
+                      type="button"
+                      className="sp-policy-inline-link"
+                      onClick={() => openPolicyModal('terms')}
+                    >
+                      Điều khoản dịch vụ
+                    </button>{' '}
+                    &amp;{' '}
+                    <button
+                      type="button"
+                      className="sp-policy-inline-link"
+                      onClick={() => openPolicyModal('privacy')}
+                    >
+                      Chính sách bảo mật
+                    </button>{' '}
+                    của DMS-NPP TradeLedger.
                   </p>
 
                   <div className="sp-card-bottom-switch">
@@ -1280,6 +1303,50 @@ export default function ShopAuth() {
                         />
                         {renderFieldFeedback('coordinates')}
                       </div>
+
+                      <div
+                        className={`sp-policy-consent-box ${fieldErrors.acceptedPolicies ? 'has-error' : ''}`}
+                      >
+                        <label className="sp-policy-checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={form.acceptedPolicies}
+                            onChange={(e) => updateField('acceptedPolicies', e.target.checked)}
+                          />
+                          <span>
+                            Tôi đã đọc và đồng ý với{' '}
+                            <button
+                              type="button"
+                              className="sp-policy-inline-link"
+                              onClick={() => openPolicyModal('terms')}
+                            >
+                              Điều khoản dịch vụ
+                            </button>
+                            ,{' '}
+                            <button
+                              type="button"
+                              className="sp-policy-inline-link"
+                              onClick={() => openPolicyModal('privacy')}
+                            >
+                              Chính sách bảo mật &amp; xử lý dữ liệu cá nhân (NĐ 13/2023/NĐ-CP)
+                            </button>{' '}
+                            và{' '}
+                            <button
+                              type="button"
+                              className="sp-policy-inline-link"
+                              onClick={() => openPolicyModal('shipping')}
+                            >
+                              Chính sách giao hàng &amp; đổi trả
+                            </button>
+                            . <span className="req">*</span>
+                          </span>
+                        </label>
+                        <p className="sp-policy-data-note">
+                          Thông tin SĐT, CCCD/CMND, địa chỉ và tọa độ GPS chỉ được sử dụng để xác
+                          minh hồ sơ đại lý, phân bổ NPP và tối ưu lộ trình giao nhận.
+                        </p>
+                        {renderFieldFeedback('acceptedPolicies')}
+                      </div>
                     </div>
                   )}
 
@@ -1379,11 +1446,44 @@ export default function ShopAuth() {
         </div>
       )}
 
+      {/* Policy Viewer Modal */}
+      <ShopPolicyModal
+        isOpen={policyModal.open}
+        initialTab={policyModal.tab}
+        showAcceptAction={tab === 'register'}
+        onClose={() => setPolicyModal((prev) => ({ ...prev, open: false }))}
+        onAccept={() => {
+          updateField('acceptedPolicies', true);
+          setPolicyModal((prev) => ({ ...prev, open: false }));
+        }}
+      />
+
       {/* Minimal Clean Footer */}
       <footer className="sp-auth-footer">
         <div className="sp-auth-container sp-footer-inner">
           <span>© {new Date().getFullYear()} DMS-NPP TradeLedger. Tất cả các quyền được bảo lưu.</span>
           <div className="sp-footer-links">
+            <button
+              type="button"
+              className="sp-footer-link-btn"
+              onClick={() => openPolicyModal('terms')}
+            >
+              Điều khoản
+            </button>
+            <button
+              type="button"
+              className="sp-footer-link-btn"
+              onClick={() => openPolicyModal('privacy')}
+            >
+              Bảo mật
+            </button>
+            <button
+              type="button"
+              className="sp-footer-link-btn"
+              onClick={() => openPolicyModal('shipping')}
+            >
+              Giao hàng &amp; Đổi trả
+            </button>
             <Link to="/shop">Cổng Đặt Hàng</Link>
             <Link to="/login">ERP Nội bộ</Link>
           </div>
