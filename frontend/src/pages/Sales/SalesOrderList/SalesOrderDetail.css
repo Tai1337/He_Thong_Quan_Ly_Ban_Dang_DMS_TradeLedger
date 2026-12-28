@@ -122,6 +122,10 @@
   color: #0f172a;
 }
 
+.so-promo-below-items {
+  margin-top: 16px;
+}
+
 .so-map-card {
   border: 1px solid #d5dee8;
   border-radius: 4px;

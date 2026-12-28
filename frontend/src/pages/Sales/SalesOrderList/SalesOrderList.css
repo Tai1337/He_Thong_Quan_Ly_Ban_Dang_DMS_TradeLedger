@@ -792,6 +792,23 @@
 .so-table-container {
   overflow-x: auto;
   min-height: 280px;
+  transition: opacity 0.15s ease;
+}
+
+.so-table-refreshing {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.so-refreshing-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .so-table {

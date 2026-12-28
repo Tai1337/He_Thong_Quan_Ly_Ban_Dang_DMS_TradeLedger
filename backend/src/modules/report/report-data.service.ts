@@ -4,7 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
 import {
   findSalesOrdersByDistributor,
-  getTotalAvailableStock,
+  getBulkAvailableStock,
 } from '../sales/sales-order.repository';
 
 export interface ExcelHeaderDef {
@@ -179,14 +179,30 @@ export class ReportDataService {
     const stockFilter = filters.stockFilter || 'all';
     const mode = filters.mode || (stockFilter === 'shortage' ? 'missing_only' : 'all');
 
-    // Lấy toàn bộ đơn hàng phù hợp filter (bỏ giới hạn pagination cho báo cáo)
+    // Ở chế độ chỉ hàng thiếu tồn, bỏ qua ngay ở DB các đơn đã xuất/giao/huỷ
+    const effectiveStatus =
+      !filters.status && mode === 'missing_only' && stockFilter !== 'enough'
+        ? ['PENDING', 'SUBMITTED', 'ALLOCATED']
+        : filters.status;
+
+    // Lấy toàn bộ đơn hàng phù hợp filter (projection gọn cho báo cáo)
     const { orders } = await findSalesOrdersByDistributor(distributorId, {
       ...filters,
+      ...(effectiveStatus ? { status: effectiveStatus } : {}),
       page: 1,
       limit: 1000,
+      projection: 'rpt005',
     });
 
-    const productStockCache: Record<string, number> = {};
+    // Gom toàn bộ cặp (warehouseId, productId) và truy vấn tồn khả dụng 1 lần duy nhất
+    const stockPairs: Array<{ productId: any; warehouseId: any }> = [];
+    for (const order of orders) {
+      for (const item of order.items || []) {
+        stockPairs.push({ productId: item.productId, warehouseId: order.warehouseId });
+      }
+    }
+    const stockMap = await getBulkAvailableStock(stockPairs);
+
     const reportRows: any[] = [];
 
     for (const order of orders) {
@@ -205,12 +221,8 @@ export class ReportDataService {
       for (const item of items) {
         const prodId = item.productId.toString();
         const cacheKey = `${order.warehouseId}_${prodId}`;
-        if (productStockCache[cacheKey] === undefined) {
-          productStockCache[cacheKey] = await getTotalAvailableStock(item.productId, order.warehouseId);
-        }
-
         const orderQty = Number(item.quantity);
-        const availableQty = productStockCache[cacheKey];
+        const availableQty = stockMap.get(cacheKey) ?? 0;
         let shortageQty = 0;
         let isShortage = false;
 
