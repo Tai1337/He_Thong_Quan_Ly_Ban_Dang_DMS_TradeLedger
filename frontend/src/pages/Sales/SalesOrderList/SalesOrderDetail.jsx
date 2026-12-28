@@ -144,8 +144,21 @@ const SalesOrderDetail = () => {
 
   useEffect(() => {
     Promise.resolve().then(() => loadOrderDetail());
-    getDeliveryTrips({ distributorId: getActiveDistributorId() }).then(setTrips).catch(console.error);
   }, [loadOrderDetail]);
+
+  // Chỉ tải danh sách chuyến xe khi mở modal "Gán chuyến xe" (giảm request thừa khi xem chi tiết đơn)
+  useEffect(() => {
+    if (!tripModalOpen) return undefined;
+    let active = true;
+    getDeliveryTrips({ distributorId: order?.distributorId || getActiveDistributorId() })
+      .then((res) => {
+        if (active) setTrips(res || []);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
+  }, [tripModalOpen, order?.distributorId]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -1169,46 +1182,48 @@ const SalesOrderDetail = () => {
                 </tfoot>
               </table>
             </div>
-          </div>
 
-          {/* Right: Promotions & Delivery Map */}
-          <div className="so-doc-right-pane">
-            <h4 className="dms-doc-subhead">
-              Danh sách chương trình KM nhận được ({promoBenefits.length})
-            </h4>
-            <div className="dms-ledger-table-wrap" style={{ marginBottom: 14 }}>
-              <table className="dms-ledger-table">
-                <thead>
-                  <tr>
-                    <th>Tên chương trình / Cơ chế</th>
-                    <th>Sản phẩm KM</th>
-                    <th className="text-right">SL / Giá trị</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {promoBenefits.length === 0 ? (
+            <div className="so-promo-below-items">
+              <h4 className="dms-doc-subhead">
+                Danh sách chương trình KM nhận được ({promoBenefits.length})
+              </h4>
+              <div className="dms-ledger-table-wrap">
+                <table className="dms-ledger-table">
+                  <thead>
                     <tr>
-                      <td colSpan={3} className="text-center" style={{ color: '#64748b', padding: '16px' }}>
-                        Đơn hàng không áp dụng chương trình khuyến mãi
-                      </td>
+                      <th>Tên chương trình / Cơ chế</th>
+                      <th>Sản phẩm KM</th>
+                      <th className="text-right">SL / Giá trị</th>
                     </tr>
-                  ) : (
-                    promoBenefits.map((pb, pIdx) => (
-                      <tr key={pb.id || pIdx}>
-                        <td>{pb.promotionName || (pb.isPromotion ? 'Tặng hàng FOC (0đ)' : 'Chiết khấu dòng hàng')}</td>
-                        <td>{pb.productName}</td>
-                        <td className="text-right" style={{ fontWeight: 600 }}>
-                          {pb.isPromotion
-                            ? `${pb.quantity} ${pb.unit || ''}`
-                            : `-${formatCurrency(pb.discountAmount)} đ`}
+                  </thead>
+                  <tbody>
+                    {promoBenefits.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="text-center" style={{ color: '#64748b', padding: '16px' }}>
+                          Đơn hàng không áp dụng chương trình khuyến mãi
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      promoBenefits.map((pb, pIdx) => (
+                        <tr key={pb.id || pIdx}>
+                          <td>{pb.promotionName || (pb.isPromotion ? 'Tặng hàng FOC (0đ)' : 'Chiết khấu dòng hàng')}</td>
+                          <td>{pb.productName}</td>
+                          <td className="text-right" style={{ fontWeight: 600 }}>
+                            {pb.isPromotion
+                              ? `${pb.quantity} ${pb.unit || ''}`
+                              : `-${formatCurrency(pb.discountAmount)} đ`}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
+          </div>
 
+          {/* Right: Delivery Map */}
+          <div className="so-doc-right-pane">
             <h4 className="dms-doc-subhead">Vị trí giao hàng & Điều phối</h4>
             <div className="so-map-card">
               <MiniDeliveryMap

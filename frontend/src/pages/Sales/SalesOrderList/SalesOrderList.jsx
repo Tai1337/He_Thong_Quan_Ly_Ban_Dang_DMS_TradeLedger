@@ -728,8 +728,13 @@ const SalesOrderList = () => {
         })()}
 
         <div className="table-controls">
-          <span style={{ fontSize: '13px', color: '#64748b' }}>
-            Hiển thị <strong>{orders.length}</strong> / <strong>{pagination.total}</strong> đơn hàng
+          <span style={{ fontSize: '13px', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <span>
+              Hiển thị <strong>{orders.length}</strong> / <strong>{pagination.total}</strong> đơn hàng
+            </span>
+            {loading && orders.length > 0 && (
+              <span className="so-refreshing-pill">Đang cập nhật...</span>
+            )}
           </span>
           <select 
             className="select-limit"
@@ -743,8 +748,8 @@ const SalesOrderList = () => {
         </div>
 
         {/* Data Table */}
-        <div className="so-table-container dms-ledger-table-wrap">
-          {loading ? (
+        <div className={`so-table-container dms-ledger-table-wrap ${loading && orders.length > 0 ? 'so-table-refreshing' : ''}`}>
+          {loading && orders.length === 0 ? (
             <div className="table-loading">Đang tải danh sách đơn hàng...</div>
           ) : orders.length === 0 ? (
             <div className="table-empty">Không tìm thấy đơn hàng nào phù hợp với bộ lọc.</div>

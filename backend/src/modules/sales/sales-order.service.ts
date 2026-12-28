@@ -65,6 +65,41 @@ export class SalesOrderService {
     return { distributorId: this.parsePositiveBigInt(distributorId, 'distributorId') };
   }
 
+  private async loadAvailableStockMap(
+    pairs: Array<{ productId: string | number | bigint; warehouseId: string | number | bigint }>,
+  ): Promise<Map<string, number>> {
+    if (!pairs || pairs.length === 0) return new Map();
+
+    const uniquePairsMap = new Map<string, { productId: string | number | bigint; warehouseId: string | number | bigint }>();
+    for (const pair of pairs) {
+      if (pair.warehouseId === undefined || pair.warehouseId === null) continue;
+      if (pair.productId === undefined || pair.productId === null) continue;
+      const key = `${pair.warehouseId}_${pair.productId}`;
+      if (!uniquePairsMap.has(key)) {
+        uniquePairsMap.set(key, pair);
+      }
+    }
+
+    const uniquePairs = Array.from(uniquePairsMap.values());
+    if (uniquePairs.length === 0) return new Map();
+
+    if (typeof this.salesOrderRepo.getBulkAvailableStock === 'function') {
+      return this.salesOrderRepo.getBulkAvailableStock(uniquePairs);
+    }
+
+    const stockMap = new Map<string, number>();
+    await Promise.all(
+      uniquePairs.map(async (pair) => {
+        const avail = await this.salesOrderRepo.getTotalAvailableStock(
+          pair.productId,
+          pair.warehouseId,
+        );
+        stockMap.set(`${pair.warehouseId}_${pair.productId}`, avail);
+      }),
+    );
+    return stockMap;
+  }
+
   private async reserveFefoLotsForItem(
     tx: any,
     salesOrderItemId: bigint,
@@ -140,125 +175,141 @@ export class SalesOrderService {
       Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 10;
 
     const queryFilters = hasStockFilter
-      ? { ...filters, page: 1, limit: 1000 }
-      : { ...filters, page: pageNum, limit: limitNum };
+      ? { ...filters, page: 1, limit: 1000, projection: 'list' as const }
+      : { ...filters, page: pageNum, limit: limitNum, projection: 'list' as const };
 
-    const { orders, total } = await this.salesOrderRepo.findSalesOrdersByDistributor(distributorId, queryFilters);
+    const fetchUnclosedSummary = async () => {
+      if (typeof this.salesOrderRepo.getUnclosedOrdersSummary === 'function') {
+        return this.salesOrderRepo.getUnclosedOrdersSummary(distributorId);
+      }
+      const unclosedWhere: any = {
+        status: { in: ['DELIVERED', 'INVOICED'] },
+        ...this.buildDistributorWhere(distributorId),
+      };
+      const unclosedOrdersList = await this.prisma.salesOrder.findMany({
+        where: unclosedWhere,
+        include: { items: true, invoice: true },
+      });
+      const amount = unclosedOrdersList.reduce((sum: number, o: any) => {
+        if (o.invoice) return sum + Number(o.invoice.totalAmount);
+        return (
+          sum +
+          (o.items || []).reduce(
+            (s: number, it: any) => s + Number(it.quantity) * Number(it.unitPrice),
+            0,
+          )
+        );
+      }, 0);
+      return { count: unclosedOrdersList.length, amount };
+    };
+
+    const [{ orders, total }, unclosedSummary] = await Promise.all([
+      this.salesOrderRepo.findSalesOrdersByDistributor(distributorId, queryFilters),
+      fetchUnclosedSummary(),
+    ]);
+
+    const stockPairs: Array<{ productId: any; warehouseId: any }> = [];
+    for (const order of orders) {
+      if (order.status !== 'PENDING' && order.status !== 'SUBMITTED') continue;
+      for (const item of order.items || []) {
+        if (Number(item.quantity) <= 0) continue;
+        stockPairs.push({ productId: item.productId, warehouseId: order.warehouseId });
+      }
+    }
+
+    const stockMap = await this.loadAvailableStockMap(stockPairs);
 
     let totalAmount = 0;
     let totalDiscount = 0;
 
-    const productStockCache: Record<string, number> = {};
+    const formattedOrders = orders.map((order: any) => {
+      const expectedDate = new Date(order.createdAt);
+      expectedDate.setDate(expectedDate.getDate() + 1);
 
-    const formattedOrders = await Promise.all(
-      orders.map(async (order: any) => {
-        const expectedDate = new Date(order.createdAt);
-        expectedDate.setDate(expectedDate.getDate() + 1);
+      let orderTotal = 0;
+      let isShortage = false;
 
-        let orderTotal = 0;
-        let isShortage = false;
-
-        if (order.invoice) {
-          orderTotal = Number(order.invoice.totalAmount);
-        } else if (order.items && order.items.length > 0) {
-          orderTotal = order.items.reduce(
-            (sum: number, item: any) => sum + Number(item.quantity) * Number(item.unitPrice),
-            0,
-          );
-        }
-
-        if (order.status === 'PENDING' || order.status === 'SUBMITTED') {
-          const requiredByProduct: Record<string, { productId: any; qty: number }> = {};
-          for (const item of order.items || []) {
-            const qty = Number(item.quantity);
-            if (qty <= 0) continue;
-            const prodId = item.productId.toString();
-            if (!requiredByProduct[prodId]) {
-              requiredByProduct[prodId] = { productId: item.productId, qty: 0 };
-            }
-            requiredByProduct[prodId].qty += qty;
-          }
-          for (const [prodId, req] of Object.entries(requiredByProduct)) {
-            const cacheKey = `${order.warehouseId}_${prodId}`;
-            if (productStockCache[cacheKey] === undefined) {
-              productStockCache[cacheKey] = await this.salesOrderRepo.getTotalAvailableStock(
-                req.productId,
-                order.warehouseId,
-              );
-            }
-            if (req.qty > productStockCache[cacheKey]) {
-              isShortage = true;
-            }
-          }
-        } else if (order.status === 'ALLOCATED') {
-          for (const item of order.items || []) {
-            const qty = Number(item.quantity);
-            if (qty <= 0) continue;
-            const allocatedQty = (item.allocations || []).reduce((s: number, a: any) => s + Number(a.quantity), 0);
-            if (allocatedQty < qty) {
-              isShortage = true;
-            }
-          }
-        }
-
-        const orderDiscount = (order.items || []).reduce(
-          (s: number, it: any) => s + (Number(it.discountAmount) || 0),
+      if (order.invoice) {
+        orderTotal = Number(order.invoice.totalAmount);
+      } else if (order.items && order.items.length > 0) {
+        orderTotal = order.items.reduce(
+          (sum: number, item: any) => sum + Number(item.quantity) * Number(item.unitPrice),
           0,
         );
-        const hasPromotion = (order.items || []).some((it: any) => it.isPromotion);
-        const freeGiftsCount = (order.items || [])
-          .filter((it: any) => it.isPromotion)
-          .reduce((s: number, it: any) => s + (Number(it.quantity) || 0), 0);
-        const payableAmount = Math.max(0, orderTotal - orderDiscount);
-        totalAmount += payableAmount;
-        totalDiscount += orderDiscount;
+      }
 
-        return {
-          id: order.id.toString(),
-          orderCode: order.orderCode,
-          retailerId: order.retailerId.toString(),
-          retailerCode: order.retailer?.code || '',
-          retailerName: order.retailer?.name || '',
-          address: order.retailer?.address || '',
-          phone: order.retailer?.phone || '',
-          warehouseId: order.warehouseId.toString(),
-          warehouseName: order.warehouse?.name || '',
-          vnbhCode: order.createdBy?.username || 'N/A',
-          vnbhName: order.createdBy?.fullName || 'Chưa phân bổ',
-          createdAt: order.createdAt.toISOString(),
-          expectedDate: expectedDate.toISOString(),
-          truckCode: order.deliveryTrip?.tripCode || 'Chưa điều phối',
-          tripId: order.deliveryTripId ? order.deliveryTripId.toString() : null,
-          driverName: order.deliveryTrip?.driver?.fullName || '',
-          status: order.status,
-          stockStatus: isShortage ? 'Thiếu tồn' : 'Đủ tồn',
-          isShortage,
-          totalAmount: payableAmount,
-          rawTotalAmount: orderTotal,
-          discount: orderDiscount,
-          hasPromotion,
-          freeGiftsCount,
-          itemCount: order.items?.length || 0,
-          orderType: order.orderType,
-        };
-      }),
-    );
+      if (order.status === 'PENDING' || order.status === 'SUBMITTED') {
+        const requiredByProduct: Record<string, number> = {};
+        for (const item of order.items || []) {
+          const qty = Number(item.quantity);
+          if (qty <= 0) continue;
+          const prodId = item.productId.toString();
+          requiredByProduct[prodId] = (requiredByProduct[prodId] || 0) + qty;
+        }
+        for (const [prodId, reqQty] of Object.entries(requiredByProduct)) {
+          const available = stockMap.get(`${order.warehouseId}_${prodId}`) ?? 0;
+          if (reqQty > available) {
+            isShortage = true;
+          }
+        }
+      } else if (order.status === 'ALLOCATED') {
+        for (const item of order.items || []) {
+          const qty = Number(item.quantity);
+          if (qty <= 0) continue;
+          const allocatedQty = (item.allocations || []).reduce(
+            (s: number, a: any) => s + Number(a.quantity),
+            0,
+          );
+          if (allocatedQty < qty) {
+            isShortage = true;
+          }
+        }
+      }
 
-    const unclosedWhere: any = {
-      status: { in: ['DELIVERED', 'INVOICED'] },
-      ...this.buildDistributorWhere(distributorId),
-    };
+      const orderDiscount = (order.items || []).reduce(
+        (s: number, it: any) => s + (Number(it.discountAmount) || 0),
+        0,
+      );
+      const hasPromotion = (order.items || []).some((it: any) => it.isPromotion);
+      const freeGiftsCount = (order.items || [])
+        .filter((it: any) => it.isPromotion)
+        .reduce((s: number, it: any) => s + (Number(it.quantity) || 0), 0);
+      const payableAmount = Math.max(0, orderTotal - orderDiscount);
+      totalAmount += payableAmount;
+      totalDiscount += orderDiscount;
 
-    const unclosedOrdersList = await this.prisma.salesOrder.findMany({
-      where: unclosedWhere,
-      include: { items: true, invoice: true },
+      return {
+        id: order.id.toString(),
+        orderCode: order.orderCode,
+        retailerId: order.retailerId.toString(),
+        retailerCode: order.retailer?.code || '',
+        retailerName: order.retailer?.name || '',
+        address: order.retailer?.address || '',
+        phone: order.retailer?.phone || '',
+        warehouseId: order.warehouseId.toString(),
+        warehouseName: order.warehouse?.name || '',
+        vnbhCode: order.createdBy?.username || 'N/A',
+        vnbhName: order.createdBy?.fullName || 'Chưa phân bổ',
+        createdAt: order.createdAt.toISOString(),
+        expectedDate: expectedDate.toISOString(),
+        truckCode: order.deliveryTrip?.tripCode || 'Chưa điều phối',
+        tripId: order.deliveryTripId ? order.deliveryTripId.toString() : null,
+        driverName: order.deliveryTrip?.driver?.fullName || '',
+        status: order.status,
+        stockStatus: isShortage ? 'Thiếu tồn' : 'Đủ tồn',
+        isShortage,
+        totalAmount: payableAmount,
+        rawTotalAmount: orderTotal,
+        discount: orderDiscount,
+        hasPromotion,
+        freeGiftsCount,
+        itemCount: order.items?.length || 0,
+        orderType: order.orderType,
+      };
     });
 
-    const unclosedOrdersCount = unclosedOrdersList.length;
-    const unclosedOrdersAmount = unclosedOrdersList.reduce((sum: number, o: any) => {
-      if (o.invoice) return sum + Number(o.invoice.totalAmount);
-      return sum + (o.items || []).reduce((s: number, it: any) => s + Number(it.quantity) * Number(it.unitPrice), 0);
-    }, 0);
+    const unclosedOrdersCount = unclosedSummary.count;
+    const unclosedOrdersAmount = unclosedSummary.amount;
 
     let filteredData = formattedOrders;
     if (stockFilter === 'enough') {
@@ -311,47 +362,52 @@ export class SalesOrderService {
       totalReqByProd.set(pid, (totalReqByProd.get(pid) || 0) + Number(item.quantity || 0));
     }
 
-    const items = await Promise.all(
-      order.items.map(async (item: any) => {
-        const qty = Number(item.quantity);
-        const price = Number(item.unitPrice);
-        const lineTotal = qty * price;
-        totalAmount += lineTotal;
-
-        const availableStock = await this.salesOrderRepo.getTotalAvailableStock(item.productId, order.warehouseId);
-        const totalProdQty = totalReqByProd.get(item.productId.toString()) ?? qty;
-
-        const allocations = (item.allocations || []).map((alloc: any) => ({
-          id: alloc.id.toString(),
-          lotId: alloc.lotId.toString(),
-          lotNumber: alloc.stockLot?.lotNumber || 'N/A',
-          expiryDate: alloc.stockLot?.expiryDate,
-          manufactureDate: alloc.stockLot?.manufactureDate,
-          quantity: Number(alloc.quantity),
-        }));
-
-        const isPromo = Boolean(item.isPromotion);
-        const itemDiscount = Number(item.discountAmount) || 0;
-
-        return {
-          id: item.id.toString(),
-          productId: item.productId.toString(),
-          productSku: item.product?.sku || '',
-          productName: item.product?.name || '',
-          unit: item.product?.unit || 'THÙNG',
-          quantity: qty,
-          unitPrice: price,
-          totalAmount: lineTotal,
-          isPromotion: isPromo,
-          appliedPromotionId: item.appliedPromotionId ? item.appliedPromotionId.toString() : null,
-          promotionName: item.appliedPromotion?.name || null,
-          discountAmount: itemDiscount,
-          availableStock,
-          isShortage: totalProdQty > availableStock || qty > availableStock,
-          allocations,
-        };
-      }),
+    const stockMap = await this.loadAvailableStockMap(
+      (order.items || []).map((item: any) => ({
+        productId: item.productId,
+        warehouseId: order.warehouseId,
+      })),
     );
+
+    const items = (order.items || []).map((item: any) => {
+      const qty = Number(item.quantity);
+      const price = Number(item.unitPrice);
+      const lineTotal = qty * price;
+      totalAmount += lineTotal;
+
+      const availableStock = stockMap.get(`${order.warehouseId}_${item.productId}`) ?? 0;
+      const totalProdQty = totalReqByProd.get(item.productId.toString()) ?? qty;
+
+      const allocations = (item.allocations || []).map((alloc: any) => ({
+        id: alloc.id.toString(),
+        lotId: alloc.lotId.toString(),
+        lotNumber: alloc.stockLot?.lotNumber || 'N/A',
+        expiryDate: alloc.stockLot?.expiryDate,
+        manufactureDate: alloc.stockLot?.manufactureDate,
+        quantity: Number(alloc.quantity),
+      }));
+
+      const isPromo = Boolean(item.isPromotion);
+      const itemDiscount = Number(item.discountAmount) || 0;
+
+      return {
+        id: item.id.toString(),
+        productId: item.productId.toString(),
+        productSku: item.product?.sku || '',
+        productName: item.product?.name || '',
+        unit: item.product?.unit || 'THÙNG',
+        quantity: qty,
+        unitPrice: price,
+        totalAmount: lineTotal,
+        isPromotion: isPromo,
+        appliedPromotionId: item.appliedPromotionId ? item.appliedPromotionId.toString() : null,
+        promotionName: item.appliedPromotion?.name || null,
+        discountAmount: itemDiscount,
+        availableStock,
+        isShortage: totalProdQty > availableStock || qty > availableStock,
+        allocations,
+      };
+    });
 
     const totalDiscountAmount = items.reduce((sum, it) => sum + (Number(it.discountAmount) || 0), 0);
     const finalAmount = Math.max(0, totalAmount - totalDiscountAmount);
@@ -1851,23 +1907,22 @@ export class SalesOrderService {
     const { retailers, warehouses, products } = await this.salesOrderRepo.findSalesOrderMetaOptions(distributorId);
 
     const defaultWarehouseId = warehouses[0]?.id;
+    const stockMap = defaultWarehouseId
+      ? await this.loadAvailableStockMap(
+          products.map((p: any) => ({ productId: p.id, warehouseId: defaultWarehouseId })),
+        )
+      : new Map<string, number>();
 
-    const productsWithStock = await Promise.all(
-      products.map(async (p: any) => {
-        let availableStock = 0;
-        if (defaultWarehouseId) {
-          availableStock = await this.salesOrderRepo.getTotalAvailableStock(p.id, defaultWarehouseId);
-        }
-        return {
-          id: p.id.toString(),
-          sku: p.sku,
-          name: p.name,
-          unit: p.unit,
-          basePrice: Number(p.basePrice),
-          availableStock,
-        };
-      }),
-    );
+    const productsWithStock = products.map((p: any) => ({
+      id: p.id.toString(),
+      sku: p.sku,
+      name: p.name,
+      unit: p.unit,
+      basePrice: Number(p.basePrice),
+      availableStock: defaultWarehouseId
+        ? (stockMap.get(`${defaultWarehouseId}_${p.id}`) ?? 0)
+        : 0,
+    }));
 
     return {
       retailers: retailers.map((r: any) => ({

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
 import {
@@ -33,6 +34,7 @@ export interface SalesOrderFilterParams {
   retailer?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc' | string;
+  projection?: 'full' | 'list' | 'rpt005';
 }
 
 @Injectable()
@@ -54,7 +56,10 @@ export class SalesOrderRepository {
   /**
    * Tìm danh sách đơn bán hàng theo Nhà Phân Phối và bộ lọc đa tiêu chí
    */
-  async findSalesOrdersByDistributor(distributorId: string | number | bigint, filters: SalesOrderFilterParams = {}) {
+  async findSalesOrdersByDistributor(
+    distributorId: string | number | bigint,
+    filters: SalesOrderFilterParams = {},
+  ): Promise<{ orders: any[]; total: number }> {
     const {
       page = 1,
       limit = 10,
@@ -176,35 +181,112 @@ export class SalesOrderRepository {
       orderBy.createdAt = 'desc';
     }
 
-    const [orders, total] = await Promise.all([
-      this.prisma.salesOrder.findMany({
-        where,
-        skip,
-        take,
-        orderBy,
-        include: {
-          retailer: true,
-          warehouse: true,
-          deliveryTrip: {
-            include: { driver: true },
-          },
-          createdBy: true,
-          items: {
-            include: {
-              product: true,
-              allocations: {
-                include: { stockLot: true },
-              },
-            },
-          },
-          invoice: true,
-          statusHistory: {
-            include: { changedBy: true },
-            orderBy: { changedAt: 'desc' },
-            take: 1,
+    const queryOptions: any = {
+      where,
+      skip,
+      take,
+      orderBy,
+    };
+
+    if (filters.projection === 'list') {
+      queryOptions.select = {
+        id: true,
+        orderCode: true,
+        retailerId: true,
+        warehouseId: true,
+        deliveryTripId: true,
+        status: true,
+        orderType: true,
+        createdAt: true,
+        retailer: {
+          select: { code: true, name: true, address: true, phone: true },
+        },
+        warehouse: {
+          select: { name: true },
+        },
+        deliveryTrip: {
+          select: {
+            tripCode: true,
+            driver: { select: { fullName: true } },
           },
         },
-      }),
+        createdBy: {
+          select: { username: true, fullName: true },
+        },
+        invoice: {
+          select: { totalAmount: true },
+        },
+        items: {
+          select: {
+            productId: true,
+            quantity: true,
+            unitPrice: true,
+            discountAmount: true,
+            isPromotion: true,
+            allocations: {
+              select: { quantity: true },
+            },
+          },
+        },
+      };
+    } else if (filters.projection === 'rpt005') {
+      queryOptions.select = {
+        id: true,
+        orderCode: true,
+        warehouseId: true,
+        status: true,
+        createdAt: true,
+        retailer: {
+          select: { code: true, name: true },
+        },
+        warehouse: {
+          select: { name: true },
+        },
+        createdBy: {
+          select: { username: true, fullName: true },
+        },
+        items: {
+          select: {
+            id: true,
+            productId: true,
+            quantity: true,
+            unitPrice: true,
+            product: {
+              select: { sku: true, name: true, unit: true },
+            },
+            allocations: {
+              select: { quantity: true },
+            },
+          },
+        },
+      };
+    } else {
+      queryOptions.include = {
+        retailer: true,
+        warehouse: true,
+        deliveryTrip: {
+          include: { driver: true },
+        },
+        createdBy: true,
+        items: {
+          include: {
+            product: true,
+            allocations: {
+              include: { stockLot: true },
+            },
+          },
+        },
+        invoice: true,
+        statusHistory: {
+          include: { changedBy: true },
+          orderBy: { changedAt: 'desc' },
+          take: 1,
+        },
+      };
+    }
+
+    const [orders, total] = await Promise.all([
+      this.prisma.salesOrder.findMany(queryOptions),
       this.prisma.salesOrder.count({ where }),
     ]);
 
@@ -293,6 +375,98 @@ export class SalesOrderRepository {
   async getTotalAvailableStock(productId: string | number | bigint, warehouseId: string | number | bigint) {
     const lots = await this.findAvailableLotsByProduct(productId, warehouseId);
     return lots.reduce((sum, l) => sum + l.quantityAvailable, 0);
+  }
+
+  /**
+   * Truy vấn gộp tồn khả dụng cho nhiều cặp (warehouseId, productId) trong 1 lần gọi DB (diệt N+1)
+   * Key trả về: `${warehouseId}_${productId}`
+   */
+  async getBulkAvailableStock(
+    pairs: Array<{ productId: string | number | bigint; warehouseId: string | number | bigint }>,
+  ): Promise<Map<string, number>> {
+    const result = new Map<string, number>();
+    if (!pairs || pairs.length === 0) return result;
+
+    const warehouseIdSet = new Set<string>();
+    const productIdSet = new Set<string>();
+    for (const pair of pairs) {
+      if (pair.warehouseId === undefined || pair.warehouseId === null) continue;
+      if (pair.productId === undefined || pair.productId === null) continue;
+      const whKey = String(pair.warehouseId);
+      const prodKey = String(pair.productId);
+      warehouseIdSet.add(whKey);
+      productIdSet.add(prodKey);
+      result.set(`${whKey}_${prodKey}`, 0);
+    }
+
+    if (result.size === 0) return result;
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    const lots = await this.prisma.stockLot.findMany({
+      where: {
+        warehouseId: { in: Array.from(warehouseIdSet).map((id) => BigInt(id)) },
+        productId: { in: Array.from(productIdSet).map((id) => BigInt(id)) },
+        status: 'GOOD',
+        OR: [{ expiryDate: null }, { expiryDate: { gte: now } }],
+      },
+      select: {
+        warehouseId: true,
+        productId: true,
+        stockBalance: {
+          select: {
+            quantityOnHand: true,
+            quantityReserved: true,
+          },
+        },
+      },
+    });
+
+    for (const lot of lots) {
+      const key = `${lot.warehouseId.toString()}_${lot.productId.toString()}`;
+      if (!result.has(key)) continue;
+      const onHand = Number(lot.stockBalance?.quantityOnHand || 0);
+      const reserved = Number(lot.stockBalance?.quantityReserved || 0);
+      const available = Math.max(0, onHand - reserved);
+      result.set(key, (result.get(key) || 0) + available);
+    }
+
+    return result;
+  }
+
+  /**
+   * Tổng hợp số lượng & giá trị đơn chưa đóng (DELIVERED, INVOICED) bằng 1 câu SQL thay vì load toàn bộ items vào RAM
+   */
+  async getUnclosedOrdersSummary(
+    distributorId?: string | number | bigint,
+  ): Promise<{ count: number; amount: number }> {
+    const distCondition = !this.isAllDistributor(distributorId)
+      ? Prisma.sql`AND so.distributor_id = ${this.parsePositiveBigInt(distributorId, 'distributorId')}`
+      : Prisma.empty;
+
+    const rows = await this.prisma.$queryRaw<Array<{ cnt: bigint | number; total_amount: any }>>(
+      Prisma.sql`
+        SELECT
+          COUNT(so.id) AS cnt,
+          COALESCE(SUM(COALESCE(inv.total_amount, item_totals.items_sum, 0)), 0) AS total_amount
+        FROM sales_orders so
+        LEFT JOIN invoices inv ON inv.sales_order_id = so.id
+        LEFT JOIN (
+          SELECT sales_order_id, SUM(quantity * unit_price) AS items_sum
+          FROM sales_order_items
+          GROUP BY sales_order_id
+        ) item_totals ON item_totals.sales_order_id = so.id
+        WHERE so.status IN ('DELIVERED', 'INVOICED')
+        ${distCondition}
+      `,
+    );
+
+    const row = rows?.[0];
+    return {
+      count: Number(row?.cnt || 0),
+      amount: Number(row?.total_amount || 0),
+    };
   }
 
   /**
@@ -417,6 +591,13 @@ export const findAvailableLotsByProduct = async (productId: string | number | bi
 export const getTotalAvailableStock = async (productId: string | number | bigint, warehouseId: string | number | bigint) => {
   const repo = new SalesOrderRepository(prisma as any);
   return repo.getTotalAvailableStock(productId, warehouseId);
+};
+
+export const getBulkAvailableStock = async (
+  pairs: Array<{ productId: string | number | bigint; warehouseId: string | number | bigint }>,
+) => {
+  const repo = new SalesOrderRepository(prisma as any);
+  return repo.getBulkAvailableStock(pairs);
 };
 
 export const findAvailableDeliveryTrips = async (distributorId: string | number | bigint, warehouseId?: string | number | bigint) => {
