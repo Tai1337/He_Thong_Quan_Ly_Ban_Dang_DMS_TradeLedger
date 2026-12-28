@@ -1,10 +1,11 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { PromotionService } from '../promotion/promotion.service';
 import prisma from '../../prisma/prisma.client';
 import { DeliveryTripRepository } from './delivery-trip.repository';
+import { isAllDistributor, parsePositiveBigIntParam } from '../../common/utils/request-scope.util';
 
 const DEFAULT_PRODUCT_WEIGHT = 10.0; // Mặc định 10kg/thùng nếu sản phẩm chưa nhập weightKg
 
@@ -190,7 +191,13 @@ export class DeliveryTripService {
     page = 1,
     limit = 15,
   }: GetDeliveryTripsParams) {
-    const { total, trips, page: currPage, limit: currLimit } = await this.deliveryTripRepo.findDeliveryTrips({
+    const {
+      total,
+      trips,
+      page: currPage,
+      limit: currLimit,
+      summary,
+    } = await this.deliveryTripRepo.findDeliveryTrips({
       distributorId,
       status,
       tripType,
@@ -260,6 +267,8 @@ export class DeliveryTripService {
       total,
       page: currPage,
       limit: currLimit,
+      totalPages: currLimit > 0 ? Math.max(1, Math.ceil(total / currLimit)) : 1,
+      summary,
     };
   }
 
@@ -420,7 +429,10 @@ export class DeliveryTripService {
    * Lấy danh sách tài xế kèm trạng thái rảnh/bận, chuyến xe đang chạy và thông số xe/tải trọng
    */
   async getDriverAvailability(distributorId: any = 1, _queryDate?: string) {
-    const distId = BigInt(distributorId || 1);
+    const allDist = isAllDistributor(distributorId);
+    const distFilter = allDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
 
     // 1. Tìm role DRIVER
     const driverRole = await this.prismaService.role.findUnique({
@@ -430,7 +442,7 @@ export class DeliveryTripService {
     // 2. Tìm danh sách nhân viên: ưu tiên role DRIVER, nếu chưa có thì lấy tất cả user của NPP
     let drivers = await this.prismaService.user.findMany({
       where: {
-        distributorId: distId,
+        ...distFilter,
         status: true,
         ...(driverRole ? { roleId: driverRole.id } : {}),
       },
@@ -446,7 +458,7 @@ export class DeliveryTripService {
     if (!drivers || drivers.length === 0) {
       drivers = await this.prismaService.user.findMany({
         where: {
-          distributorId: distId,
+          ...distFilter,
           status: true,
         },
         select: {
@@ -462,7 +474,7 @@ export class DeliveryTripService {
     // 3. Lấy tất cả các chuyến xe chưa đóng hoặc đang chạy của NPP
     const activeTrips = await this.prismaService.deliveryTrip.findMany({
       where: {
-        distributorId: distId,
+        ...distFilter,
         status: {
           in: ['WAITING_CONFIRM', 'WAITING_SHIP', 'SHIPPING'] as any,
         },
@@ -485,7 +497,7 @@ export class DeliveryTripService {
     // 4. Lấy chuyến xe gần nhất của mỗi tài xế để biết phương tiện thường dùng
     const latestTrips = await this.prismaService.deliveryTrip.findMany({
       where: {
-        distributorId: distId,
+        ...distFilter,
         driverId: { in: drivers.map((d) => d.id) },
         licensePlate: { not: null },
       },
@@ -662,18 +674,27 @@ export class DeliveryTripService {
     notes,
   }: CreateDeliveryTripParams) {
     if (!warehouseId) {
-      throw new Error('Vui lòng chọn kho xuất hàng');
+      throw new BadRequestException('Vui lòng chọn kho xuất hàng');
+    }
+
+    if (
+      maxWeightKg !== undefined &&
+      maxWeightKg !== null &&
+      String(maxWeightKg).trim() !== '' &&
+      (!Number.isFinite(Number(maxWeightKg)) || Number(maxWeightKg) <= 0)
+    ) {
+      throw new BadRequestException('Trọng tải xe phải lớn hơn 0');
     }
 
     const tripCode = generateTripCode();
-    const maxWeight = Number(maxWeightKg) || 1500;
+    const maxWeight = maxWeightKg !== undefined && maxWeightKg !== null && String(maxWeightKg).trim() !== '' ? Number(maxWeightKg) : 1500;
 
     const newTrip = await this.deliveryTripRepo.createDeliveryTripRecord({
       tripCode,
       tripType: 'OUTBOUND',
-      distributorId: BigInt(distributorId),
-      warehouseId: BigInt(warehouseId),
-      driverId: driverId ? BigInt(driverId) : null,
+      distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')),
+      warehouseId: BigInt(parsePositiveBigIntParam(warehouseId, 'warehouseId')),
+      driverId: driverId ? BigInt(parsePositiveBigIntParam(driverId, 'driverId')) : null,
       licensePlate: licensePlate ? licensePlate.trim().toUpperCase() : null,
       maxWeightKg: maxWeight,
       currentWeightKg: 0,
@@ -694,14 +715,21 @@ export class DeliveryTripService {
    */
   async dispatchOrdersToTrip({ tripId, distributorId = 1, orderIds = [], changedById = null }: DispatchOrdersParams) {
     if (!orderIds || orderIds.length === 0) {
-      throw new Error('Vui lòng chọn ít nhất 1 đơn hàng để xếp lên xe');
+      throw new BadRequestException('Vui lòng chọn ít nhất 1 đơn hàng để xếp lên xe');
     }
+
+    const allDist = isAllDistributor(distributorId);
+    const parsedTripId = BigInt(parsePositiveBigIntParam(tripId, 'tripId'));
+    const parsedOrderIds = orderIds.map((id) => BigInt(parsePositiveBigIntParam(id, 'orderId')));
+    const distFilter = allDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
 
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
-          id: BigInt(tripId),
-          distributorId: BigInt(distributorId),
+          id: parsedTripId,
+          ...distFilter,
         },
         include: {
           driver: true,
@@ -715,12 +743,12 @@ export class DeliveryTripService {
         },
       });
 
-      if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+      if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
       if (trip.status === 'SHIPPING') {
-        throw new Error('Chuyến xe đang trên đường giao hàng (SHIPPING), không thể xếp thêm đơn');
+        throw new BadRequestException('Chuyến xe đang trên đường giao hàng (SHIPPING), không thể xếp thêm đơn');
       }
       if (trip.status === 'COMPLETED' || trip.status === 'CLOSED' || trip.status === 'CANCELLED') {
-        throw new Error(`Chuyến xe đã ở trạng thái ${trip.status}, không thể xếp thêm đơn hàng`);
+        throw new BadRequestException(`Chuyến xe đã ở trạng thái ${trip.status}, không thể xếp thêm đơn hàng`);
       }
 
       let existingWeight = 0;
@@ -730,8 +758,8 @@ export class DeliveryTripService {
 
       const ordersToDispatch = await tx.salesOrder.findMany({
         where: {
-          id: { in: orderIds.map((id) => BigInt(id)) },
-          distributorId: BigInt(distributorId),
+          id: { in: parsedOrderIds },
+          distributorId: trip.distributorId,
         },
         include: {
           retailer: true,
@@ -746,22 +774,22 @@ export class DeliveryTripService {
         },
       });
 
-      if (ordersToDispatch.length !== orderIds.length) {
-        throw new Error('Một số đơn hàng được chọn không hợp lệ hoặc không thuộc NPP này');
+      if (ordersToDispatch.length !== parsedOrderIds.length) {
+        throw new BadRequestException('Một số đơn hàng được chọn không hợp lệ hoặc không thuộc NPP này');
       }
 
       let addedWeight = 0;
       for (const order of ordersToDispatch) {
         if (order.warehouseId.toString() !== trip.warehouseId.toString()) {
-          throw new Error(`Đơn hàng ${order.orderCode} thuộc kho khác với kho của chuyến xe`);
+          throw new BadRequestException(`Đơn hàng ${order.orderCode} thuộc kho khác với kho của chuyến xe`);
         }
         if (order.status !== 'ALLOCATED') {
-          throw new Error(
+          throw new BadRequestException(
             `Đơn hàng ${order.orderCode} không ở trạng thái "Chờ giao" (ALLOCATED). Trạng thái: ${order.status}`,
           );
         }
         if (order.deliveryTripId && order.deliveryTripId.toString() !== trip.id.toString()) {
-          throw new Error(`Đơn hàng ${order.orderCode} đã được gán vào chuyến xe khác`);
+          throw new BadRequestException(`Đơn hàng ${order.orderCode} đã được gán vào chuyến xe khác`);
         }
 
         addedWeight += calculateOrderWeight(order);
@@ -771,7 +799,7 @@ export class DeliveryTripService {
       const maxCapacity = formatNumber(trip.maxWeightKg) || 1500;
 
       if (totalWeightAfterAdd > maxCapacity * 1.1) {
-        throw new Error(
+        throw new BadRequestException(
           `Xếp đơn không thành công: Tổng trọng lượng (${Math.round(totalWeightAfterAdd)} kg) vượt quá tải trọng xe cho phép (${maxCapacity} kg). Vui lòng chọn xe tải trọng lớn hơn hoặc giảm bớt đơn hàng.`,
         );
       }
@@ -821,27 +849,34 @@ export class DeliveryTripService {
     changedById = null,
     reason = 'Điều chuyển sang chuyến xe khác',
   }: RemoveOrderParams) {
+    const allDist = isAllDistributor(distributorId);
+    const parsedTripId = BigInt(parsePositiveBigIntParam(tripId, 'tripId'));
+    const parsedOrderId = BigInt(parsePositiveBigIntParam(orderId, 'orderId'));
+    const distFilter = allDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
+
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
-          id: BigInt(tripId),
-          distributorId: BigInt(distributorId),
+          id: parsedTripId,
+          ...distFilter,
         },
       });
 
-      if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+      if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
       if (trip.status === 'SHIPPING') {
-        throw new Error('Chuyến xe đang trên đường giao hàng (SHIPPING), không thể gỡ đơn hàng ra khỏi xe!');
+        throw new BadRequestException('Chuyến xe đang trên đường giao hàng (SHIPPING), không thể gỡ đơn hàng ra khỏi xe!');
       }
       if (trip.status === 'COMPLETED' || trip.status === 'CLOSED') {
-        throw new Error('Chuyến xe đã hoàn tất/đóng, không thể gỡ đơn hàng!');
+        throw new BadRequestException('Chuyến xe đã hoàn tất/đóng, không thể gỡ đơn hàng!');
       }
 
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          distributorId: BigInt(distributorId),
-          deliveryTripId: BigInt(tripId),
+          id: parsedOrderId,
+          distributorId: trip.distributorId,
+          deliveryTripId: parsedTripId,
         },
         include: {
           deliveryTrip: true,
@@ -849,9 +884,9 @@ export class DeliveryTripService {
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng trong chuyến xe này');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng trong chuyến xe này');
       if (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'DELIVERY_FAILED' || order.status === 'PAID' || order.status === 'CANCELLED') {
-        throw new Error(`Đơn hàng đã hoàn tất (${order.status}), không thể gỡ khỏi chuyến xe`);
+        throw new BadRequestException(`Đơn hàng đã hoàn tất (${order.status}), không thể gỡ khỏi chuyến xe`);
       }
 
       const orderWeight = calculateOrderWeight(order);
@@ -1007,11 +1042,17 @@ export class DeliveryTripService {
    * 7. Cập nhật trạng thái chuyến xe
    */
   async updateTripStatus({ tripId, distributorId = 1, toStatus, changedById = null, notes: _notes = '' }: UpdateTripStatusParams) {
+    const allDist = isAllDistributor(distributorId);
+    const parsedTripId = BigInt(parsePositiveBigIntParam(tripId, 'tripId'));
+    const distFilter = allDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
+
     const result = await this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
-          id: BigInt(tripId),
-          distributorId: BigInt(distributorId),
+          id: parsedTripId,
+          ...distFilter,
         },
         include: {
           salesOrders: {
@@ -1024,13 +1065,13 @@ export class DeliveryTripService {
         },
       });
 
-      if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+      if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
 
       const updateData: any = { status: toStatus };
 
       if (toStatus === 'WAITING_SHIP') {
         if (trip.salesOrders.length === 0) {
-          throw new Error('Chuyến xe chưa có đơn hàng nào, vui lòng xếp đơn trước khi xác nhận xe');
+          throw new BadRequestException('Chuyến xe chưa có đơn hàng nào, vui lòng xếp đơn trước khi xác nhận xe');
         }
         if (!trip.expectedDeliveryDate) {
           updateData.expectedDeliveryDate = getDefaultDPlus1Date(new Date());
@@ -1039,7 +1080,7 @@ export class DeliveryTripService {
 
       if (toStatus === 'SHIPPING') {
         if (trip.salesOrders.length === 0) {
-          throw new Error('Chuyến xe chưa có đơn hàng nào, không thể xuất bến');
+          throw new BadRequestException('Chuyến xe chưa có đơn hàng nào, không thể xuất bến');
         }
         updateData.departureTime = new Date();
         if (!trip.expectedDeliveryDate) {
@@ -1108,7 +1149,7 @@ export class DeliveryTripService {
 
       if (toStatus === 'CANCELLED') {
         if (trip.status === 'SHIPPING') {
-          throw new Error('Xe đang trên đường giao hàng (SHIPPING), không thể hủy chuyến trực tiếp');
+          throw new BadRequestException('Xe đang trên đường giao hàng (SHIPPING), không thể hủy chuyến trực tiếp');
         }
         for (const order of trip.salesOrders) {
           await tx.salesOrder.update({
@@ -1140,12 +1181,14 @@ export class DeliveryTripService {
         message: `Đã chuyển trạng thái chuyến xe sang ${toStatus}`,
         tripStatus: updated.status,
         tripCode: trip.tripCode,
+        tripDistributorId: trip.distributorId.toString(),
       };
     });
 
     if (this.notificationService) {
+      const notifyDistId = result.tripDistributorId;
       if (toStatus === 'WAITING_SHIP') {
-        await this.notificationService.notifyRoleUsers(distributorId, ['WAREHOUSE_KEEPER'], {
+        await this.notificationService.notifyRoleUsers(notifyDistId, ['WAREHOUSE_KEEPER'], {
           type: NotificationType.STOCK_EXPORT_REQUESTED,
           title: 'Yêu cầu xuất kho mới',
           body: `Chuyến xe ${result.tripCode} đã sẵn sàng, vui lòng chuẩn bị hàng và xác nhận xuất kho.`,
@@ -1155,7 +1198,7 @@ export class DeliveryTripService {
           navigateTo: `/warehouse/delivery/${tripId}`,
         });
       } else if (toStatus === 'SHIPPING' || toStatus === 'COMPLETED') {
-        await this.notificationService.notifyRoleUsers(distributorId, ['ADMIN'], {
+        await this.notificationService.notifyRoleUsers(notifyDistId, ['ADMIN'], {
           type: NotificationType.STOCK_EXPORT_COMPLETED,
           title: toStatus === 'SHIPPING' ? 'Kho đã xuất hàng lên xe' : 'Chuyến xe đã hoàn tất xuất/giao',
           body: `Chuyến xe ${result.tripCode} đã chuyển sang trạng thái ${toStatus}.`,
@@ -1167,7 +1210,12 @@ export class DeliveryTripService {
       }
     }
 
-    return result;
+    return {
+      success: result.success,
+      message: result.message,
+      tripStatus: result.tripStatus,
+      tripCode: result.tripCode,
+    };
   }
 
   /**
@@ -1175,7 +1223,9 @@ export class DeliveryTripService {
    */
   async getTripCargoManifest(tripId: string | number | bigint, distributorId: string | number | bigint = 1) {
     const trip = await this.deliveryTripRepo.findDeliveryTripById(tripId, distributorId);
-    if (!trip) return null;
+    if (!trip) {
+      throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
+    }
 
     const lotMap = new Map();
     const retailerStops: any[] = [];
@@ -1308,20 +1358,27 @@ export class DeliveryTripService {
     changedById = null,
   }: ConfirmStopDeliveryParams) {
     if (!tripId || !orderId) {
-      throw new Error('tripId và orderId là bắt buộc');
+      throw new BadRequestException('tripId và orderId là bắt buộc');
     }
 
     if (!['DELIVERED_FULL', 'DELIVERED_PARTIAL', 'DELIVERY_FAILED'].includes(deliveryResult)) {
-      throw new Error('Kết quả giao hàng không hợp lệ (phải là DELIVERED_FULL, DELIVERED_PARTIAL hoặc DELIVERY_FAILED)');
+      throw new BadRequestException(
+        'Kết quả giao hàng không hợp lệ (phải là DELIVERED_FULL, DELIVERED_PARTIAL hoặc DELIVERY_FAILED)',
+      );
     }
 
-    const isAllDist = !distributorId || String(distributorId).toUpperCase() === 'ALL';
+    const isAllDist = isAllDistributor(distributorId);
+    const parsedTripId = BigInt(parsePositiveBigIntParam(tripId, 'tripId'));
+    const parsedOrderId = BigInt(parsePositiveBigIntParam(orderId, 'orderId'));
+    const distFilter = isAllDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
 
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
-          id: BigInt(tripId),
-          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
+          id: parsedTripId,
+          ...distFilter,
         },
         include: {
           salesOrders: {
@@ -1330,17 +1387,17 @@ export class DeliveryTripService {
         },
       });
 
-      if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+      if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
       if (trip.status !== 'SHIPPING') {
-        throw new Error(
+        throw new BadRequestException(
           `Chuyến xe đang ở trạng thái [${trip.status}], chỉ có thể xác nhận giao hàng khi xe đang ở trạng thái "Đang giao hàng" (SHIPPING)`,
         );
       }
 
       const order = await tx.salesOrder.findFirst({
         where: {
-          id: BigInt(orderId),
-          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
+          id: parsedOrderId,
+          distributorId: trip.distributorId,
           deliveryTripId: trip.id,
         },
         include: {
@@ -1357,9 +1414,9 @@ export class DeliveryTripService {
         },
       });
 
-      if (!order) throw new Error('Không tìm thấy đơn hàng trên chuyến xe này');
+      if (!order) throw new NotFoundException('Không tìm thấy đơn hàng trên chuyến xe này');
       if (order.status !== 'SHIPPED') {
-        throw new Error(
+        throw new BadRequestException(
           `Đơn hàng hiện ở trạng thái [${order.status}], không thể xác nhận giao. Chỉ đơn hàng đang "SHIPPED" mới được xác nhận.`,
         );
       }
@@ -1659,7 +1716,7 @@ export class DeliveryTripService {
    */
   async getTripReturnSummary(tripId: string | number | bigint, distributorId: string | number | bigint = 1) {
     const trip = await this.deliveryTripRepo.findDeliveryTripById(tripId, distributorId);
-    if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+    if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
 
     let totalOrderValueOriginal = 0;
     let totalCodExpected = 0;
@@ -1775,13 +1832,25 @@ export class DeliveryTripService {
     closeNotes = '',
     closedById = null,
   }: CloseDeliveryTripParams) {
-    const isAllDist = !distributorId || String(distributorId).toUpperCase() === 'ALL';
+    if (
+      codHandedOver !== undefined &&
+      codHandedOver !== null &&
+      (!Number.isFinite(Number(codHandedOver)) || Number(codHandedOver) < 0)
+    ) {
+      throw new BadRequestException('Số tiền COD thực nộp không được âm');
+    }
+
+    const isAllDist = isAllDistributor(distributorId);
+    const parsedTripId = BigInt(parsePositiveBigIntParam(tripId, 'tripId'));
+    const distFilter = isAllDist
+      ? {}
+      : { distributorId: BigInt(parsePositiveBigIntParam(distributorId, 'distributorId')) };
 
     return this.prismaService.$transaction(async (tx: any) => {
       const trip = await tx.deliveryTrip.findFirst({
         where: {
-          id: BigInt(tripId),
-          ...(isAllDist ? {} : { distributorId: BigInt(distributorId) }),
+          id: parsedTripId,
+          ...distFilter,
         },
         include: {
           salesOrders: {
@@ -1793,12 +1862,12 @@ export class DeliveryTripService {
         },
       });
 
-      if (!trip) throw new Error('Không tìm thấy chuyến xe vận chuyển');
+      if (!trip) throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
       if (trip.status === 'CLOSED') {
-        throw new Error('Chuyến xe này đã được đóng (CLOSED) trước đó!');
+        throw new BadRequestException('Chuyến xe này đã được đóng (CLOSED) trước đó!');
       }
       if (trip.status !== 'COMPLETED') {
-        throw new Error(
+        throw new BadRequestException(
           `Chuyến xe hiện ở trạng thái [${trip.status}]. Chỉ chuyến xe đã hoàn tất giao hàng (COMPLETED) mới được làm thủ tục hạ tải & đóng chuyến!`,
         );
       }

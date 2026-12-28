@@ -42,7 +42,11 @@ export class DeliveryService {
   }
 
   async getTripCargoManifest(id: string, distributorId: any) {
-    return this.deliveryTripService.getTripCargoManifest(id, distributorId);
+    const manifest = await this.deliveryTripService.getTripCargoManifest(id, distributorId);
+    if (!manifest) {
+      throw new NotFoundException('Không tìm thấy chuyến xe vận chuyển');
+    }
+    return manifest;
   }
 
   async confirmStopDelivery(params: any) {

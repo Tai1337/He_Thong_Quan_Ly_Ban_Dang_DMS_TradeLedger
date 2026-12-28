@@ -38,6 +38,11 @@ describe('DeliveryService', () => {
     await expect(service.getDeliveryTripDetail('99', 1)).rejects.toThrow(NotFoundException);
   });
 
+  it('throws NotFoundException when trip cargo manifest is missing', async () => {
+    tripService.getTripCargoManifest.mockResolvedValueOnce(null);
+    await expect(service.getTripCargoManifest('99', 1)).rejects.toThrow(NotFoundException);
+  });
+
   it('delegates all delivery trip lifecycle methods', async () => {
     tripService.getDeliveryTripDetail.mockResolvedValueOnce({ id: '1' });
     expect(await service.getDeliveryTripDetail('1', 1)).toEqual({ id: '1' });

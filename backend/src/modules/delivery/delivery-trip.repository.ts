@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+import { isAllDistributor } from '../../common/utils/request-scope.util';
 
 export interface FindDeliveryTripsParams {
   distributorId: string | number | bigint;
@@ -29,26 +30,22 @@ export class DeliveryTripRepository {
     page = 1,
     limit = 15,
   }: FindDeliveryTripsParams) {
-    const where: any = {};
-    if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
-    }
-
-    if (status && status !== 'ALL') {
-      where.status = status;
+    const baseWhere: any = {};
+    if (!isAllDistributor(distributorId)) {
+      baseWhere.distributorId = BigInt(distributorId);
     }
 
     if (tripType && tripType !== 'ALL') {
-      where.tripType = tripType;
+      baseWhere.tripType = tripType;
     }
 
     if (warehouseId) {
-      where.warehouseId = BigInt(warehouseId);
+      baseWhere.warehouseId = BigInt(warehouseId);
     }
 
     if (search && search.trim()) {
       const term = search.trim();
-      where.OR = [
+      baseWhere.OR = [
         { tripCode: { contains: term } },
         { licensePlate: { contains: term } },
         { driver: { fullName: { contains: term } } },
@@ -56,10 +53,25 @@ export class DeliveryTripRepository {
       ];
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit);
+    const where: any = { ...baseWhere };
+    if (status && status !== 'ALL') {
+      const statuses = String(status)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (statuses.length === 1) {
+        where.status = statuses[0];
+      } else if (statuses.length > 1) {
+        where.status = { in: statuses };
+      }
+    }
 
-    const [total, trips] = await Promise.all([
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 15));
+    const skip = (safePage - 1) * safeLimit;
+    const take = safeLimit;
+
+    const [total, trips, groupedCounts] = await Promise.all([
       this.prisma.deliveryTrip.count({ where }),
       this.prisma.deliveryTrip.findMany({
         where,
@@ -102,9 +114,44 @@ export class DeliveryTripRepository {
         },
         orderBy: { createdAt: 'desc' },
       }),
+      this.prisma.deliveryTrip.groupBy({
+        by: ['status'],
+        where: baseWhere,
+        _count: { _all: true },
+      }),
     ]);
 
-    return { total, trips, page: Number(page), limit: Number(limit) };
+    const statusCountMap = new Map<string, number>();
+    let allStatusTotal = 0;
+    for (const row of groupedCounts || []) {
+      const cnt = Number(row._count?._all || 0);
+      statusCountMap.set(String(row.status), cnt);
+      allStatusTotal += cnt;
+    }
+
+    const waitingConfirm = statusCountMap.get('WAITING_CONFIRM') || 0;
+    const waitingShip = statusCountMap.get('WAITING_SHIP') || 0;
+    const shipping = statusCountMap.get('SHIPPING') || 0;
+    const completed = statusCountMap.get('COMPLETED') || 0;
+    const closed = statusCountMap.get('CLOSED') || 0;
+    const cancelled = statusCountMap.get('CANCELLED') || 0;
+
+    return {
+      total,
+      trips,
+      page: safePage,
+      limit: safeLimit,
+      summary: {
+        total: allStatusTotal,
+        waitingConfirm,
+        waitingShip,
+        waitingQueue: waitingConfirm + waitingShip,
+        shipping,
+        completed,
+        closed,
+        cancelled,
+      },
+    };
   }
 
   async findDeliveryTripById(tripId: string | number | bigint, distributorId?: string | number | bigint) {

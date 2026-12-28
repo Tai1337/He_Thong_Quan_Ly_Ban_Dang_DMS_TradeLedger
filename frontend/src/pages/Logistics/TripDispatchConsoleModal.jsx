@@ -32,6 +32,7 @@ import DeliveryMap from '../../components/Map/DeliveryMap';
 import ConfirmDeliveryModal from './ConfirmDeliveryModal';
 import TripClosingModal from './TripClosingModal';
 import { useNotification } from '../../components/Common/NotificationContext';
+import { getOrderStatusLabel, getTripStatusLabel } from '../../utils/deliveryStatus';
 import './TripDispatchConsoleModal.css';
 
 export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRefreshList }) {
@@ -96,6 +97,18 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
     };
   }, [isOpen, tripId, loadTripData]);
 
+  // Đóng modal bằng phím Escape khi không mở modal con
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !actionLoading && !selectedOrderForDelivery && !isClosingModalOpen) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, actionLoading, selectedOrderForDelivery, isClosingModalOpen, onClose]);
+
   if (!isOpen || !tripId) return null;
 
   // Calculate projected weight when user selects orders in the queue
@@ -157,11 +170,11 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
 
   // Change Trip status
   const handleStatusChange = async (toStatus) => {
-    let confirmMsg = `Xác nhận chuyển trạng thái chuyến xe sang "${toStatus}"?`;
+    let confirmMsg = `Xác nhận chuyển trạng thái chuyến xe sang "${getTripStatusLabel(toStatus)}"?`;
     if (toStatus === 'WAITING_SHIP') {
       confirmMsg = `Xác nhận chuyến xe [${trip.licensePlate || trip.tripCode}] đã hoàn tất chuẩn bị và sẵn sàng xuất bến?`;
     } else if (toStatus === 'SHIPPING') {
-      confirmMsg = `Xác nhận xuất bến chuyến xe [${trip.licensePlate || trip.tripCode}]? Tất cả đơn hàng sẽ chuyển sang trạng thái "Đang giao" (SHIPPED).`;
+      confirmMsg = `Xác nhận xuất bến chuyến xe [${trip.licensePlate || trip.tripCode}]? Tất cả đơn hàng sẽ chuyển sang trạng thái "Đang giao".`;
     } else if (toStatus === 'COMPLETED') {
       confirmMsg = `Xác nhận hoàn tất chuyến xe? Các đơn hàng còn lại sẽ được xác nhận giao hoàn tất.`;
     }
@@ -177,7 +190,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
     setError('');
     try {
       const res = await updateDeliveryTripStatus(tripId, toStatus);
-      notify.success(res.message || `Đã chuyển trạng thái chuyến xe sang ${toStatus}`);
+      notify.success(res.message || `Đã chuyển trạng thái chuyến xe sang ${getTripStatusLabel(toStatus)}`);
       await loadTripData();
       if (onRefreshList) onRefreshList();
     } catch (err) {
@@ -208,7 +221,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
               <div className="dispatch-header-meta">
                 <span>Kho xuất: <strong>{trip?.warehouse?.name || 'Mặc định'}</strong></span>
                 <span>Tài xế: <strong>{trip?.driver?.fullName || 'Chưa phân công'}</strong></span>
-                <span>Trạng thái: <strong style={{ color: '#2563eb' }}>{trip?.status}</strong></span>
+                <span>Trạng thái: <strong style={{ color: '#2563eb' }}>{getTripStatusLabel(trip?.status)}</strong></span>
               </div>
             </div>
           </div>
@@ -404,7 +417,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
                                   color: isDelivered ? '#059669' : isFailed ? '#dc2626' : isShipped ? '#d97706' : '#2563eb'
                                 }}
                               >
-                                {isDelivered ? 'Đã Giao' : isFailed ? 'Giao Thất Bại' : isShipped ? 'Đang Giao' : order.status}
+                                {isDelivered ? 'Đã Giao' : isFailed ? 'Giao Thất Bại' : isShipped ? 'Đang Giao' : getOrderStatusLabel(order.status)}
                               </span>
                             </div>
                             
@@ -721,7 +734,7 @@ export default function TripDispatchConsoleModal({ tripId, isOpen, onClose, onRe
         {/* 5. Footer Controls & State Progression */}
         <div className="dispatch-modal-footer">
           <div className="footer-status-pill">
-            Trạng thái hiện tại: <strong>{trip?.status}</strong>
+            Trạng thái hiện tại: <strong>{getTripStatusLabel(trip?.status)}</strong>
             {trip?.status === 'SHIPPING' && (
               <span style={{ marginLeft: 8, color: '#2563eb' }}>
                 (Đã giao: {(trip?.orders || []).filter(o => o.status === 'DELIVERED' || o.status === 'DELIVERY_FAILED').length} / {(trip?.orders || []).length} đơn)
