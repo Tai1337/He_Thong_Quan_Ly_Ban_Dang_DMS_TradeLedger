@@ -478,6 +478,34 @@
   color: #94a3b8;
 }
 
+.dms-notif-footer {
+  padding: 8px 12px;
+  border-top: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.dms-notif-view-all-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #0066da;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dms-notif-view-all-btn:hover {
+  background-color: #eef5fd;
+  color: #0052b4;
+}
+
 .dms-user-panel-head {
   padding: 11px 14px;
   background-color: #f8fafc;

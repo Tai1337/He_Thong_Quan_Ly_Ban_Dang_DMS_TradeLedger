@@ -20,6 +20,28 @@ import {
 // Helper format số tiền VNĐ
 const formatNumber = (num: any): number => Number(num || 0);
 
+const parsePositiveBigInt = (val: unknown, fieldName: string): bigint => {
+  if (typeof val === 'bigint') {
+    if (val <= 0n) throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    return val;
+  }
+  const str = String(val ?? '').trim();
+  if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+    throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+  }
+  return BigInt(str);
+};
+
+const PO_EXPORT_STATUS_LABELS: Record<string, string> = {
+  DRAFT: 'Bản nháp',
+  PENDING_APPROVAL: 'Chờ Admin duyệt',
+  WAITING_RECEIVE: 'Đã duyệt — Chờ nhận hàng',
+  PARTIALLY_RECEIVED: 'Đã nhận một phần',
+  COMPLETED: 'Hoàn tất',
+  REJECTED: 'Không duyệt',
+  CANCELLED: 'Đã huỷ',
+};
+
 const getDefaultDPlus3Date = (): Date => {
   const d = new Date();
   d.setDate(d.getDate() + 3);
@@ -264,7 +286,7 @@ export class PurchaseOrderService {
 
     const whereDist: any =
       distributorId && String(distributorId).toUpperCase() !== 'ALL'
-        ? { distributorId: BigInt(distributorId) }
+        ? { distributorId: parsePositiveBigInt(distributorId, 'distributorId') }
         : {};
     const allOrdersSummary = await this.prisma.purchaseOrder.groupBy({
       by: ['status'],
@@ -325,24 +347,25 @@ export class PurchaseOrderService {
       if (!raw.productId) {
         throw new BadRequestException({ error: 'Có dòng sản phẩm chưa chọn mã SKU' });
       }
-      const qty = Number(raw.quantity || 0);
-      const price = Number(raw.unitPrice || 0);
+      const qty = Number(raw.quantity ?? 0);
+      const price = Number(raw.unitPrice ?? 0);
 
-      if (qty <= 0) {
+      if (!Number.isFinite(qty) || qty <= 0) {
         throw new BadRequestException({ error: 'Số lượng đặt mua phải lớn hơn 0' });
       }
-      if (price < 0) {
+      if (!Number.isFinite(price) || price < 0) {
         throw new BadRequestException({ error: 'Đơn giá nhập không được âm' });
       }
 
-      const key = String(raw.productId);
+      const parsedProductId = parsePositiveBigInt(raw.productId, 'productId');
+      const key = parsedProductId.toString();
       const existing = merged.get(key);
       if (existing) {
         existing.quantity += qty;
         if (price > 0) existing.unitPrice = price;
       } else {
         merged.set(key, {
-          productId: BigInt(raw.productId),
+          productId: parsedProductId,
           quantity: qty,
           unitPrice: price,
         });
@@ -656,11 +679,27 @@ export class PurchaseOrderService {
     }
 
     const mergedItems = this.mergeAndValidateItems(items);
+    const validDistributorId = parsePositiveBigInt(distributorId, 'distributorId');
+    const validWarehouseId = parsePositiveBigInt(warehouseId, 'warehouseId');
+    const validSupplierId =
+      supplierId !== undefined && supplierId !== null && String(supplierId).trim() !== ''
+        ? parsePositiveBigInt(supplierId, 'supplierId')
+        : null;
+    const validCreatedById = createdById ? parsePositiveBigInt(createdById, 'createdById') : null;
+
+    let resolvedExpectedDate = getDefaultDPlus3Date();
+    if (expectedDate !== undefined && expectedDate !== null && expectedDate !== '') {
+      const parsedDate = new Date(expectedDate);
+      if (Number.isNaN(parsedDate.getTime())) {
+        throw new BadRequestException({ error: 'Ngày giao dự kiến không hợp lệ' });
+      }
+      resolvedExpectedDate = parsedDate;
+    }
 
     const warehouse = await this.prisma.warehouse.findFirst({
       where: {
-        id: BigInt(warehouseId),
-        distributorId: BigInt(distributorId),
+        id: validWarehouseId,
+        distributorId: validDistributorId,
       },
     });
     if (!warehouse) throw new NotFoundException({ error: 'Kho nhận hàng không tồn tại hoặc không thuộc NPP này' });
@@ -668,20 +707,19 @@ export class PurchaseOrderService {
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const poCode = `PO-${dateStr}-${randomSuffix}`;
-    const resolvedExpectedDate = expectedDate ? new Date(expectedDate) : getDefaultDPlus3Date();
     const initialStatus = submitImmediately ? 'PENDING_APPROVAL' : 'DRAFT';
 
     const createdSanitized = await this.prisma.$transaction(async (tx: any) => {
       const order = await tx.purchaseOrder.create({
         data: {
           poCode,
-          distributorId: BigInt(distributorId),
-          warehouseId: BigInt(warehouseId),
-          supplierId: supplierId ? BigInt(supplierId) : null,
+          distributorId: validDistributorId,
+          warehouseId: validWarehouseId,
+          supplierId: validSupplierId,
           status: initialStatus,
           expectedDate: resolvedExpectedDate,
           notes: notes || null,
-          createdById: createdById ? BigInt(createdById) : null,
+          createdById: validCreatedById,
           items: {
             create: mergedItems.map((item) => ({
               productId: item.productId,
@@ -749,8 +787,9 @@ export class PurchaseOrderService {
       submitImmediately = false,
     }: UpdatePurchaseOrderDto,
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: { items: true },
     });
 
@@ -797,9 +836,21 @@ export class PurchaseOrderService {
         approvedById: null,
         approvedAt: null,
       };
-      if (warehouseId) updateData.warehouseId = BigInt(warehouseId);
-      if (supplierId !== undefined) updateData.supplierId = supplierId ? BigInt(supplierId) : null;
-      if (expectedDate !== undefined) updateData.expectedDate = expectedDate ? new Date(expectedDate) : null;
+      if (warehouseId) updateData.warehouseId = parsePositiveBigInt(warehouseId, 'warehouseId');
+      if (supplierId !== undefined) {
+        updateData.supplierId = supplierId ? parsePositiveBigInt(supplierId, 'supplierId') : null;
+      }
+      if (expectedDate !== undefined) {
+        if (!expectedDate) {
+          updateData.expectedDate = null;
+        } else {
+          const parsedExp = new Date(expectedDate);
+          if (Number.isNaN(parsedExp.getTime())) {
+            throw new BadRequestException({ error: 'Ngày giao dự kiến không hợp lệ' });
+          }
+          updateData.expectedDate = parsedExp;
+        }
+      }
       if (notes !== undefined) updateData.notes = notes;
 
       const updated = await tx.purchaseOrder.update({
@@ -859,8 +910,9 @@ export class PurchaseOrderService {
       notes,
     }: { distributorId?: string | number | bigint; userId?: string | number | bigint; notes?: string },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: {
         distributor: { select: { id: true, code: true, name: true } },
         items: { include: { product: true } },
@@ -953,8 +1005,9 @@ export class PurchaseOrderService {
       notes,
     }: { distributorId?: string | number | bigint; userId?: string | number | bigint; notes?: string },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: {
         distributor: { select: { id: true, code: true, name: true } },
         items: { include: { product: true } },
@@ -1048,13 +1101,14 @@ export class PurchaseOrderService {
       reason,
     }: { distributorId?: string | number | bigint; userId?: string | number | bigint; reason: string },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     if (!reason || !reason.trim()) {
       throw new BadRequestException({ error: 'Vui lòng nhập lý do từ chối duyệt đơn PO' });
     }
     const cleanReason = reason.trim();
 
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: {
         distributor: { select: { id: true, code: true, name: true } },
       },
@@ -1128,12 +1182,13 @@ export class PurchaseOrderService {
       reason,
     }: { distributorId?: string | number | bigint; userId?: string | number | bigint; reason: string },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     if (!reason || !reason.trim()) {
       throw new BadRequestException({ error: 'Vui lòng nhập lý do huỷ đơn đặt hàng' });
     }
 
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: { items: true },
     });
 
@@ -1232,8 +1287,9 @@ export class PurchaseOrderService {
       notes?: string;
     },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
       include: { items: { include: { product: true } } },
     });
 
@@ -1285,12 +1341,13 @@ export class PurchaseOrderService {
       reason,
     }: { distributorId?: string | number | bigint; userId?: string | number | bigint; reason: string },
   ) {
+    const validId = parsePositiveBigInt(id, 'id');
     if (!reason || !reason.trim()) {
       throw new BadRequestException({ error: 'Vui lòng nhập lý do đóng đơn hàng' });
     }
 
     const order = await this.prisma.purchaseOrder.findUnique({
-      where: { id: BigInt(id) },
+      where: { id: validId },
     });
 
     if (!order) throw new NotFoundException({ error: 'Không tìm thấy đơn đặt hàng mua' });
@@ -1394,22 +1451,7 @@ export class PurchaseOrderService {
     };
     sheetSummary.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const getStatusLabel = (st: string) => {
-      switch (st) {
-        case 'DRAFT':
-          return 'Nháp';
-        case 'WAITING_RECEIVE':
-          return 'Đã gửi NCC';
-        case 'PARTIALLY_RECEIVED':
-          return 'Đã nhận một phần';
-        case 'COMPLETED':
-          return 'Hoàn tất';
-        case 'CANCELLED':
-          return 'Đã huỷ';
-        default:
-          return st;
-      }
-    };
+    const getStatusLabel = (st: string) => PO_EXPORT_STATUS_LABELS[st] || st;
 
     sanitized.forEach((po: any, index: number) => {
       sheetSummary.addRow({
@@ -1424,7 +1466,7 @@ export class PurchaseOrderService {
         percentReceived: `${po.metrics.receivedPercentage}%`,
         totalAmount: po.metrics.totalAmount,
         statusText: getStatusLabel(po.status),
-        notes: po.cancelReason || po.closeReason || po.notes || '',
+        notes: po.rejectionReason || po.cancelReason || po.closeReason || po.notes || '',
       });
     });
 

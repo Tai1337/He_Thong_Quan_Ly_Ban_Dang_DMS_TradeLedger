@@ -18,6 +18,9 @@ import {
   deleteSalesRoute,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
+import { getCurrentUser } from '../../../utils/activeDistributor';
+import { hasPermission } from '../../../utils/authPermission';
 import './JobCardCalendar.css';
 
 const WEEKDAY_LABELS = {
@@ -58,6 +61,8 @@ const formatDate = (d) =>
 
 const JobCardCalendar = () => {
   const { notify, confirm } = useNotification();
+  const currentUser = getCurrentUser();
+  const canManageRoutes = hasPermission(currentUser, 'master_data:manage');
   const [viewMode, setViewMode] = useState('week'); // 'week' | 'sales'
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
   const [weeklyData, setWeeklyData] = useState({ 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] });
@@ -69,6 +74,9 @@ const JobCardCalendar = () => {
   const [routeForm, setRouteForm] = useState(null); // { id?, name?, salesRepId?, stops? } | null
   const [routes, setRoutes] = useState([]); // danh sách tuyến để chỉnh sửa
   const [retailers, setRetailers] = useState([]);
+
+  useEscapeKey(routeForm !== null, () => setRouteForm(null));
+  useEscapeKey(Boolean(detailPanel) && routeForm === null, () => setDetailPanel(null));
 
   const saleColorMap = useMemo(() => {
     const map = new Map();
@@ -224,16 +232,18 @@ const JobCardCalendar = () => {
           </select>
         </div>
 
-        <div className="filter-group-block">
-          <button type="button" className="filter-block-add-btn" onClick={openForm}>
-            <Plus size={14} />
-            <span>Thêm tuyến bán hàng</span>
-          </button>
-          <button type="button" className="filter-block-add-btn secondary" onClick={openEditForm}>
-            <Pencil size={14} />
-            <span>Sửa tuyến hiện có</span>
-          </button>
-        </div>
+        {canManageRoutes && (
+          <div className="filter-group-block">
+            <button type="button" className="filter-block-add-btn" onClick={openForm}>
+              <Plus size={14} />
+              <span>Thêm tuyến bán hàng</span>
+            </button>
+            <button type="button" className="filter-block-add-btn secondary" onClick={openEditForm}>
+              <Pencil size={14} />
+              <span>Sửa tuyến hiện có</span>
+            </button>
+          </div>
+        )}
 
         <div className="filter-group-block">
           <label className="filter-block-title">Ghi chú phân luồng</label>
@@ -325,6 +335,7 @@ const JobCardCalendar = () => {
         <DetailPanel
           detail={detailPanel}
           saleColorMap={saleColorMap}
+          canManageRoutes={canManageRoutes}
           onClose={() => setDetailPanel(null)}
           onDelete={() => handleDeleteRoute(detailPanel.entry.routeId)}
         />
@@ -469,7 +480,7 @@ const SalesMatrixView = ({ weeklyData, salesReps, loading, saleColorMap, onSelec
 };
 
 /* ============ PANEL CHI TIẾT TUYẾN ============ */
-const DetailPanel = ({ detail, saleColorMap, onClose, onDelete }) => {
+const DetailPanel = ({ detail, saleColorMap, canManageRoutes, onClose, onDelete }) => {
   const { weekday, entry } = detail;
   const color = getSaleColor(entry.salesRep.id, saleColorMap);
   return (
@@ -500,10 +511,12 @@ const DetailPanel = ({ detail, saleColorMap, onClose, onDelete }) => {
               </li>
             ))}
           </ol>
-          <button type="button" className="cal-delete-btn" onClick={onDelete}>
-            <Trash2 size={14} />
-            Xóa tuyến
-          </button>
+          {canManageRoutes && (
+            <button type="button" className="cal-delete-btn" onClick={onDelete}>
+              <Trash2 size={14} />
+              Xóa tuyến
+            </button>
+          )}
         </div>
       </div>
     </>

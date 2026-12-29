@@ -27,10 +27,8 @@ export class PurchaseReceivingService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const { total, trips, page, limit } = await this.purchaseReceivingRepo.findInboundDeliveryTrips(
-      distributorId,
-      filters,
-    );
+    const { total, trips, page, limit, summary } =
+      await this.purchaseReceivingRepo.findInboundDeliveryTrips(distributorId, filters);
 
     const sanitizedTrips = trips.map((trip: any) => {
       let totalOrderedQty = 0;
@@ -104,6 +102,7 @@ export class PurchaseReceivingService {
       total,
       page: Number(page),
       limit: Number(limit),
+      ...(summary ? { summary } : {}),
     };
   }
 

@@ -48,9 +48,15 @@ export class PromotionController {
   }
 
   @Post('claims')
-  async createClaim(@Body() body: any, @Query('distributorId') qDistId?: any) {
-    const distributorId = body.distributorId || qDistId || 1;
-    return this.promotionClaimService.createClaim(distributorId, body, body.user);
+  @RequireAuth()
+  @Roles('ADMIN', 'ACCOUNTANT')
+  async createClaim(
+    @Body() body: any,
+    @Query('distributorId') qDistId?: any,
+    @CurrentUser() user?: any,
+  ) {
+    const distributorId = body.distributorId || qDistId || user?.distributorId || 1;
+    return this.promotionClaimService.createClaim(distributorId, body, user || body.user);
   }
 
   @Patch('claims/:id/approve')

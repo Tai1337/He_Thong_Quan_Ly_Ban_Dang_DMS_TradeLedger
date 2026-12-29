@@ -8,6 +8,7 @@ import { getInboundDeliveryTrips } from '../services/api';
 export const useInboundDeliveryTrips = (filters) => {
   const [trips, setTrips] = useState([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState({ totalTrips: 0, dueCount: 0, completedCount: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -19,8 +20,18 @@ export const useInboundDeliveryTrips = (filters) => {
     setError('');
     try {
       const res = await getInboundDeliveryTrips(parsedFilters);
-      setTrips(res.data || []);
+      const list = res.data || [];
+      setTrips(list);
       setTotal(res.total || 0);
+      if (res.summary) {
+        setSummary(res.summary);
+      } else {
+        setSummary({
+          totalTrips: res.total || list.length,
+          dueCount: list.filter((t) => t.isDueForReceiving && t.status !== 'COMPLETED').length,
+          completedCount: list.filter((t) => t.status === 'COMPLETED').length,
+        });
+      }
     } catch (err) {
       setError(err.message || 'Lỗi khi tải danh sách chuyến xe hàng về');
     } finally {
@@ -35,6 +46,7 @@ export const useInboundDeliveryTrips = (filters) => {
   return {
     trips,
     total,
+    summary,
     loading,
     error,
     refetch: fetchTrips

@@ -372,7 +372,7 @@ export default function RPT057() {
               className={`rpt-tab-btn ${dimension === 'vnbh' ? 'active' : ''}`}
               onClick={() => setDimension('vnbh')}
             >
-              <Users size={16} /> Theo Nhân viên Bán hàng (VNBH)
+              <Users size={16} /> Theo Nhân viên Bán hàng (NVBH)
             </button>
           </div>
 
@@ -575,7 +575,7 @@ export default function RPT057() {
                   <tr>
                     <th style={{ width: '50px' }}>STT</th>
                     <th style={{ width: '140px' }}>Mã Nhân Viên</th>
-                    <th>Họ Tên Nhân Viên (VNBH)</th>
+                    <th>Họ Tên Nhân Viên (NVBH)</th>
                     <th style={{ width: '120px' }} className="text-right">Số đơn chốt</th>
                     <th style={{ width: '140px' }} className="text-right">Sản lượng bán (Thùng)</th>
                     <th style={{ width: '170px' }} className="text-right">Doanh số (VNĐ)</th>

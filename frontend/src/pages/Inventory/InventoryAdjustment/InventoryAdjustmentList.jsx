@@ -17,9 +17,13 @@ import {
   rejectInventoryAdjustment,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import SearchableSelect from '../../../components/Common/SearchableSelect';
 import './InventoryAdjustmentList.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const TYPE_META = {
   STATUS_CHANGE: { label: 'Tách / Đổi trạng thái lô', color: 'blue' },
@@ -37,7 +41,10 @@ const STATUS_META = {
 export default function InventoryAdjustmentList({ user }) {
   const { notify, confirm } = useNotification();
   const [searchParams] = useSearchParams();
-  const isAdmin = user?.roleCode === 'ADMIN';
+  const currentUser = user || getCurrentUser();
+  const roleCode = String(currentUser?.roleCode || '').toUpperCase();
+  const isAdmin = roleCode === 'ADMIN';
+  const canCreateAdjustment = WMS_WRITE_ROLES.includes(roleCode);
 
   const [warehouses, setWarehouses] = useState([]);
   const [rows, setRows] = useState([]);
@@ -46,7 +53,9 @@ export default function InventoryAdjustmentList({ user }) {
   const [filterStatus, setFilterStatus] = useState('ALL');
 
   // Create modal
-  const [modalOpen, setModalOpen] = useState(() => Boolean(searchParams.get('lotId')));
+  const [modalOpen, setModalOpen] = useState(
+    () => canCreateAdjustment && Boolean(searchParams.get('lotId')),
+  );
   const [whLots, setWhLots] = useState([]);
   const [form, setForm] = useState({
     warehouseId: searchParams.get('warehouseId') || '',
@@ -58,6 +67,21 @@ export default function InventoryAdjustmentList({ user }) {
     reason: '',
   });
   const [submitting, setSubmitting] = useState(false);
+
+  const closeModal = useCallback(() => {
+    setModalOpen(false);
+    setForm({
+      warehouseId: warehouses[0]?.id ? String(warehouses[0].id) : '',
+      adjustmentType: 'STATUS_CHANGE',
+      lotId: '',
+      toStatus: 'DEFECTIVE',
+      qtyBig: '',
+      qtySmall: '',
+      reason: '',
+    });
+  }, [warehouses]);
+
+  useEscapeKey(modalOpen, closeModal);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -188,16 +212,18 @@ export default function InventoryAdjustmentList({ user }) {
         <div>
           <h2>Phiếu Điều Chỉnh Kho & Tách Trạng Thái Lô</h2>
           <p className="dms-page-subtitle">
-            Tách 1 phần lô hỏng/hết hạn giữ nguyên số lô gốc (hoàn tất ngay) hoặc lập phiếu xuất hủy/nhập bổ sung có Admin phê duyệt.
+            Tách 1 phần lô hỏng/hết hạn giữ nguyên số lô gốc hoặc lập phiếu xuất hủy/nhập bổ sung — tất cả phiếu đều gửi Admin phê duyệt 2 cấp.
           </p>
         </div>
         <div className="adj-actions">
           <button type="button" className="dms-btn dms-btn-outline" onClick={loadList}>
             <RefreshCw size={14} /> Làm mới
           </button>
-          <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
-            <Plus size={15} /> Lập Phiếu Điều Chỉnh
-          </button>
+          {canCreateAdjustment && (
+            <button type="button" className="dms-btn dms-btn-steel" onClick={() => setModalOpen(true)}>
+              <Plus size={15} /> Lập Phiếu Điều Chỉnh
+            </button>
+          )}
         </div>
       </div>
 
@@ -316,13 +342,13 @@ export default function InventoryAdjustmentList({ user }) {
       </DmsSectionPanel>
 
       {modalOpen && (
-        <div className="adj-modal-overlay" onClick={() => setModalOpen(false)}>
+        <div className="adj-modal-overlay" onClick={closeModal}>
           <div className="adj-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adj-modal-head">
               <h3>
                 <SlidersHorizontal size={16} /> Lập Phiếu Điều Chỉnh / Tách Trạng Thái Lô
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)}>
+              <button type="button" onClick={closeModal}>
                 <X size={18} />
               </button>
             </div>
@@ -433,7 +459,7 @@ export default function InventoryAdjustmentList({ user }) {
               </div>
 
               <div className="adj-modal-foot">
-                <button type="button" className="dms-btn dms-btn-outline" onClick={() => setModalOpen(false)}>
+                <button type="button" className="dms-btn dms-btn-outline" onClick={closeModal}>
                   Hủy
                 </button>
                 <button type="submit" className="dms-btn dms-btn-steel" disabled={submitting}>

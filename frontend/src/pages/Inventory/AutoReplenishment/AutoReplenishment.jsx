@@ -13,15 +13,22 @@ import {
   getWmsWarehouses,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './AutoReplenishment.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const formatMoney = (v) =>
   `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Number(v) || 0)} đ`;
 
-export default function AutoReplenishment() {
+export default function AutoReplenishment({ user }) {
   const { notify } = useNotification();
   const navigate = useNavigate();
+  const currentUser = user || getCurrentUser();
+  const canCreatePo = WMS_WRITE_ROLES.includes(
+    String(currentUser?.roleCode || '').toUpperCase(),
+  );
 
   const [warehouses, setWarehouses] = useState([]);
   const [warehouseId, setWarehouseId] = useState('');
@@ -76,6 +83,9 @@ export default function AutoReplenishment() {
       })
     : allRows;
   const summary = report?.summary;
+  const pickedRows = rows.filter(
+    (r) => selectedIds.includes(r.productId) && r.suggestedOrderQty > 0,
+  );
 
   const toggleProduct = (pid) => {
     setSelectedIds((prev) =>
@@ -84,8 +94,7 @@ export default function AutoReplenishment() {
   };
 
   const handleCreateDraftPo = async () => {
-    const picked = rows.filter((r) => selectedIds.includes(r.productId) && r.suggestedOrderQty > 0);
-    if (picked.length === 0) {
+    if (pickedRows.length === 0) {
       notify.error('Vui lòng chọn ít nhất 1 sản phẩm có số lượng đề xuất > 0');
       return;
     }
@@ -93,7 +102,7 @@ export default function AutoReplenishment() {
     try {
       const res = await createDraftPoFromReplenishment({
         warehouseId: warehouseId || report?.warehouseId,
-        items: picked.map((p) => ({
+        items: pickedRows.map((p) => ({
           productId: p.productId,
           quantity: p.suggestedOrderQty,
           unitPrice: p.unitPrice,
@@ -121,15 +130,17 @@ export default function AutoReplenishment() {
           <button type="button" className="dms-btn dms-btn-outline" onClick={loadData}>
             <RefreshCw size={14} /> Tính toán lại
           </button>
-          <button
-            type="button"
-            className="dms-btn dms-btn-steel"
-            disabled={creatingPo || selectedIds.length === 0}
-            onClick={handleCreateDraftPo}
-          >
-            <ShoppingCart size={15} />
-            <span>{creatingPo ? 'Đang tạo PO...' : `Tạo PO Nháp (${selectedIds.length} SKU)`}</span>
-          </button>
+          {canCreatePo && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-steel"
+              disabled={creatingPo || pickedRows.length === 0}
+              onClick={handleCreateDraftPo}
+            >
+              <ShoppingCart size={15} />
+              <span>{creatingPo ? 'Đang tạo PO...' : `Tạo PO Nháp (${pickedRows.length} SKU)`}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -199,7 +210,7 @@ export default function AutoReplenishment() {
             <table className="dms-ledger-table">
               <thead>
                 <tr>
-                  <th className="text-center" style={{ width: 38 }}>Chọn</th>
+                  {canCreatePo && <th className="text-center" style={{ width: 38 }}>Chọn</th>}
                   <th>Mã SKU</th>
                   <th>Sản phẩm</th>
                   <th className="text-right">Tồn khả dụng</th>
@@ -215,14 +226,16 @@ export default function AutoReplenishment() {
               <tbody>
                 {rows.slice(0, 100).map((r) => (
                   <tr key={r.productId}>
-                    <td className="text-center">
-                      <input
-                        type="checkbox"
-                        disabled={r.suggestedOrderQty <= 0}
-                        checked={selectedIds.includes(r.productId)}
-                        onChange={() => toggleProduct(r.productId)}
-                      />
-                    </td>
+                    {canCreatePo && (
+                      <td className="text-center">
+                        <input
+                          type="checkbox"
+                          disabled={r.suggestedOrderQty <= 0}
+                          checked={selectedIds.includes(r.productId)}
+                          onChange={() => toggleProduct(r.productId)}
+                        />
+                      </td>
+                    )}
                     <td><code>{r.sku}</code></td>
                     <td>
                       <strong>{r.productName}</strong>

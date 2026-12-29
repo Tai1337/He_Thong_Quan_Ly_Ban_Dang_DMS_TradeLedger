@@ -115,6 +115,7 @@ describe('PurchaseReceivingService', () => {
       total: 1,
       page: 1,
       limit: 10,
+      summary: { totalTrips: 3, dueCount: 1, completedCount: 1 },
       trips: [
         {
           id: 5n,
@@ -140,6 +141,7 @@ describe('PurchaseReceivingService', () => {
 
     const res = await service.getInboundDeliveryTrips(1, {});
     expect(res.data[0].isDueForReceiving).toBe(true);
+    expect(res.summary).toEqual({ totalTrips: 3, dueCount: 1, completedCount: 1 });
     expect(res.data[0].metrics).toEqual({
       totalItemsCount: 1,
       totalOrderedQty: 100,
@@ -224,5 +226,20 @@ describe('PurchaseReceivingService', () => {
     expect(res.success).toBe(true);
     expect(res.updatedTripStatus).toBe('COMPLETED');
     expect(res.processedItemsCount).toBe(1);
+  });
+
+  it('rejects negative received quantity in normalizeAndValidateReceiveLines', () => {
+    const map = new Map<string, any>([
+      ['100', { id: 100n, productId: 20n, product: { sku: 'SKU1', name: 'SP 1' } }],
+    ]);
+    expect(() =>
+      receivingHelper.normalizeAndValidateReceiveLines(
+        [
+          { poItemId: '100', quantityReceivedNow: -5, lotNumber: 'L1' },
+          { poItemId: '100', quantityReceivedNow: 10, lotNumber: 'L2' },
+        ],
+        map,
+      ),
+    ).toThrow(BadRequestException);
   });
 });

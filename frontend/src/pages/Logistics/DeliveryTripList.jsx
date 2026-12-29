@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { useDeliveryTrips } from '../../hooks/useDeliveryTrips';
 import { getDriverAvailability } from '../../services/api';
+import { getActiveDistributorId } from '../../utils/activeDistributor';
+import { getTripStatusLabel } from '../../utils/deliveryStatus';
 import CreateTripModal from './CreateTripModal';
 import BatchPrintRPT002Modal from './BatchPrintRPT002Modal';
 import AutoDispatchCvrpModal from './AutoDispatchCvrpModal';
@@ -30,6 +32,8 @@ export default function DeliveryTripList() {
   const incomingOrderIds = location.state?.selectedOrderIds || [];
   const autoCreate = location.state?.autoCreate || false;
 
+  const [activeDistributorId, setActiveDistributorId] = useState(() => getActiveDistributorId());
+
   const [filters, setFilters] = useState({
     search: '',
     status: 'ALL',
@@ -38,7 +42,7 @@ export default function DeliveryTripList() {
     limit: 15
   });
 
-  const { trips, total, loading, error, refetch } = useDeliveryTrips(filters);
+  const { trips, total, summary, loading, error, refetch } = useDeliveryTrips(filters);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(() => autoCreate && incomingOrderIds.length > 0);
   const [isAutoDispatchOpen, setIsAutoDispatchOpen] = useState(false);
@@ -69,11 +73,21 @@ export default function DeliveryTripList() {
   };
 
   useEffect(() => {
+    const handleDistributorChanged = () => {
+      setActiveDistributorId(getActiveDistributorId());
+      setFilters(prev => ({ ...prev, page: 1 }));
+      refetch();
+    };
+    window.addEventListener('dms:distributor-changed', handleDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', handleDistributorChanged);
+  }, [refetch]);
+
+  useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
       setLoadingFleet(true);
-      getDriverAvailability(1)
+      getDriverAvailability(activeDistributorId)
         .then(data => {
           if (active) setDriverFleet(data || []);
         })
@@ -85,16 +99,19 @@ export default function DeliveryTripList() {
     return () => {
       active = false;
     };
-  }, [trips]);
+  }, [trips, activeDistributorId]);
 
   const availableDriversCount = driverFleet.filter(d => d.availabilityStatus === 'AVAILABLE').length;
   const busyDriversCount = driverFleet.filter(d => d.availabilityStatus === 'SHIPPING').length;
   const waitingDriversCount = driverFleet.filter(d => d.availabilityStatus === 'WAITING_SHIP').length;
 
-  // KPI Calculations
-  const waitingShipCount = trips.filter(t => t.status === 'WAITING_SHIP' || t.status === 'WAITING_CONFIRM').length;
-  const shippingCount = trips.filter(t => t.status === 'SHIPPING').length;
-  const completedCount = trips.filter(t => t.status === 'COMPLETED').length;
+  // KPI Calculations (ưu tiên summary toàn bộ chuyến từ backend để không lệch khi lọc tab/phân trang)
+  const totalTripsCount = summary?.total ?? total;
+  const waitingShipCount =
+    summary?.waitingQueue ??
+    trips.filter(t => t.status === 'WAITING_SHIP' || t.status === 'WAITING_CONFIRM').length;
+  const shippingCount = summary?.shipping ?? trips.filter(t => t.status === 'SHIPPING').length;
+  const completedCount = summary?.completed ?? trips.filter(t => t.status === 'COMPLETED').length;
 
   const totalPages = Math.ceil(total / (filters.limit || 15)) || 1;
 
@@ -143,7 +160,7 @@ export default function DeliveryTripList() {
           </span>
         );
       default:
-        return <span className="trip-status-badge">{status}</span>;
+        return <span className="trip-status-badge">{getTripStatusLabel(status)}</span>;
     }
   };
 
@@ -228,13 +245,13 @@ export default function DeliveryTripList() {
           </div>
           <div className="kpi-text">
             <span className="kpi-title">Tổng số chuyến xe</span>
-            <span className="kpi-count">{total}</span>
+            <span className="kpi-count">{totalTripsCount}</span>
           </div>
         </div>
 
         <div 
-          className={`trips-kpi-card ${filters.status === 'WAITING_SHIP' ? 'active' : ''}`}
-          onClick={() => setFilters({ ...filters, status: 'WAITING_SHIP', page: 1 })}
+          className={`trips-kpi-card ${filters.status === 'WAITING_CONFIRM,WAITING_SHIP' ? 'active' : ''}`}
+          onClick={() => setFilters({ ...filters, status: 'WAITING_CONFIRM,WAITING_SHIP', page: 1 })}
         >
           <div className="kpi-icon-wrapper amber">
             <Clock size={22} />
@@ -253,7 +270,7 @@ export default function DeliveryTripList() {
             <Send size={22} />
           </div>
           <div className="kpi-text">
-            <span className="kpi-title">Xe đang lăn bánh (SHIPPING)</span>
+            <span className="kpi-title">Xe đang lăn bánh</span>
             <span className="kpi-count">{shippingCount}</span>
           </div>
         </div>
@@ -292,12 +309,13 @@ export default function DeliveryTripList() {
             onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })}
           >
             <option value="ALL">-- Tất cả trạng thái --</option>
-            <option value="WAITING_CONFIRM">Chờ xác nhận (WAITING_CONFIRM)</option>
-            <option value="WAITING_SHIP">Chờ xuất bến (WAITING_SHIP)</option>
-            <option value="SHIPPING">Đang giao hàng (SHIPPING)</option>
-            <option value="COMPLETED">Đã hoàn thành (COMPLETED)</option>
-            <option value="CLOSED">Đã đóng chuyến (CLOSED)</option>
-            <option value="CANCELLED">Đã hủy (CANCELLED)</option>
+            <option value="WAITING_CONFIRM,WAITING_SHIP">Chờ xếp hàng / Đợi xuất</option>
+            <option value="WAITING_CONFIRM">Chờ xác nhận</option>
+            <option value="WAITING_SHIP">Chờ xuất bến</option>
+            <option value="SHIPPING">Đang giao hàng</option>
+            <option value="COMPLETED">Đã hoàn thành</option>
+            <option value="CLOSED">Đã đóng chuyến</option>
+            <option value="CANCELLED">Đã hủy</option>
           </select>
 
           <select 

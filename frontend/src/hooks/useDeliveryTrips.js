@@ -8,6 +8,7 @@ import { getDeliveryTripsList } from '../services/api';
 export const useDeliveryTrips = (filters) => {
   const [trips, setTrips] = useState([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -21,6 +22,7 @@ export const useDeliveryTrips = (filters) => {
       const res = await getDeliveryTripsList(parsedFilters);
       setTrips(res.data || []);
       setTotal(res.total || 0);
+      setSummary(res.summary || null);
     } catch (err) {
       setError(err.message || 'Lỗi khi tải danh sách chuyến xe');
     } finally {
@@ -35,6 +37,7 @@ export const useDeliveryTrips = (filters) => {
   return {
     trips,
     total,
+    summary,
     loading,
     error,
     refetch: fetchTrips

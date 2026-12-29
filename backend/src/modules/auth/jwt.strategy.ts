@@ -61,7 +61,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       status: user.status,
       roleId: user.roleId.toString(),
       roleCode: user.role?.code,
-      roleName: user.role?.name,
+      roleName: user.role?.name?.replace(/\(VNBH\)/g, '(NVBH)'),
       permissions,
       distributorId: user.distributorId?.toString() || null,
       distributor: user.distributor

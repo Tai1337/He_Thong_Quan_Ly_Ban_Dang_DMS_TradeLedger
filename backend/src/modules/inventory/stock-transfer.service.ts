@@ -395,7 +395,7 @@ export class StockTransferService {
         body: `Chuyển hàng từ ${fromWh.name} sang ${toWh.name}.`,
         senderId: actorId,
         referenceId: created.id,
-        refType: 'stock_transfer',
+        refType: 'STOCK_TRANSFER',
         navigateTo: '/inventory/transfers',
       });
     }

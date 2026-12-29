@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CountType, DocStatus } from '@prisma/client';
+import * as ExcelJS from 'exceljs';
 import { InventoryCountService } from './inventory-count.service';
 import { InventoryCountRepository } from './inventory-count.repository';
 import { NotificationService } from '../notification/notification.service';
@@ -139,6 +140,18 @@ describe('InventoryCountService', () => {
     expect(approved.count.countCode).toBe('KK-001');
 
     await expect(service.rejectCount(1, 1, '   ')).rejects.toThrow(BadRequestException);
+
+    countRepo.findCountById.mockResolvedValueOnce(null);
+    await expect(service.rejectCount(99, 1, 'Lý do')).rejects.toThrow(NotFoundException);
+
+    countRepo.findCountById.mockResolvedValueOnce({ id: 1n, status: DocStatus.COMPLETED });
+    await expect(service.rejectCount(1, 1, 'Lý do')).rejects.toThrow(BadRequestException);
+
+    countRepo.findCountById.mockResolvedValueOnce({
+      id: 1n,
+      distributorId: 1n,
+      status: DocStatus.WAITING_APPROVAL,
+    });
     countRepo.updateStatus.mockResolvedValueOnce({ id: 1n, countCode: 'KK-001', status: DocStatus.REJECTED });
     await service.rejectCount(1, 1, 'Sai số liệu', 9);
 
@@ -184,5 +197,52 @@ describe('InventoryCountService', () => {
     const buffer = await service.exportCountExcel(1, 1);
     expect(Buffer.isBuffer(buffer)).toBe(true);
     expect(buffer.byteLength).toBeGreaterThan(1000);
+  });
+
+  it('masks systemQuantity/variance for WAREHOUSE_KEEPER on unfinished blind count Excel export and validates createCount inputs', async () => {
+    await expect(
+      service.createCount(1, { warehouseId: 'abc', countType: 'MONTHLY' } as any),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      service.createCount(1, { warehouseId: 1, countType: 'INVALID' } as any),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      service.createCount(1, {
+        warehouseId: 1,
+        countType: 'MONTHLY',
+        items: [{ lotId: 10, actualQuantity: -5 }],
+      } as any),
+    ).rejects.toThrow(BadRequestException);
+
+    countRepo.findCountById.mockResolvedValueOnce({
+      id: 2n,
+      countCode: 'KK-BLIND-001',
+      status: DocStatus.DRAFT,
+      countType: CountType.CYCLE,
+      isBlindCount: true,
+      createdAt: new Date('2026-03-01'),
+      warehouse: { name: 'Kho 1', code: 'K1' },
+      createdBy: { fullName: 'Kế toán' },
+      items: [
+        {
+          systemQuantity: 99,
+          actualQuantity: 50,
+          variance: -49,
+          reason: 'Kiểm mù',
+          stockLot: { lotNumber: 'L1', expiryDate: null, product: { sku: 'S1', name: 'SP 1' } },
+        },
+      ],
+    });
+
+    const maskedBuffer = await service.exportCountExcel(2, 1, { roleCode: 'WAREHOUSE_KEEPER' });
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(maskedBuffer as any);
+    const sheet = wb.getWorksheet('Biên Bản Kiểm Kê')!;
+    expect(sheet.getCell('A5').value).toBe('Hình thức: Luân phiên theo Khu');
+    expect(sheet.getRow(8).getCell(6).value).toBe('---');
+    expect(sheet.getRow(8).getCell(7).value).toBe(50);
+    expect(sheet.getRow(8).getCell(8).value).toBe('---');
   });
 });

@@ -1,11 +1,13 @@
 import {
+  BadRequestException,
+  Body,
   Controller,
+  ForbiddenException,
   Get,
+  Param,
+  Patch,
   Post,
   Put,
-  Patch,
-  Param,
-  Body,
   Query,
   Res,
 } from '@nestjs/common';
@@ -22,10 +24,26 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 export class InventoryCountController {
   constructor(private readonly countService: InventoryCountService) {}
 
+  private parsePositiveBigIntParam(raw: string | number | undefined, fieldName: string): string {
+    const str = String(raw ?? '').trim();
+    if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+      throw new BadRequestException(`${fieldName} không hợp lệ`);
+    }
+    return str;
+  }
+
   private resolveDistributorId(user: any, fallback?: string | number, allowAll = false) {
-    if (user?.distributorId) return user.distributorId;
-    if (fallback && String(fallback).toUpperCase() !== 'ALL') return fallback;
-    return allowAll && String(fallback || '').toUpperCase() === 'ALL' ? 'ALL' : 1;
+    if (user?.roleCode !== 'ADMIN' && user?.distributorId) {
+      return user.distributorId;
+    }
+    if (fallback !== undefined && fallback !== null && String(fallback).trim() !== '') {
+      const normalized = String(fallback).trim();
+      if (normalized.toUpperCase() === 'ALL') {
+        return allowAll ? 'ALL' : 1;
+      }
+      return this.parsePositiveBigIntParam(normalized, 'distributorId');
+    }
+    return 1;
   }
 
   @Get()
@@ -53,7 +71,7 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
     return this.countService.getCountById(id, distributorId, user);
   }
 
@@ -64,8 +82,22 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = dto.distributorId || this.resolveDistributorId(user, distributorIdQuery);
-    if (!dto.createdById && user?.id) {
+    if (
+      user?.roleCode !== 'ADMIN' &&
+      user?.distributorId &&
+      dto?.distributorId !== undefined &&
+      dto?.distributorId !== null &&
+      String(dto.distributorId).trim() !== '' &&
+      String(dto.distributorId).trim() !== String(user.distributorId)
+    ) {
+      throw new ForbiddenException('Không có quyền tạo phiếu kiểm kê cho Nhà phân phối khác');
+    }
+
+    const distributorId = this.resolveDistributorId(
+      user,
+      dto?.distributorId ?? distributorIdQuery,
+    );
+    if (user?.id) {
       dto.createdById = user.id;
     }
     return this.countService.createCount(distributorId, dto);
@@ -79,7 +111,7 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
     return this.countService.updateCountItems(id, distributorId, dto);
   }
 
@@ -90,7 +122,7 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
     return this.countService.submitCount(id, distributorId, user?.id);
   }
 
@@ -98,12 +130,11 @@ export class InventoryCountController {
   @Roles('ADMIN')
   async approveCount(
     @Param('id') id: string,
-    @Body('userId') userIdBody: string | number,
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
-    const approvedById = userIdBody || user?.id;
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
+    const approvedById = user?.id;
     return this.countService.approveCount(id, distributorId, approvedById);
   }
 
@@ -115,7 +146,7 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
     return this.countService.rejectCount(id, distributorId, reason, user?.id);
   }
 
@@ -126,7 +157,7 @@ export class InventoryCountController {
     @Query('distributorId') distributorIdQuery: string,
     @CurrentUser() user: any,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
     return this.countService.cancelCount(id, distributorId);
   }
 
@@ -138,10 +169,11 @@ export class InventoryCountController {
     @CurrentUser() user: any,
     @Res() res: Response,
   ) {
-    const distributorId = this.resolveDistributorId(user, distributorIdQuery);
-    const buffer = await this.countService.exportCountExcel(id, distributorId);
+    const validId = this.parsePositiveBigIntParam(id, 'id');
+    const distributorId = this.resolveDistributorId(user, distributorIdQuery, true);
+    const buffer = await this.countService.exportCountExcel(validId, distributorId, user);
 
-    res.setHeader('Content-Disposition', `attachment; filename="BienBanKiemKe_${id}.xlsx"`);
+    res.setHeader('Content-Disposition', `attachment; filename="BienBanKiemKe_${validId}.xlsx"`);
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

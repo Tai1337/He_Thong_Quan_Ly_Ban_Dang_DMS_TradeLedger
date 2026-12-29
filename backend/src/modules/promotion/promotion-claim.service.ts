@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -221,10 +222,21 @@ export class PromotionClaimService {
     }
 
     const preview = await this.previewMonthlyClaim(distributorId, body.claimMonth);
-    if (!preview.windowInfo.isInWindow && !body.allowOverride) {
-      throw new BadRequestException(
-        `${preview.windowInfo.message} Hệ thống chỉ mở thu hồi chuẩn từ ngày 01 đến 10 của tháng kế tiếp.`,
-      );
+    const roleCode = String(user?.roleCode || user?.role?.code || user?.role || '').toUpperCase();
+    const isAdmin = roleCode === 'ADMIN';
+    const requestedOverride = Boolean(body.allowOverride);
+
+    if (!preview.windowInfo.isInWindow) {
+      if (requestedOverride && !isAdmin) {
+        throw new ForbiddenException(
+          'Chỉ Quản trị viên (ADMIN) mới được phép lập hồ sơ thu hồi khuyến mãi ngoài khung ngày 01–10.',
+        );
+      }
+      if (!requestedOverride) {
+        throw new BadRequestException(
+          `${preview.windowInfo.message} Hệ thống chỉ mở thu hồi chuẩn từ ngày 01 đến 10 của tháng kế tiếp.`,
+        );
+      }
     }
 
     if (preview.eligibleOrdersCount === 0) {

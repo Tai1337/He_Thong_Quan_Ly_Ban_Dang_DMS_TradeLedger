@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   getSalesOrders, 
   confirmSalesOrder, 
@@ -35,8 +35,10 @@ export const useSalesOrders = (initialFilters = {}) => {
 
   // Trạng thái lưu trữ các giá trị lọc hiện tại
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+  const requestIdRef = useRef(0);
 
   const fetchOrders = useCallback(async (filtersToApply, page = pagination.page, limit = pagination.limit) => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError('');
     try {
@@ -47,16 +49,29 @@ export const useSalesOrders = (initialFilters = {}) => {
         sortBy,
         sortOrder
       });
-      
+      if (reqId !== requestIdRef.current) return;
+
       setData(result.data || []);
       setKpis(result.kpis || {});
       if (result.pagination) {
-        setPagination(result.pagination);
+        setPagination((prev) => {
+          if (
+            prev.page === result.pagination.page &&
+            prev.limit === result.pagination.limit &&
+            prev.total === result.pagination.total
+          ) {
+            return prev;
+          }
+          return result.pagination;
+        });
       }
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [pagination.page, pagination.limit, sortBy, sortOrder]);
 

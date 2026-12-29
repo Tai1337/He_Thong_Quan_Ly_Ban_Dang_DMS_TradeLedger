@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { createInventoryCount, getOperationsGantt } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
+import { getActiveDistributorId, getCurrentUser } from '../../../utils/activeDistributor';
+import { hasPermission } from '../../../utils/authPermission';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './TaskGantt.css';
 
@@ -82,6 +85,12 @@ const TYPE_OPTIONS = [
 export default function TaskGantt() {
   const navigate = useNavigate();
   const { notify } = useNotification();
+  const currentUser = getCurrentUser();
+  const canViewPO = hasPermission(currentUser, 'purchase_orders:view');
+  const canViewTrips = hasPermission(currentUser, 'delivery_trips:view');
+  const canViewCounts = hasPermission(currentUser, 'inventory_counts:view');
+  const canCreateCount = hasPermission(currentUser, 'inventory_counts:create');
+  const canViewSales = hasPermission(currentUser, 'sales_orders:view');
 
   const [month, setMonth] = useState(getCurrentMonthKey);
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -100,6 +109,8 @@ export default function TaskGantt() {
     tasks: [],
   });
   const [selectedTask, setSelectedTask] = useState(null);
+
+  useEscapeKey(Boolean(selectedTask), () => setSelectedTask(null));
 
   const fetchGantt = useCallback(async (signal) => {
     setLoading(true);
@@ -180,6 +191,13 @@ export default function TaskGantt() {
 
   const handleQuickCreateMonthlyCount = async (task) => {
     if (!task?.meta?.warehouseId) return;
+    const targetDistId =
+      task.meta?.distributorId ||
+      getActiveDistributorId(undefined, { allowAll: false });
+    if (!targetDistId) {
+      notify.error('Vui lòng chọn 1 Nhà Phân Phối cụ thể trước khi khởi tạo phiếu kiểm kê');
+      return;
+    }
     try {
       setCreatingCount(true);
       await createInventoryCount(
@@ -188,16 +206,25 @@ export default function TaskGantt() {
           countType: 'MONTHLY',
           notes: task.meta.notes || `Kiểm kê kho định kỳ đầu tháng (${ganttData.monthLabel})`,
         },
-        1,
+        targetDistId,
       );
-      notify?.('Đã khởi tạo phiếu kiểm kê kho đầu tháng!', 'success');
+      notify.success('Đã khởi tạo phiếu kiểm kê kho đầu tháng!');
       setSelectedTask(null);
       await fetchGantt();
     } catch (err) {
-      notify?.(err.message || 'Không thể khởi tạo phiếu kiểm kê', 'error');
+      notify.error(err.message || 'Không thể khởi tạo phiếu kiểm kê');
     } finally {
       setCreatingCount(false);
     }
+  };
+
+  const canOpenTaskDocument = (task) => {
+    if (!task) return false;
+    if (task.type === 'PO_INBOUND') return canViewPO;
+    if (task.type === 'DELIVERY_OUTBOUND') return canViewTrips;
+    if (task.type === 'INVENTORY_COUNT') return canViewCounts;
+    if (task.type === 'SALES_UNASSIGNED') return canViewSales;
+    return true;
   };
 
   const summary = ganttData.summary || {};
@@ -214,22 +241,26 @@ export default function TaskGantt() {
         </div>
 
         <div className="gantt-head-actions">
-          <button
-            type="button"
-            className="dms-btn dms-btn-outline"
-            onClick={() => navigate('/purchase/purchase-orders')}
-          >
-            <Plus size={14} />
-            <span>Đặt hàng PO</span>
-          </button>
-          <button
-            type="button"
-            className="dms-btn dms-btn-blue"
-            onClick={() => navigate('/logistics/delivery-trips')}
-          >
-            <Truck size={14} />
-            <span>Điều phối chuyến xe</span>
-          </button>
+          {canViewPO && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-outline"
+              onClick={() => navigate('/purchase/purchase-orders')}
+            >
+              <Plus size={14} />
+              <span>Đặt hàng PO</span>
+            </button>
+          )}
+          {canViewTrips && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-blue"
+              onClick={() => navigate('/logistics/delivery-trips')}
+            >
+              <Truck size={14} />
+              <span>Điều phối chuyến xe</span>
+            </button>
+          )}
           <button
             type="button"
             className="dms-btn dms-btn-outline"
@@ -626,7 +657,7 @@ export default function TaskGantt() {
             </div>
 
             <div className="gantt-detail-foot">
-              {selectedTask.isAutoMonthly && (
+              {selectedTask.isAutoMonthly && canCreateCount && (
                 <button
                   type="button"
                   className="dms-btn dms-btn-blue"
@@ -637,14 +668,16 @@ export default function TaskGantt() {
                   <span>{creatingCount ? 'Đang tạo phiếu...' : 'Khởi tạo phiếu kiểm kê đầu tháng'}</span>
                 </button>
               )}
-              <button
-                type="button"
-                className="dms-btn dms-btn-outline"
-                onClick={() => navigate(selectedTask.linkPath)}
-              >
-                <ExternalLink size={14} />
-                <span>Mở trang chứng từ</span>
-              </button>
+              {canOpenTaskDocument(selectedTask) && (
+                <button
+                  type="button"
+                  className="dms-btn dms-btn-outline"
+                  onClick={() => navigate(selectedTask.linkPath)}
+                >
+                  <ExternalLink size={14} />
+                  <span>Mở trang chứng từ</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="dms-btn dms-btn-outline"

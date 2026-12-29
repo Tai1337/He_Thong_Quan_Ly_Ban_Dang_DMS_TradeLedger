@@ -191,7 +191,7 @@ export class SalesReturnService {
         body: `Hình thức: ${resolutionType === 'EXCHANGE' ? 'Đổi ngang hàng mới' : 'Bù trừ công nợ'}. Giá trị: ${Number(created.totalReturnValue).toLocaleString('vi-VN')} đ.`,
         senderId: createdById,
         referenceId: created.id,
-        refType: 'sales_return',
+        refType: 'SALES_RETURN',
         navigateTo: '/inventory/sales-returns',
       });
     }

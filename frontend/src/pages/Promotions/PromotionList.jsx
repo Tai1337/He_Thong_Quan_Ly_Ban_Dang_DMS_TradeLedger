@@ -22,6 +22,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { getPromotions, updatePromotion, deletePromotion, sendPromotionCircular } from '../../services/api';
 import { getCurrentUser, isAdminUser } from '../../utils/activeDistributor';
+import { hasPermission } from '../../utils/authPermission';
 import AutoGeneratePromotionModal from './AutoGeneratePromotionModal';
 import PromotionCircularPrintModal from './PromotionCircularPrintModal';
 import CreatePromotionModal from './CreatePromotionModal';
@@ -56,6 +57,13 @@ export default function PromotionList() {
   const navigate = useNavigate();
   const currentUser = getCurrentUser();
   const isAdmin = isAdminUser(currentUser);
+  const roleCode = String(
+    currentUser?.roleCode || currentUser?.role?.code || currentUser?.role || '',
+  ).toUpperCase();
+  const canAccessClaims =
+    isAdmin ||
+    (['ADMIN', 'ACCOUNTANT'].includes(roleCode) &&
+      hasPermission(currentUser, ['promotions:claim', 'promotions:approve_claim', 'promotions:manage']));
   const [isAutoModalOpen, setIsAutoModalOpen] = useState(false);
   const [circularPromo, setCircularPromo] = useState(null);
   const [sendingCircularId, setSendingCircularId] = useState(null);
@@ -133,10 +141,12 @@ export default function PromotionList() {
     const effectiveState = getEffectivePromoState(p);
     const matchesStatus = statusFilter === 'ALL' || effectiveState === statusFilter;
     const q = searchTerm.trim().toLowerCase();
+    const circularText = String(p.circularCode || `CV-KM-${p.id}`).toLowerCase();
     const matchesSearch =
       !q ||
-      p.name.toLowerCase().includes(q) ||
-      (p.description && p.description.toLowerCase().includes(q));
+      (p.name && p.name.toLowerCase().includes(q)) ||
+      (p.description && p.description.toLowerCase().includes(q)) ||
+      circularText.includes(q);
     return matchesTab && matchesStatus && matchesSearch;
   });
 
@@ -162,14 +172,16 @@ export default function PromotionList() {
         </div>
 
         <div className="promo-header-btn-group">
-          <button
-            type="button"
-            className="dms-btn dms-btn-outline"
-            onClick={() => navigate('/promotions/claims')}
-          >
-            <Receipt size={15} />
-            Thu hồi KM (Ngày 1-10)
-          </button>
+          {canAccessClaims && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-outline"
+              onClick={() => navigate('/promotions/claims')}
+            >
+              <Receipt size={15} />
+              Thu hồi KM (Ngày 1-10)
+            </button>
+          )}
           {isAdmin && (
             <>
               <button
@@ -314,7 +326,7 @@ export default function PromotionList() {
               <Search size={15} color="#64748b" />
               <input
                 type="text"
-                placeholder="Tìm theo tên CTKM, mô tả..."
+                placeholder="Tìm theo tên CTKM, mã công văn, mô tả..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Check,
@@ -12,7 +12,12 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { useInventoryRpt083 } from '../../../hooks/useInventoryRpt083';
-import { exportInventoryRpt083Excel } from '../../../services/api';
+import { exportInventoryRpt083Excel, getDistributors } from '../../../services/api';
+import {
+  getActiveDistributorId,
+  getCurrentUser,
+  isAdminUser,
+} from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './RPT083.css';
 
@@ -30,13 +35,30 @@ const DEFAULT_FILTER_FORM = {
 };
 
 const RPT083 = ({ user }) => {
+  const currentUser = user || getCurrentUser();
+  const isAdmin = isAdminUser(currentUser);
   const [isFilterVisible, setIsFilterVisible] = useState(true);
   const [showLot, setShowLot] = useState(true);
+  const [distributors, setDistributors] = useState([]);
+  const [selectedAdminDistId, setSelectedAdminDistId] = useState(() => getActiveDistributorId());
 
-  const distributorId = user?.distributorId || 1;
-  const distributorName = user?.distributor
-    ? `[${user.distributor.code}] ${user.distributor.name}`
-    : '[NPP-TEST] Nhà Phân Phối Test';
+  const distributorId = isAdmin
+    ? selectedAdminDistId
+    : String(currentUser?.distributorId || getActiveDistributorId());
+
+  const distributorName = useMemo(() => {
+    if (isAdmin) {
+      if (!distributorId || String(distributorId).toUpperCase() === 'ALL') {
+        return 'Toàn hệ thống (Tất cả NPP)';
+      }
+      const matched = distributors.find((d) => String(d.id) === String(distributorId));
+      return matched ? `[${matched.code}] ${matched.name}` : `NPP #${distributorId}`;
+    }
+    if (currentUser?.distributor) {
+      return `[${currentUser.distributor.code}] ${currentUser.distributor.name}`;
+    }
+    return `NPP #${distributorId}`;
+  }, [isAdmin, distributorId, distributors, currentUser]);
 
   const [filterForm, setFilterForm] = useState(DEFAULT_FILTER_FORM);
 
@@ -50,6 +72,33 @@ const RPT083 = ({ user }) => {
     setLimit,
     setPage
   } = useInventoryRpt083({ distributorId });
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let active = true;
+    getDistributors()
+      .then((res) => {
+        if (active) {
+          setDistributors(Array.isArray(res?.data) ? res.data : []);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
+    const onDistributorChanged = (event) => {
+      if (!isAdmin) return;
+      const nextDistId = String(event?.detail?.distributorId || getActiveDistributorId());
+      setSelectedAdminDistId(nextDistId);
+      setFilterForm(DEFAULT_FILTER_FORM);
+      applyFilters({ ...DEFAULT_FILTER_FORM, distributorId: nextDistId });
+    };
+    window.addEventListener('dms:distributor-changed', onDistributorChanged);
+    return () => window.removeEventListener('dms:distributor-changed', onDistributorChanged);
+  }, [isAdmin, applyFilters]);
 
   const handleFilterChange = (field, value) => {
     setFilterForm((prev) => ({ ...prev, [field]: value }));
@@ -117,7 +166,7 @@ const RPT083 = ({ user }) => {
         >
           <div className="rpt083-filter-grid">
             <div className="rpt083-filter-field">
-              <select defaultValue={distributorId} disabled title="Nhà phân phối hiện tại">
+              <select value={distributorId} disabled title="Nhà phân phối hiện tại">
                 <option value={distributorId}>{distributorName}</option>
               </select>
             </div>

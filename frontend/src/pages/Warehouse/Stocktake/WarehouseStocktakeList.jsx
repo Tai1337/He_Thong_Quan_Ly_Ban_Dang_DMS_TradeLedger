@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Printer, FileSpreadsheet, Eye } from 'lucide-react';
 import { getInventoryCounts, getWarehouses } from '../../../services/api';
@@ -11,6 +11,12 @@ import {
   DataTable,
   Pagination,
 } from '../../../components/shared';
+import {
+  buildStocktakeCommonColumns,
+  DEFAULT_STOCKTAKE_FILTERS,
+  formatSyncTimestamp,
+  toggleCurrentMonthFilter,
+} from '../../Inventory/InventoryCount/stocktakeListShared';
 import '../../Inventory/InventoryCount/InventoryCountList.css';
 import './WarehouseStocktakeList.css';
 
@@ -57,16 +63,15 @@ const WarehouseStocktakeList = ({ user }) => {
   }, [distributorId]);
 
   const updateSyncTimestamp = () => {
-    const now = new Date();
-    const hours = now.getHours().toString().padStart(2, '0');
-    const minutes = now.getMinutes().toString().padStart(2, '0');
-    const ampm = now.getHours() >= 12 ? 'CH' : 'SA';
-    setSyncTime(`${hours}:${minutes} ${ampm}`);
+    setSyncTime(formatSyncTimestamp());
   };
 
-  const searchRef = useRef(filters.search);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
-    searchRef.current = filters.search;
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [filters.search]);
 
   const fetchCounts = useCallback(async () => {
@@ -74,7 +79,7 @@ const WarehouseStocktakeList = ({ user }) => {
     setError('');
     try {
       const queryParams = {
-        search: searchRef.current,
+        search: debouncedSearch,
         warehouseId: filters.warehouseId,
         status: filters.status,
         countType: filters.countType,
@@ -99,6 +104,7 @@ const WarehouseStocktakeList = ({ user }) => {
       setLoading(false);
     }
   }, [
+    debouncedSearch,
     filters.page,
     filters.limit,
     filters.warehouseId,
@@ -134,7 +140,7 @@ const WarehouseStocktakeList = ({ user }) => {
     const rows = counts.map((c) => [
       c.countCode,
       c.warehouse?.name || '',
-      c.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU',
+      c.countType ? COUNT_TYPE_LABELS[c.countType] || 'Đột xuất SKU' : 'Đột xuất SKU',
       new Date(c.createdAt).toLocaleDateString('vi-VN'),
       c.createdBy?.fullName || 'Hệ thống',
       c.summary?.totalSkus || c._count?.items || 0,
@@ -162,77 +168,10 @@ const WarehouseStocktakeList = ({ user }) => {
         </span>
       ),
     },
-    {
-      title: 'KHO KIỂM KÊ',
-      key: 'warehouse',
-      render: (_, row) => (
-        <div className="erp-warehouse-cell">
-          <span className="wh-name">{row.warehouse?.name || 'Kho NPP mặc định'}</span>
-          <span className="wh-code">{row.warehouse?.code || 'KHO'}</span>
-        </div>
-      ),
-    },
-    {
-      title: 'HÌNH THỨC',
-      key: 'countType',
-      render: (_, row) => (
-        <StatusBadge
-          variant="neutral"
-          dot={false}
-          label={row.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất SKU'}
-        />
-      ),
-    },
-    {
-      title: 'NGÀY TẠO',
-      key: 'createdAt',
-      render: (_, row) => {
-        const dateObj = new Date(row.createdAt);
-        return (
-          <div className="erp-date-cell">
-            <span className="date-part">{dateObj.toLocaleDateString('vi-VN')}</span>
-            <span className="time-part">
-              {dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      title: 'NGƯỜI LẬP',
-      key: 'createdBy',
-      render: (_, row) => (
-        <span className="erp-author-text">{row.createdBy?.fullName || 'Quản trị viên'}</span>
-      ),
-    },
-    {
-      title: 'SỐ LƯỢNG SKU',
-      key: 'skuCount',
-      align: 'center',
-      render: (_, row) => (
-        <span className="erp-sku-number">{row.summary?.totalSkus || row._count?.items || 0}</span>
-      ),
-    },
-    {
-      title: 'KẾT QUẢ ĐỐI SOÁT',
-      key: 'auditResult',
-      render: (_, row) => {
-        const summary = row.summary || {};
-        if (row.status === 'DRAFT' && !summary.hasVariance && (!summary.totalSkus || summary.uncountedCount > 0)) {
-          return <StatusBadge variant="secondary" dot={false} label="Chưa kiểm đếm" />;
-        }
-        if (summary.hasVariance) {
-          return (
-            <StatusBadge
-              variant="danger"
-              dot
-              label={`Lệch: +${summary.surplusCount || 0} / -${summary.deficitCount || 0}`}
-            />
-          );
-        }
-        return <StatusBadge variant="success" dot label="Đã khớp 100%" />;
-      },
-    },
+    ...buildStocktakeCommonColumns({
+      defaultWarehouseCode: 'KHO',
+      defaultAuthorName: 'Quản trị viên',
+    }),
     {
       title: 'TRẠNG THÁI',
       key: 'status',
@@ -407,22 +346,13 @@ const WarehouseStocktakeList = ({ user }) => {
               <option value="">Tất cả hình thức</option>
               <option value="MONTHLY">Định kỳ tháng</option>
               <option value="BY_SKU">Đột xuất SKU</option>
+              <option value="CYCLE">Luân phiên theo Khu</option>
             </select>
 
             <button
               type="button"
               className="erp-date-filter-btn"
-              onClick={() => {
-                const now = new Date();
-                const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-                const to = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
-                setFilters((prev) => ({
-                  ...prev,
-                  fromDate: prev.fromDate ? '' : from,
-                  toDate: prev.toDate ? '' : to,
-                  page: 1,
-                }));
-              }}
+              onClick={() => setFilters(toggleCurrentMonthFilter)}
             >
               📅 {filters.fromDate ? 'Đang lọc tháng' : 'Tháng này'}
             </button>
@@ -430,16 +360,7 @@ const WarehouseStocktakeList = ({ user }) => {
         }
         onReset={() => {
           setActiveTab('all');
-          setFilters({
-            search: '',
-            warehouseId: '',
-            status: '',
-            countType: '',
-            fromDate: '',
-            toDate: '',
-            page: 1,
-            limit: 10,
-          });
+          setFilters(DEFAULT_STOCKTAKE_FILTERS);
         }}
       />
 

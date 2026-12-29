@@ -169,6 +169,7 @@ model Role {
   
   users           User[]
   rolePermissions RolePermission[]
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at")
 
   @@map("roles")
 }
@@ -182,6 +183,7 @@ model Permission {
   createdAt       DateTime         @default(now()) @map("created_at")
 
   rolePermissions RolePermission[]
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at")
 
   @@unique([resource, action])
   @@map("permissions")
@@ -194,6 +196,7 @@ model RolePermission {
 
   role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
 
   @@unique([roleId, permissionId])
   @@map("role_permissions")
@@ -271,6 +274,7 @@ model User {
   purchaseOrdersCreated   PurchaseOrder[]        @relation("PoCreatedByUser")
   purchaseOrdersApproved  PurchaseOrder[]        @relation("PoApprovedByUser")
   poStatusHistories       PurchaseOrderStatusHistory[]
+  deliveryTripsClosed     DeliveryTrip[]         @relation("TripClosedBy")
   expensesCreated         Expense[]              @relation("ExpensesCreated")
   salesRoutes             SalesRoute[]
   notificationsReceived   Notification[] @relation("NotificationReceiver")
@@ -292,6 +296,8 @@ model ProductCategory {
   parent    ProductCategory?  @relation("CategoryToCategory", fields: [parentId], references: [id])
   children  ProductCategory[] @relation("CategoryToCategory")
   products  Product[]
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
   @@map("product_categories")
 }
@@ -350,6 +356,8 @@ model Supplier {
   // [Cải tiến #2] relation ngược từ Supplier → PurchaseOrder
   purchaseOrders  PurchaseOrder[]
   deliveryTrips   DeliveryTrip[]
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("suppliers")
 }
@@ -372,6 +380,8 @@ model Retailer {
   sampleAllocations ProductSampleAllocation[]
   routeStops        SalesRouteStop[]
   salesReturns      SalesReturn[]
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@unique([distributorId, code])
   @@map("retailers")
@@ -447,6 +457,8 @@ model Warehouse {
 
   latitude              Decimal? @db.Decimal(10, 7)
   longitude             Decimal? @db.Decimal(10, 7)
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@unique([distributorId, code])
   @@map("warehouses")
@@ -475,6 +487,8 @@ model StockLot {
   orderItemAllocations  SalesOrderItemAllocation[]
   transferItems         StockTransferItem[]
   palletSlotStocks      PalletSlotStock[]
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at")
 
   // Cho phép tách 1 phần lô sang DEFECTIVE/EXPIRED giữ nguyên số lô gốc
   @@unique([productId, warehouseId, lotNumber, status])
@@ -513,6 +527,7 @@ model StockBalance {
   lotId              BigInt   @id @map("lot_id")
   quantityOnHand     Decimal  @default(0) @db.Decimal(14, 2) @map("quantity_on_hand")   // Tổng tồn thực tế
   quantityReserved   Decimal  @default(0) @db.Decimal(14, 2) @map("quantity_reserved")  // Đang giữ chỗ (ALLOCATED chưa SHIPPED)
+  createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
 
   // quantityAvailable = quantityOnHand - quantityReserved (tính trong app)
@@ -613,7 +628,7 @@ model OrderStatusHistory {
   salesOrder      SalesOrder       @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
   changedBy       User?            @relation(fields: [changedById], references: [id])
 
-  @@map("order_status_history")
+  @@map("sales_order_status_histories")
 }
 
 // [Cải tiến #2] Thêm supplier_id để biết đơn mua từ NCC nào
@@ -676,14 +691,14 @@ model PurchaseOrderStatusHistory {
   purchaseOrderId BigInt           @map("purchase_order_id")
   fromStatus      POStatus?        @map("from_status")
   toStatus        POStatus         @map("to_status")
-  changedById     BigInt?          @map("changed_by_id")
+  changedById     BigInt?          @map("changed_by")
   changedAt       DateTime         @default(now()) @map("changed_at")
   notes           String?          @db.Text
 
   purchaseOrder   PurchaseOrder    @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   changedBy       User?            @relation(fields: [changedById], references: [id])
 
-  @@map("purchase_order_status_history")
+  @@map("purchase_order_status_histories")
 }
 
 model DeliveryTrip {
@@ -717,6 +732,7 @@ model DeliveryTrip {
   distributor    Distributor @relation(fields: [distributorId], references: [id])
   warehouse      Warehouse   @relation(fields: [warehouseId], references: [id])
   driver         User?       @relation(fields: [driverId], references: [id])
+  closedBy       User?       @relation("TripClosedBy", fields: [closedById], references: [id])
   supplier       Supplier?   @relation(fields: [supplierId], references: [id])
   
   salesOrders    SalesOrder[]
@@ -740,6 +756,7 @@ model InventoryAdjustment {
   approvedById    BigInt?        @map("approved_by")
   approvedAt      DateTime?      @map("approved_at")
   createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at")
 
   distributor    Distributor    @relation(fields: [distributorId], references: [id])
   warehouse      Warehouse      @relation(fields: [warehouseId], references: [id])
@@ -777,6 +794,7 @@ model PurchaseReturn {
   status        PORStatus   @default(DRAFT)
   expectedDate  DateTime?   @db.Date @map("expected_date")
   createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at")
 
   distributor   Distributor @relation(fields: [distributorId], references: [id])
   supplier      Supplier    @relation(fields: [supplierId], references: [id])
@@ -816,6 +834,7 @@ model StockTransfer {
   approvedById        BigInt?       @map("approved_by")
   approvedAt          DateTime?     @map("approved_at")
   createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at")
 
   fromDistributor     Distributor   @relation("TransferFromDistributor", fields: [fromDistributorId], references: [id])
   toDistributor       Distributor   @relation("TransferToDistributor", fields: [toDistributorId], references: [id])
@@ -860,6 +879,7 @@ model InventoryCount {
   notes         String?     @db.Text
   createdById   BigInt?     @map("created_by")
   createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at")
 
   distributor   Distributor @relation(fields: [distributorId], references: [id])
   warehouse     Warehouse   @relation(fields: [warehouseId], references: [id])
@@ -1261,7 +1281,7 @@ model Notification {
   receiverId  BigInt           @map("receiver_id")
   senderId    BigInt?          @map("sender_id")
   referenceId BigInt?          @map("reference_id")
-  refType     String?          @db.VarChar(50) @map("ref_type")
+  refType     String?          @db.VarChar(50) @map("reference_type")
   navigateTo  String?          @db.VarChar(255) @map("navigate_to")
   isRead      Boolean          @default(false) @map("is_read")
   readAt      DateTime?        @map("read_at")
@@ -1359,6 +1379,7 @@ model WarehouseZone {
   colsCount     Int         @default(6) @map("cols_count")
   sortOrder     Int         @default(0) @map("sort_order")
   createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at")
 
   warehouse   Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   palletSlots WarehousePalletSlot[]
@@ -1380,6 +1401,7 @@ model WarehousePalletSlot {
   maxCartons  Int      @default(60) @map("max_cartons")
   isLocked    Boolean  @default(false) @map("is_locked")
   createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
 
   warehouse        Warehouse           @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   zone             WarehouseZone       @relation(fields: [zoneId], references: [id], onDelete: Cascade)
@@ -1398,6 +1420,7 @@ model PalletSlotStock {
   palletSlotId BigInt   @map("pallet_slot_id")
   lotId        BigInt   @map("lot_id")
   quantity     Decimal  @db.Decimal(14, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   palletSlot WarehousePalletSlot @relation(fields: [palletSlotId], references: [id], onDelete: Cascade)
@@ -1427,6 +1450,7 @@ model SalesReturn {
   approvedById       BigInt?               @map("approved_by")
   approvedAt         DateTime?             @map("approved_at")
   createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at")
 
   distributor      Distributor       @relation(fields: [distributorId], references: [id])
   retailer         Retailer          @relation(fields: [retailerId], references: [id])
@@ -1472,6 +1496,7 @@ model StockReorderRule {
   maxStockQty      Decimal? @db.Decimal(14, 2) @map("max_stock_qty")
   reviewWindowDays Int      @default(30) @map("review_window_days")
   isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
   distributor Distributor @relation(fields: [distributorId], references: [id])

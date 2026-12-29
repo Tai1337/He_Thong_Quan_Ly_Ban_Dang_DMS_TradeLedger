@@ -56,12 +56,16 @@ export const normalizeAndValidateReceiveLines = (
 
   for (const row of rawItems) {
     const rawId = row.poItemId ?? row.itemId;
-    const receiveQty = Number(row.quantityReceivedNow ?? row.quantityReceived ?? 0);
+    const rawQty = row.quantityReceivedNow ?? row.quantityReceived ?? 0;
+    const receiveQty = Number(rawQty);
 
-    if (!receiveQty || receiveQty <= 0) continue;
+    if (!Number.isFinite(receiveQty) || receiveQty < 0) {
+      throw new BadRequestException({ error: 'Số lượng thực nhận không được nhỏ hơn 0' });
+    }
+    if (receiveQty === 0) continue;
 
-    if (!rawId) {
-      throw new BadRequestException({ error: 'Thiếu mã dòng sản phẩm (poItemId / itemId)' });
+    if (!rawId || !/^\d+$/.test(String(rawId).trim())) {
+      throw new BadRequestException({ error: 'Mã dòng sản phẩm (poItemId / itemId) không hợp lệ' });
     }
 
     const lineItem = poItemsMap.get(String(rawId));

@@ -27,7 +27,8 @@ import {
   approvePurchaseOrder,
   exportPurchaseOrdersExcel 
 } from '../../../services/api';
-import { getActiveDistributorId, isAdminUser } from '../../../utils/activeDistributor';
+import { getActiveDistributorId, getCurrentUser, isAdminUser } from '../../../utils/activeDistributor';
+import { hasPermission } from '../../../utils/authPermission';
 import CancelCloseModal from './CancelCloseModal';
 import PrintPurchaseOrderModal from './PrintPurchaseOrderModal';
 import { useNotification } from '../../../components/Common/NotificationContext';
@@ -48,7 +49,13 @@ const STATUS_LIST = [
 
 const PurchaseOrderList = () => {
   const { notify, confirm } = useNotification();
-  const isAdmin = isAdminUser();
+  const currentUser = getCurrentUser();
+  const isAdmin = isAdminUser(currentUser);
+  const canCreatePo = hasPermission(currentUser, 'purchase_orders:create');
+  const canSendPo = hasPermission(currentUser, 'purchase_orders:send') || canCreatePo;
+  const canCancelPo = hasPermission(currentUser, 'purchase_orders:cancel');
+  const canReceivePo = hasPermission(currentUser, 'purchase_orders:receive') || canCreatePo;
+  const canClosePo = hasPermission(currentUser, 'purchase_orders:discrepancy') || canCreatePo;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -236,14 +243,16 @@ const PurchaseOrderList = () => {
             <span>Xuất Excel</span>
           </button>
 
-          <button 
-            type="button" 
-            className="dms-btn dms-btn-steel"
-            onClick={() => navigate('/purchase/purchase-orders/create')}
-          >
-            <Plus size={15} />
-            <span>Lập Đơn đặt hàng mua</span>
-          </button>
+          {canCreatePo && (
+            <button 
+              type="button" 
+              className="dms-btn dms-btn-steel"
+              onClick={() => navigate('/purchase/purchase-orders/create')}
+            >
+              <Plus size={15} />
+              <span>Lập Đơn đặt hàng mua</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -627,30 +636,36 @@ const PurchaseOrderList = () => {
                           {/* Trạng thái Nháp (DRAFT) hoặc Bị từ chối (REJECTED) */}
                           {(po.status === 'DRAFT' || po.status === 'REJECTED') && (
                             <>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn"
-                                onClick={() => handleEditDraftOrder(po)}
-                                title={po.status === 'REJECTED' ? 'Chỉnh sửa để gửi duyệt lại' : 'Sửa đơn nháp'}
-                              >
-                                <Edit size={15} />
-                              </button>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn primary"
-                                onClick={() => handleQuickSend(po)}
-                                title="Gửi Admin duyệt đặt hàng"
-                              >
-                                <Send size={15} />
-                              </button>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn danger"
-                                onClick={() => handleOpenCancelModal(po)}
-                                title="Huỷ đơn"
-                              >
-                                <Ban size={15} />
-                              </button>
+                              {canCreatePo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn"
+                                  onClick={() => handleEditDraftOrder(po)}
+                                  title={po.status === 'REJECTED' ? 'Chỉnh sửa để gửi duyệt lại' : 'Sửa đơn nháp'}
+                                >
+                                  <Edit size={15} />
+                                </button>
+                              )}
+                              {canSendPo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn primary"
+                                  onClick={() => handleQuickSend(po)}
+                                  title="Gửi Admin duyệt đặt hàng"
+                                >
+                                  <Send size={15} />
+                                </button>
+                              )}
+                              {canCancelPo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn danger"
+                                  onClick={() => handleOpenCancelModal(po)}
+                                  title="Huỷ đơn"
+                                >
+                                  <Ban size={15} />
+                                </button>
+                              )}
                             </>
                           )}
 
@@ -678,60 +693,70 @@ const PurchaseOrderList = () => {
                                   </button>
                                 </>
                               )}
-                              <button
-                                type="button"
-                                className="action-icon-btn danger"
-                                onClick={() => handleOpenCancelModal(po)}
-                                title="Huỷ đơn"
-                              >
-                                <Ban size={15} />
-                              </button>
+                              {canCancelPo && (
+                                <button
+                                  type="button"
+                                  className="action-icon-btn danger"
+                                  onClick={() => handleOpenCancelModal(po)}
+                                  title="Huỷ đơn"
+                                >
+                                  <Ban size={15} />
+                                </button>
+                              )}
                             </>
                           )}
 
                           {/* Trạng thái Đã gửi NCC (WAITING_RECEIVE) */}
                           {po.status === 'WAITING_RECEIVE' && (
                             <>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn success"
-                                onClick={() => handleOpenReceiveModal(po)}
-                                title="Nhận hàng nhập kho"
-                              >
-                                <PackageCheck size={15} />
-                                <span>Nhận</span>
-                              </button>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn danger"
-                                onClick={() => handleOpenCancelModal(po)}
-                                title="Huỷ đơn"
-                              >
-                                <Ban size={15} />
-                              </button>
+                              {canReceivePo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn success"
+                                  onClick={() => handleOpenReceiveModal(po)}
+                                  title="Nhận hàng nhập kho"
+                                >
+                                  <PackageCheck size={15} />
+                                  <span>Nhận</span>
+                                </button>
+                              )}
+                              {canCancelPo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn danger"
+                                  onClick={() => handleOpenCancelModal(po)}
+                                  title="Huỷ đơn"
+                                >
+                                  <Ban size={15} />
+                                </button>
+                              )}
                             </>
                           )}
 
                           {/* Trạng thái Đã nhận một phần (PARTIALLY_RECEIVED) */}
                           {po.status === 'PARTIALLY_RECEIVED' && (
                             <>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn success"
-                                onClick={() => handleOpenReceiveModal(po)}
-                                title="Tiếp tục nhận đợt tiếp theo"
-                              >
-                                <PackageCheck size={15} />
-                                <span>Nhận tiếp</span>
-                              </button>
-                              <button 
-                                type="button" 
-                                className="action-icon-btn warning"
-                                onClick={() => handleOpenCloseModal(po)}
-                                title="Đóng đơn thiếu hàng"
-                              >
-                                <CheckSquare size={15} />
-                              </button>
+                              {canReceivePo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn success"
+                                  onClick={() => handleOpenReceiveModal(po)}
+                                  title="Tiếp tục nhận đợt tiếp theo"
+                                >
+                                  <PackageCheck size={15} />
+                                  <span>Nhận tiếp</span>
+                                </button>
+                              )}
+                              {canClosePo && (
+                                <button 
+                                  type="button" 
+                                  className="action-icon-btn warning"
+                                  onClick={() => handleOpenCloseModal(po)}
+                                  title="Đóng đơn thiếu hàng"
+                                >
+                                  <CheckSquare size={15} />
+                                </button>
+                              )}
                             </>
                           )}
                         </div>

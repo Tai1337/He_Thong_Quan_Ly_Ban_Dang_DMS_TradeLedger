@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   RotateCw,
-  MoreHorizontal,
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
@@ -140,15 +139,6 @@ const ProfitLossStatement = () => {
         <h1 className="pnl-page-title">Báo cáo Lãi Lỗ (P&L)</h1>
 
         <div className="pnl-header-actions">
-          <select
-            className="pnl-select-btn"
-            value={filters.periodicity}
-            onChange={(e) => setFilters((f) => ({ ...f, periodicity: e.target.value }))}
-          >
-            <option value="Theo Tháng">Theo Tháng</option>
-            <option value="Theo Quý">Theo Quý</option>
-          </select>
-
           <button type="button" className="pnl-select-btn" onClick={() => exportProfitLossExcel(filters)}>
             Xuất Excel
           </button>
@@ -161,10 +151,6 @@ const ProfitLossStatement = () => {
             disabled={loading}
           >
             <RotateCw size={15} className={loading ? 'pnl-spin' : ''} />
-          </button>
-
-          <button type="button" className="pnl-icon-btn" title="Tùy chọn khác">
-            <MoreHorizontal size={15} />
           </button>
         </div>
       </div>

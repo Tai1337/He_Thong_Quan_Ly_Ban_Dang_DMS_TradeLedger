@@ -3,6 +3,7 @@ export class QueryCountDto {
   warehouseId?: string;
   status?: string;
   countType?: string;
+  hasVariance?: string | boolean;
   search?: string;
   fromDate?: string;
   toDate?: string;

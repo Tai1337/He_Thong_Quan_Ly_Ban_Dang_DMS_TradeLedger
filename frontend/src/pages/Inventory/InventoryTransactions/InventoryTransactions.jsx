@@ -15,6 +15,7 @@ import {
   getWarehouses,
 } from '../../../services/api';
 import { getActiveDistributorId } from '../../../utils/activeDistributor';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './InventoryTransactions.css';
 
@@ -24,6 +25,7 @@ const REFERENCE_LABELS = {
   INVENTORY_COUNT: 'Cân đối kiểm kê',
   INVENTORY_ADJUSTMENT: 'Điều chỉnh kho',
   STOCK_TRANSFER: 'Điều chuyển kho',
+  SALES_RETURN: 'Đổi trả điểm bán',
   PURCHASE_RETURN: 'Trả hàng NCC',
 };
 
@@ -58,6 +60,10 @@ export default function InventoryTransactions() {
   const [activeDistributorId, setActiveDistributorId] = useState(() => getActiveDistributorId());
 
   const [selectedTxn, setSelectedTxn] = useState(null);
+  const closeTxnModal = useCallback(() => {
+    setSelectedTxn(null);
+  }, []);
+  useEscapeKey(Boolean(selectedTxn), closeTxnModal);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -325,6 +331,7 @@ export default function InventoryTransactions() {
               <option value="INVENTORY_COUNT">Cân đối kiểm kê</option>
               <option value="INVENTORY_ADJUSTMENT">Điều chỉnh kho</option>
               <option value="STOCK_TRANSFER">Điều chuyển kho</option>
+              <option value="SALES_RETURN">Đổi trả điểm bán</option>
               <option value="PURCHASE_RETURN">Trả hàng NCC</option>
             </select>
           </div>

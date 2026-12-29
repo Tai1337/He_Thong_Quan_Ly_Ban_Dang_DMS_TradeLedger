@@ -10,6 +10,16 @@ import {
 } from '../services/api';
 import { getActiveDistributorId } from '../utils/activeDistributor';
 
+const PO_STATUS_LABELS = {
+  DRAFT: 'Bản nháp',
+  PENDING_APPROVAL: 'Chờ Admin duyệt',
+  WAITING_RECEIVE: 'Đã duyệt — Chờ nhận hàng',
+  PARTIALLY_RECEIVED: 'Đã nhận một phần',
+  COMPLETED: 'Hoàn tất',
+  REJECTED: 'Không duyệt',
+  CANCELLED: 'Đã huỷ',
+};
+
 const getDefaultExpectedDate = (offsetDays = 3) => {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
@@ -73,7 +83,8 @@ export const usePurchaseOrderForm = ({ orderId = null, duplicateFromId = null })
           if (orderId) {
             setEditingOrder(po);
             if (po.status !== 'DRAFT' && po.status !== 'REJECTED') {
-              setError(`Đơn hàng ${po.poCode} đang ở trạng thái "${po.status}", chỉ cho phép chỉnh sửa khi còn Nháp (DRAFT) hoặc Bị từ chối (REJECTED).`);
+              const statusLabel = PO_STATUS_LABELS[po.status] || po.status;
+              setError(`Đơn hàng ${po.poCode} đang ở trạng thái "${statusLabel}", chỉ cho phép chỉnh sửa khi còn Bản nháp hoặc Bị từ chối.`);
             }
           }
 

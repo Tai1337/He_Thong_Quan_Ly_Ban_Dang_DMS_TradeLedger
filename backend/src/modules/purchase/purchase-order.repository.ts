@@ -1,6 +1,32 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { POStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import prisma from '../../prisma/prisma.client';
+
+const VALID_PO_STATUSES = new Set<string>(Object.values(POStatus));
+
+const parseBigIntId = (val: string | number | bigint, fieldName = 'id'): bigint => {
+  if (typeof val === 'bigint') {
+    if (val <= 0n) {
+      throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+    }
+    return val;
+  }
+  const str = String(val ?? '').trim();
+  if (!/^\d+$/.test(str) || BigInt(str) <= 0n) {
+    throw new BadRequestException({ error: `${fieldName} không hợp lệ` });
+  }
+  return BigInt(str);
+};
+
+const parseOptionalDate = (val: string | Date | undefined, fieldName: string): Date | undefined => {
+  if (val === undefined || val === null || val === '') return undefined;
+  const parsed = new Date(val);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new BadRequestException({ error: `${fieldName} không đúng định dạng ngày` });
+  }
+  return parsed;
+};
 
 export interface PurchaseOrderFilters {
   poCode?: string;
@@ -20,7 +46,7 @@ export const buildPOWhereClause = (distributorId?: string | number | bigint, fil
   const where: any = {};
 
   if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-    where.distributorId = BigInt(distributorId);
+    where.distributorId = parseBigIntId(distributorId, 'distributorId');
   }
 
   if (filters.poCode && filters.poCode.trim()) {
@@ -28,21 +54,34 @@ export const buildPOWhereClause = (distributorId?: string | number | bigint, fil
   }
 
   if (filters.supplierId) {
-    where.supplierId = BigInt(filters.supplierId);
+    where.supplierId = parseBigIntId(filters.supplierId, 'supplierId');
   }
 
   if (filters.warehouseId) {
-    where.warehouseId = BigInt(filters.warehouseId);
+    where.warehouseId = parseBigIntId(filters.warehouseId, 'warehouseId');
   }
 
   if (filters.status) {
     if (Array.isArray(filters.status)) {
-      where.status = { in: filters.status };
+      const cleaned = filters.status.map((s) => String(s).trim()).filter(Boolean);
+      for (const s of cleaned) {
+        if (!VALID_PO_STATUSES.has(s)) {
+          throw new BadRequestException({ error: `Trạng thái đơn đặt hàng mua không hợp lệ: ${s}` });
+        }
+      }
+      if (cleaned.length > 0) {
+        where.status = { in: cleaned };
+      }
     } else if (typeof filters.status === 'string') {
       const parts = filters.status
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
+      for (const s of parts) {
+        if (!VALID_PO_STATUSES.has(s)) {
+          throw new BadRequestException({ error: `Trạng thái đơn đặt hàng mua không hợp lệ: ${s}` });
+        }
+      }
       if (parts.length > 1) {
         where.status = { in: parts };
       } else if (parts.length === 1) {
@@ -53,15 +92,15 @@ export const buildPOWhereClause = (distributorId?: string | number | bigint, fil
 
   if (filters.dateFrom || filters.dateTo) {
     where.createdAt = {};
-    if (filters.dateFrom) {
-      const from = new Date(filters.dateFrom);
-      from.setHours(0, 0, 0, 0);
-      where.createdAt.gte = from;
+    const parsedFrom = parseOptionalDate(filters.dateFrom, 'dateFrom');
+    const parsedTo = parseOptionalDate(filters.dateTo, 'dateTo');
+    if (parsedFrom) {
+      parsedFrom.setHours(0, 0, 0, 0);
+      where.createdAt.gte = parsedFrom;
     }
-    if (filters.dateTo) {
-      const to = new Date(filters.dateTo);
-      to.setHours(23, 59, 59, 999);
-      where.createdAt.lte = to;
+    if (parsedTo) {
+      parsedTo.setHours(23, 59, 59, 999);
+      where.createdAt.lte = parsedTo;
     }
   }
 
@@ -77,8 +116,10 @@ export class PurchaseOrderRepository {
    */
   async findPurchaseOrders(distributorId?: string | number | bigint, filters: PurchaseOrderFilters = {}) {
     const where = buildPOWhereClause(distributorId, filters);
-    const page = parseInt(String(filters.page || 1), 10);
-    const limit = parseInt(String(filters.limit || 20), 10);
+    const rawPage = Number(filters.page ?? 1);
+    const rawLimit = Number(filters.limit ?? 20);
+    const page = Number.isFinite(rawPage) ? Math.max(1, Math.floor(rawPage)) : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.floor(rawLimit))) : 20;
     const skip = (page - 1) * limit;
 
     const [orders, total] = await Promise.all([
@@ -142,9 +183,9 @@ export class PurchaseOrderRepository {
    * Tìm chi tiết một đơn PO theo ID
    */
   async findPurchaseOrderById(id: string | number | bigint, distributorId?: string | number | bigint) {
-    const where: any = { id: BigInt(id) };
+    const where: any = { id: parseBigIntId(id, 'id') };
     if (distributorId && String(distributorId).toUpperCase() !== 'ALL') {
-      where.distributorId = BigInt(distributorId);
+      where.distributorId = parseBigIntId(distributorId, 'distributorId');
     }
 
     const order = await this.prisma.purchaseOrder.findFirst({
@@ -219,16 +260,17 @@ export class PurchaseOrderRepository {
     distributorId: string | number | bigint,
     warehouseId?: string | number | bigint,
   ) {
-    const distId = BigInt(distributorId || 1);
+    const isAll = !distributorId || String(distributorId).toUpperCase() === 'ALL';
+    const distFilter = isAll ? {} : { distributorId: parseBigIntId(distributorId, 'distributorId') };
 
     let targetWarehouse: any;
-    if (warehouseId) {
+    if (warehouseId !== undefined && warehouseId !== null && String(warehouseId).trim() !== '') {
       targetWarehouse = await this.prisma.warehouse.findFirst({
-        where: { id: BigInt(warehouseId), distributorId: distId },
+        where: { id: parseBigIntId(warehouseId, 'warehouseId'), ...distFilter },
       });
     } else {
       targetWarehouse = await this.prisma.warehouse.findFirst({
-        where: { distributorId: distId, status: true },
+        where: { ...distFilter, status: true },
         orderBy: { id: 'asc' },
       });
     }

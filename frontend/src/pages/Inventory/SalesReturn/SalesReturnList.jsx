@@ -17,6 +17,7 @@ import {
   rejectSalesReturn,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import SearchableSelect from '../../../components/Common/SearchableSelect';
 import './SalesReturnList.css';
@@ -48,6 +49,26 @@ export default function SalesReturnList({ user }) {
     qtySmall: '0',
     reason: '',
   });
+
+  const closeModal = useCallback(() => {
+    const holdingWh = warehouses.find((w) => w.type === 'HOLDING') || warehouses[0];
+    const salesWh = warehouses.find((w) => w.type === 'SALES') || warehouses[0];
+    setModalOpen(false);
+    setForm({
+      retailerId: retailers[0]?.id ? String(retailers[0].id) : '',
+      resolutionType: 'CREDIT_NOTE',
+      holdingWarehouseId: holdingWh?.id ? String(holdingWh.id) : '',
+      salesWarehouseId: salesWh?.id ? String(salesWh.id) : '',
+      productId: products[0]?.id ? String(products[0].id) : '',
+      lotNumber: '',
+      condition: 'DEFECTIVE',
+      qtyBig: '1',
+      qtySmall: '0',
+      reason: '',
+    });
+  }, [warehouses, retailers, products]);
+
+  useEscapeKey(modalOpen, closeModal);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -92,6 +113,16 @@ export default function SalesReturnList({ user }) {
       notify.error('Vui lòng chọn Đại lý, Sản phẩm và Kho cách ly tiếp nhận');
       return;
     }
+    if (form.resolutionType === 'EXCHANGE' && !form.salesWarehouseId) {
+      notify.error('Vui lòng chọn Kho bán xuất hàng đổi mới');
+      return;
+    }
+    const qtyBigNum = Number(form.qtyBig) || 0;
+    const qtySmallNum = Number(form.qtySmall) || 0;
+    if (qtyBigNum < 0 || qtySmallNum < 0 || (qtyBigNum <= 0 && qtySmallNum <= 0)) {
+      notify.error('Vui lòng nhập số lượng thu hồi (Chẵn hoặc Lẻ) lớn hơn 0');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await createSalesReturn({
@@ -105,13 +136,13 @@ export default function SalesReturnList({ user }) {
             productId: form.productId,
             lotNumber: form.lotNumber || `RET-${Date.now().toString().slice(-5)}`,
             condition: form.condition,
-            qtyBig: Number(form.qtyBig) || 0,
-            qtySmall: Number(form.qtySmall) || 0,
+            qtyBig: qtyBigNum,
+            qtySmall: qtySmallNum,
           },
         ],
       });
       notify.success(res.message || 'Đã tạo phiếu đổi trả điểm bán');
-      setModalOpen(false);
+      closeModal();
       await loadData();
     } catch (err) {
       notify.error(err.message || 'Không thể tạo phiếu đổi trả');
@@ -249,13 +280,13 @@ export default function SalesReturnList({ user }) {
       </DmsSectionPanel>
 
       {modalOpen && (
-        <div className="sr-modal-overlay" onClick={() => setModalOpen(false)}>
+        <div className="sr-modal-overlay" onClick={closeModal}>
           <div className="sr-modal" onClick={(e) => e.stopPropagation()}>
             <div className="sr-modal-head">
               <h3>
                 <RotateCcw size={16} /> Lập Phiếu Thu Hồi / Đổi Trả Điểm Bán
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)}>
+              <button type="button" onClick={closeModal}>
                 <X size={18} />
               </button>
             </div>
@@ -302,8 +333,19 @@ export default function SalesReturnList({ user }) {
                   </select>
                 </label>
 
-                {form.resolutionType === 'EXCHANGE' ? (
-                  <label className="sr-field">
+                <label className="sr-field">
+                  <span>Tình trạng hàng thu hồi</span>
+                  <select
+                    value={form.condition}
+                    onChange={(e) => setForm((p) => ({ ...p, condition: e.target.value }))}
+                  >
+                    <option value="DEFECTIVE">Rách vỡ / Hư hỏng (DEFECTIVE)</option>
+                    <option value="EXPIRED">Quá hạn sử dụng (EXPIRED)</option>
+                  </select>
+                </label>
+
+                {form.resolutionType === 'EXCHANGE' && (
+                  <label className="sr-field sr-span-2">
                     <span>Kho bán xuất hàng đổi mới *</span>
                     <select
                       value={form.salesWarehouseId}
@@ -316,17 +358,6 @@ export default function SalesReturnList({ user }) {
                             [{w.code}] {w.name}
                           </option>
                         ))}
-                    </select>
-                  </label>
-                ) : (
-                  <label className="sr-field">
-                    <span>Tình trạng hàng thu hồi</span>
-                    <select
-                      value={form.condition}
-                      onChange={(e) => setForm((p) => ({ ...p, condition: e.target.value }))}
-                    >
-                      <option value="DEFECTIVE">Rách vỡ / Hư hỏng (DEFECTIVE)</option>
-                      <option value="EXPIRED">Quá hạn sử dụng (EXPIRED)</option>
                     </select>
                   </label>
                 )}
@@ -392,7 +423,7 @@ export default function SalesReturnList({ user }) {
                 </label>
               </div>
               <div className="sr-modal-foot">
-                <button type="button" className="dms-btn dms-btn-outline" onClick={() => setModalOpen(false)}>
+                <button type="button" className="dms-btn dms-btn-outline" onClick={closeModal}>
                   Hủy
                 </button>
                 <button type="submit" className="dms-btn dms-btn-steel" disabled={submitting}>

@@ -19,15 +19,22 @@ import {
   triggerExpiryScan,
 } from '../../../services/api';
 import { useNotification } from '../../../components/Common/NotificationContext';
+import { getCurrentUser } from '../../../utils/activeDistributor';
 import DmsSectionPanel from '../../../components/DmsUi/DmsSectionPanel';
 import './ExpiryManagement.css';
+
+const WMS_WRITE_ROLES = ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_KEEPER'];
 
 const formatMoney = (v) =>
   `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Number(v) || 0)} đ`;
 
-export default function ExpiryManagement() {
+export default function ExpiryManagement({ user }) {
   const { notify } = useNotification();
   const [searchParams] = useSearchParams();
+  const currentUser = user || getCurrentUser();
+  const canManageExpiry = WMS_WRITE_ROLES.includes(
+    String(currentUser?.roleCode || '').toUpperCase(),
+  );
 
   const [warehouses, setWarehouses] = useState([]);
   const [warehouseId, setWarehouseId] = useState('');
@@ -90,15 +97,17 @@ export default function ExpiryManagement() {
           <Link to="/promotions" className="dms-btn dms-btn-outline">
             <Gift size={14} /> Tạo KM Đẩy Hàng
           </Link>
-          <button
-            type="button"
-            className="dms-btn dms-btn-steel"
-            onClick={handleManualScan}
-            disabled={scanning}
-          >
-            <RefreshCw size={14} className={scanning ? 'exp-spin' : ''} />
-            <span>{scanning ? 'Đang quét...' : 'Quét Hết Hạn Ngay'}</span>
-          </button>
+          {canManageExpiry && (
+            <button
+              type="button"
+              className="dms-btn dms-btn-steel"
+              onClick={handleManualScan}
+              disabled={scanning}
+            >
+              <RefreshCw size={14} className={scanning ? 'exp-spin' : ''} />
+              <span>{scanning ? 'Đang quét...' : 'Quét Hết Hạn Ngay'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -222,7 +231,7 @@ export default function ExpiryManagement() {
                   <th>Trạng thái</th>
                   <th className="text-right">Tồn (Chẵn + Lẻ)</th>
                   <th className="text-right">Giá trị tồn</th>
-                  <th className="text-center">Xử lý nhanh</th>
+                  {canManageExpiry && <th className="text-center">Xử lý nhanh</th>}
                 </tr>
               </thead>
               <tbody>
@@ -259,24 +268,26 @@ export default function ExpiryManagement() {
                       {row.qtySmall > 0 ? ` + ${row.qtySmall} ${row.retailUnit}` : ''}
                     </td>
                     <td className="text-right">{formatMoney(row.estimatedValue)}</td>
-                    <td className="text-center">
-                      <div className="exp-row-actions">
-                        <Link
-                          to={`/inventory/adjustments?warehouseId=${row.warehouseId}&lotId=${row.id}`}
-                          className="exp-act-btn"
-                          title="Tách trạng thái / Lập phiếu xuất hủy"
-                        >
-                          <SlidersHorizontal size={12} /> Điều chỉnh
-                        </Link>
-                        <Link
-                          to={`/inventory/transfers?fromWarehouseId=${row.warehouseId}&lotId=${row.id}`}
-                          className="exp-act-btn"
-                          title="Chuyển sang kho cách ly / vị trí khác"
-                        >
-                          <ArrowRightLeft size={12} /> Chuyển kho
-                        </Link>
-                      </div>
-                    </td>
+                    {canManageExpiry && (
+                      <td className="text-center">
+                        <div className="exp-row-actions">
+                          <Link
+                            to={`/inventory/adjustments?warehouseId=${row.warehouseId}&lotId=${row.id}`}
+                            className="exp-act-btn"
+                            title="Tách trạng thái / Lập phiếu xuất hủy"
+                          >
+                            <SlidersHorizontal size={12} /> Điều chỉnh
+                          </Link>
+                          <Link
+                            to={`/inventory/transfers?fromWarehouseId=${row.warehouseId}&lotId=${row.id}`}
+                            className="exp-act-btn"
+                            title="Chuyển sang kho cách ly / vị trí khác"
+                          >
+                            <ArrowRightLeft size={12} /> Chuyển kho
+                          </Link>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

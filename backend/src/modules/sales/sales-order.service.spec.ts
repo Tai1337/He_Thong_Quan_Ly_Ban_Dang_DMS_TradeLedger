@@ -1,3 +1,4 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SalesOrderService } from './sales-order.service';
 import { SalesOrderRepository } from './sales-order.repository';
@@ -132,6 +133,37 @@ describe('SalesOrderService (full lifecycle)', () => {
       const shortage = await service.getSalesOrdersWithKPIs(1, { stockFilter: 'shortage' } as any);
       expect(shortage.data).toHaveLength(1);
       expect(shortage.data[0].id).toBe('2');
+    });
+
+    it('uses bulk stock lookup and SQL unclosed summary when repository provides them', async () => {
+      repo.getBulkAvailableStock = jest.fn().mockResolvedValue(new Map([['2_100', 5]]));
+      repo.getUnclosedOrdersSummary = jest.fn().mockResolvedValue({ count: 3, amount: 750000 });
+      repo.findSalesOrdersByDistributor.mockResolvedValue({
+        total: 1,
+        orders: [
+          {
+            id: 1n,
+            orderCode: 'SO-BULK',
+            retailerId: 10n,
+            warehouseId: 2n,
+            status: 'PENDING',
+            orderType: 'IMMEDIATE',
+            createdAt: new Date('2026-03-01'),
+            items: [
+              { productId: 100n, quantity: 4, unitPrice: 10000, discountAmount: 0, isPromotion: false },
+              { productId: 100n, quantity: 2, unitPrice: 0, discountAmount: 0, isPromotion: true },
+            ],
+          },
+        ],
+      });
+
+      const res = await service.getSalesOrdersWithKPIs(1, { page: 1, limit: 10 } as any);
+      expect(repo.getBulkAvailableStock).toHaveBeenCalledTimes(1);
+      expect(repo.getTotalAvailableStock).not.toHaveBeenCalled();
+      expect(repo.getUnclosedOrdersSummary).toHaveBeenCalledWith(1);
+      expect(res.data[0].isShortage).toBe(true);
+      expect(res.kpis.unclosedOrdersCount).toBe(3);
+      expect(res.kpis.unclosedOrdersAmount).toBe(750000);
     });
 
     it('formats full order detail with allocations, deliveryTrip, and statusHistory', async () => {
@@ -347,6 +379,24 @@ describe('SalesOrderService (full lifecycle)', () => {
       await expect(service.createNewSalesOrder({ warehouseId: 1, items: [] } as any, 1)).rejects.toThrow('khách hàng');
       await expect(service.createNewSalesOrder({ retailerId: 1, items: [] } as any, 1)).rejects.toThrow('kho xuất');
       await expect(service.createNewSalesOrder({ retailerId: 1, warehouseId: 1, items: [] } as any, 1)).rejects.toThrow('1 sản phẩm');
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 'abc', items: [{ productId: 10, quantity: 1, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 1, items: [{ productId: 10, quantity: 0, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createNewSalesOrder(
+          { retailerId: 1, warehouseId: 1, items: [{ productId: 10, quantity: -2, unitPrice: 1000 }] } as any,
+          1,
+        ),
+      ).rejects.toThrow(BadRequestException);
 
       prisma.salesOrder.create.mockResolvedValueOnce({
         id: 77n,
@@ -505,6 +555,9 @@ describe('SalesOrderService (full lifecycle)', () => {
       repo.getTotalAvailableStock.mockResolvedValue(50);
       const meta = await service.getSalesOrderMetadata(1);
       expect(meta.products[0].availableStock).toBe(50);
+
+      repo.findSalesOrderById.mockResolvedValueOnce(null);
+      await expect(service.getOrderDetail(999, 1)).rejects.toThrow(NotFoundException);
 
       repo.getSalesSummaryAnalytics.mockResolvedValue({
         statusCounts: [{ status: 'PAID', _count: { id: 5 } }],

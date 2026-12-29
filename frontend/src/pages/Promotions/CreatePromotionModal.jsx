@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { X, Gift, Percent, Package, Tag, Plus, Trash2, Search, AlertCircle } from 'lucide-react';
 import { getProducts, getDistributors, createPromotion, updatePromotion } from '../../services/api';
 import { useNotification } from '../../components/Common/NotificationContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { getCurrentUser } from '../../utils/activeDistributor';
 import './CreatePromotionModal.css';
 
@@ -187,6 +188,8 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
       return sum + Number(prod?.basePrice || 0) * Math.max(1, Number(ci.quantity) || 1);
     }, 0);
   }, [comboItems, products]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -504,7 +507,7 @@ export default function CreatePromotionModal({ isOpen, onClose, onSuccess, initi
                       type="number"
                       min="0.1"
                       max="100"
-                      step="0.5"
+                      step="0.1"
                       className="form-input"
                       value={discountPercentItem}
                       onChange={(e) => setDiscountPercentItem(e.target.value)}

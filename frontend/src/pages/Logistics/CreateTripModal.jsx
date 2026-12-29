@@ -16,6 +16,7 @@ import {
   createDeliveryTrip, 
   dispatchOrdersToTrip 
 } from '../../services/api';
+import { getActiveDistributorId } from '../../utils/activeDistributor';
 import './CreateTripModal.css';
 
 export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrderIds = [] }) {
@@ -50,9 +51,10 @@ export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrd
   const loadData = useCallback(async (date) => {
     setLoadingDrivers(true);
     try {
+      const activeDistId = getActiveDistributorId();
       const [whs, driverList] = await Promise.all([
-        getWarehouses(1),
-        getDriverAvailability(1, date)
+        getWarehouses(activeDistId),
+        getDriverAvailability(activeDistId, date)
       ]);
       setWarehouses(whs || []);
       setDrivers(driverList || []);
@@ -87,6 +89,22 @@ export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrd
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Đóng modal bằng phím Escape
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        if (isDriverDropdownOpen) {
+          setIsDriverDropdownOpen(false);
+        } else {
+          onClose();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, isDriverDropdownOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -149,8 +167,14 @@ export default function CreateTripModal({ isOpen, onClose, onSuccess, initialOrd
 
     setLoading(true);
     try {
+      const selectedWarehouse = warehouses.find(
+        w => String(w.id) === String(formData.warehouseId)
+      );
+      const distributorId =
+        selectedWarehouse?.distributorId ||
+        getActiveDistributorId(undefined, { allowAll: false });
       const res = await createDeliveryTrip({
-        distributorId: 1,
+        ...(distributorId ? { distributorId } : {}),
         warehouseId: formData.warehouseId,
         driverId: formData.driverId || null,
         licensePlate: formData.licensePlate.trim(),

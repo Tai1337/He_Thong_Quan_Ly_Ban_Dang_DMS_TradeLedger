@@ -6,6 +6,8 @@ import './DmsSectionPanel.css';
  */
 export default function DmsSectionPanel({
   title,
+  subtitle,
+  badge,
   count,
   actions,
   children,
@@ -15,16 +17,20 @@ export default function DmsSectionPanel({
   return (
     <section className={`dms-section-panel ${className}`.trim()}>
       <div className="dms-section-bar">
-        <div className="dms-section-tab">
-          <span className="dms-section-tab-text">
-            {title}
-            {count !== undefined && count !== null ? ` (${count})` : ''}
-          </span>
+        <div className="dms-section-tab-group">
+          <div className="dms-section-tab">
+            <span className="dms-section-tab-text">
+              {title}
+              {count !== undefined && count !== null ? ` (${count})` : ''}
+            </span>
+          </div>
+          {badge && <div className="dms-section-badge">{badge}</div>}
         </div>
         {actions && <div className="dms-section-actions">{actions}</div>}
       </div>
 
       <div className={`dms-section-body ${noPadding ? 'no-padding' : ''}`.trim()}>
+        {subtitle && <p className="dms-section-subtitle">{subtitle}</p>}
         {children}
       </div>
     </section>

@@ -30,6 +30,16 @@ const formatCurrency = (val) => new Intl.NumberFormat('vi-VN').format(Math.round
 
 const LOW_STOCK_THRESHOLD = 20;
 
+const PO_STATUS_LABELS = {
+  DRAFT: 'Bản nháp',
+  PENDING_APPROVAL: 'Chờ Admin duyệt',
+  WAITING_RECEIVE: 'Đã duyệt — Chờ nhận hàng',
+  PARTIALLY_RECEIVED: 'Đã nhận một phần',
+  COMPLETED: 'Hoàn tất',
+  REJECTED: 'Không duyệt',
+  CANCELLED: 'Đã huỷ',
+};
+
 const PurchaseOrderFormPage = ({ mode = 'create' }) => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -274,7 +284,9 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
                     : 'Lập Đơn đặt hàng mua (PO)'}
               </h1>
               <span className="po-form-status-pill">
-                {editingOrder?.status === 'DRAFT' || !isEditMode ? 'Bản nháp (DRAFT)' : editingOrder?.status}
+                {editingOrder?.status === 'DRAFT' || !isEditMode
+                  ? 'Bản nháp'
+                  : PO_STATUS_LABELS[editingOrder?.status] || editingOrder?.status}
               </span>
             </div>
             <p className="po-form-subtitle">
@@ -827,10 +839,10 @@ const PurchaseOrderFormPage = ({ mode = 'create' }) => {
             <div className="po-inbound-callout">
               <Truck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong>Tự động điều phối chuyến nhập kho</strong>
+                <strong>Tự động điều phối chuyến nhập kho (Duyệt 2 cấp)</strong>
                 <p>
-                  Khi bấm <em>Lưu & Gửi NCC</em>, hệ thống sẽ lập ngay một chuyến xe{' '}
-                  <code>INBOUND</code> (dự kiến về kho ngày{' '}
+                  Khi gửi đơn, PO sẽ chuyển sang trạng thái <em>Chờ Admin duyệt</em>. Sau khi Công ty chủ
+                  quản phê duyệt, hệ thống sẽ lập chuyến xe <code>INBOUND</code> (dự kiến về kho ngày{' '}
                   <strong>{expectedDate ? new Date(expectedDate).toLocaleDateString('vi-VN') : 'D+3'}</strong>) để
                   thủ kho tiếp nhận tại phân hệ Nhập kho mua hàng.
                 </p>

@@ -271,7 +271,7 @@ export class InventoryAdjustmentService {
         body: `Loại ${typeLabel} tại ${warehouse.name}. Lý do: ${reason}`,
         senderId: createdById,
         referenceId: created.id,
-        refType: 'inventory_adjustment',
+        refType: 'INVENTORY_ADJUSTMENT',
         navigateTo: '/inventory/adjustments',
       });
     }
@@ -459,7 +459,7 @@ export class InventoryAdjustmentService {
           body: `Tồn kho và sổ cái giao dịch đã được cập nhật theo phiếu ${result.adjustmentCode}.`,
           senderId: approvedById,
           referenceId: result.id,
-          refType: 'inventory_adjustment',
+          refType: 'INVENTORY_ADJUSTMENT',
           navigateTo: '/inventory/adjustments',
         },
       );
@@ -505,7 +505,7 @@ export class InventoryAdjustmentService {
           body: `Lý do: ${trimmed}`,
           senderId: user?.id || null,
           referenceId: updated.id,
-          refType: 'inventory_adjustment',
+          refType: 'INVENTORY_ADJUSTMENT',
           navigateTo: '/inventory/adjustments',
         },
       );

@@ -22,6 +22,12 @@ import { useNotification } from '../../../components/Common/NotificationContext'
 import { printInventoryCount } from '../../../utils/printInventoryCount';
 import './WarehouseStocktakeDetail.css';
 
+const COUNT_TYPE_LABELS = {
+  MONTHLY: 'Định kỳ tháng',
+  BY_SKU: 'Đột xuất theo SKU',
+  CYCLE: 'Luân phiên theo Khu',
+};
+
 const PRESET_REASONS = [
   'Hư hỏng / Bể vỡ trong kho',
   'Hàng hết hạn sử dụng bị tiêu hủy',
@@ -120,6 +126,7 @@ const WarehouseStocktakeDetail = ({ user }) => {
 
   const handleActualQtyChange = (lotId, rawVal) => {
     if (!canEdit) return;
+    const isBlindMasked = Boolean(count?.blindMasked);
     setItemsData((prev) =>
       prev.map((item) => {
         if (item.lotId !== lotId) return item;
@@ -128,11 +135,14 @@ const WarehouseStocktakeDetail = ({ user }) => {
         }
         const parsed = parseFloat(rawVal);
         if (isNaN(parsed) || parsed < 0) return item;
-        const sys = parseQty(item.systemQuantity);
+        const variance =
+          isBlindMasked || item.systemQuantity === null
+            ? null
+            : parsed - parseQty(item.systemQuantity);
         return {
           ...item,
           actualQuantity: parsed,
-          variance: parsed - sys,
+          variance,
         };
       }),
     );
@@ -373,7 +383,7 @@ const WarehouseStocktakeDetail = ({ user }) => {
           </div>
           <div>
             <span>Hình thức:</span>{' '}
-            <strong>{count.countType === 'MONTHLY' ? 'Định kỳ tháng' : 'Đột xuất theo SKU'}</strong>
+            <strong>{COUNT_TYPE_LABELS[count.countType] || 'Đột xuất theo SKU'}</strong>
           </div>
           <div>
             <span>Ngày tạo:</span>{' '}

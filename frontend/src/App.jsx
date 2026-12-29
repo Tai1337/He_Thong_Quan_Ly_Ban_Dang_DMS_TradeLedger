@@ -467,6 +467,12 @@ function App() {
               element={guard(<CustomerApprovals />, { allowedRoles: ['ADMIN'] })}
             />
 
+            {/* Trung tâm Thông báo dùng chung cho mọi tài khoản đã đăng nhập */}
+            <Route
+              path="/notifications"
+              element={guard(<WarehouseNotifications user={user} />)}
+            />
+
             {/* Không gian Thủ kho (WAREHOUSE_KEEPER & ADMIN) */}
             <Route
               path="/warehouse"
