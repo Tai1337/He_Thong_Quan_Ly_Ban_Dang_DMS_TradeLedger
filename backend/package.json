@@ -12,7 +12,6 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
-    "dev:legacy": "node --watch server/index.js",
     "seed": "prisma db seed",
     "db:push": "prisma db push",
     "generate": "prisma generate"

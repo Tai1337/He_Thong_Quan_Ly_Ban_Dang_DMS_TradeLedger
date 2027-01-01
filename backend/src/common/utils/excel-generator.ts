@@ -7,8 +7,8 @@ export const generateExcelBuffer = async (data: any[], config: any, metaData: Re
 
   const candidates = [
     path.resolve(process.cwd(), 'templates', templateFile),
-    path.resolve(process.cwd(), 'src', 'templates', templateFile),
     path.resolve(__dirname, '../../templates', templateFile),
+    path.resolve(__dirname, '../../../templates', templateFile),
   ];
   const templatePath = candidates.find((p) => fs.existsSync(p)) || candidates[0];
   const workbook = new ExcelJS.Workbook();

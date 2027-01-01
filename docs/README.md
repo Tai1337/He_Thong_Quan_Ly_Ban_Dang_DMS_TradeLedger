@@ -34,40 +34,45 @@ dms-tradeledger-monorepo/
 ├── pnpm-workspace.yaml          # Khai báo 2 workspace: backend, frontend
 ├── backend/
 │   ├── prisma/
-│   │   ├── schema.prisma        # 49 models, 20 enums (MySQL)
+│   │   ├── schema.prisma        # 57 models, 25 enums (MySQL)
+│   │   ├── sync-schema-names.mjs # Đồng bộ tên bảng/cột an toàn trước prisma db push
 │   │   ├── seed.js              # Dữ liệu mẫu cơ bản
-│   │   ├── seed-roles-permissions.js # Ma trận Role - Permission
-│   │   └── seed-demo-rich.js    # Dữ liệu demo đầy đủ
-│   ├── src/                     # Backend chính (NestJS 11 + TypeScript)
-│   │   ├── main.ts              # Bootstrap Express + cookieParser + CORS + prefix /api (port 3001)
-│   │   ├── app.module.ts        # Root module + APP_GUARD / APP_INTERCEPTOR / APP_FILTER
-│   │   ├── common/              # Decorators, Guards, BigIntInterceptor, HttpExceptionFilter, ExcelGenerator
-│   │   ├── config/reports/      # Cấu hình báo cáo (rpt083.config.ts)
-│   │   ├── events/              # Socket.IO WebSocket Gateway (EventsGateway)
-│   │   ├── prisma/              # PrismaModule, PrismaService, prisma.client.ts
-│   │   ├── templates/           # File Excel mẫu (template_rpt083.xlsx)
-│   │   └── modules/             # 11 feature modules nghiệp vụ
-│   │       ├── auth/            # Đăng nhập, JWT, Refresh Rotation, RBAC, Users, Distributors
-│   │       ├── catalog/         # Danh mục Master Data & Hàng mẫu [S]
-│   │       ├── delivery/        # Chuyến giao hàng Outbound, điều phối, giao hàng, COD
-│   │       ├── inventory/       # RPT083 tồn kho theo lô, sổ giao dịch, Kiểm kê (Stocktake)
-│   │       ├── invoice/         # Hóa đơn & thu tiền công nợ (AR)
-│   │       ├── notification/    # Thông báo DB + đẩy real-time qua EventsGateway
-│   │       ├── promotion/       # 4 loại khuyến mãi, Evaluation Engine, Công văn, Claim bù trừ PO
-│   │       ├── purchase/        # Đơn mua hàng (PO) & Nhập kho chuyến xe D+3 (Inbound)
-│   │       ├── report/          # RPT005/006/057/061, P&L, Gantt, AR Aging, Cash Flow, Performance
-│   │       ├── sales/           # Đơn bán hàng (SO), giữ chỗ FEFO, lịch sử trạng thái
-│   │       ├── sales-route/     # Tuyến bán hàng tuần của NVBH (MCP)
-│   │       └── shop/            # Cổng bán hàng trực tuyến (/shop)
-│   └── server/                  # Backend legacy Express JS (chạy qua `dev:legacy`, giữ để tham khảo/tương thích)
+│   │   ├── seed-roles-permissions.js # Ma trận 5 Roles × 38 Permissions
+│   │   └── seed-demo-rich.js    # Dữ liệu demo đa NPP đầy đủ
+│   ├── templates/               # File Excel mẫu (template_rpt083.xlsx)
+│   └── src/                     # Backend chính (NestJS 11 + TypeScript)
+│       ├── main.ts              # Bootstrap Express + cookieParser + CORS + prefix /api (port 3001)
+│       ├── app.module.ts        # Root module + APP_GUARD / APP_INTERCEPTOR / APP_FILTER
+│       ├── common/              # Decorators, Guards, BigIntInterceptor, HttpLoggingInterceptor, HttpExceptionFilter, ExcelGenerator
+│       ├── config/reports/      # Cấu hình báo cáo (rpt083.config.ts)
+│       ├── events/              # Socket.IO WebSocket Gateway (EventsGateway)
+│       ├── prisma/              # PrismaModule, PrismaService, prisma.client.ts
+│       └── modules/             # 16 feature modules nghiệp vụ (20 controllers)
+│           ├── auth/            # Đăng nhập, JWT, Refresh Rotation, RBAC, Users, Distributors
+│           ├── catalog/         # Danh mục Master Data & Hàng mẫu [S]
+│           ├── delivery/        # Chuyến giao hàng Outbound, điều phối CVRP/TSP, giao hàng, COD
+│           ├── health/          # Health Check (/api/health — @nestjs/terminus)
+│           ├── inventory/       # RPT083 tồn kho theo lô, WMS 2D Pallet, Sổ giao dịch, Kiểm kê 2 cấp
+│           ├── invoice/         # Hóa đơn & thu tiền công nợ (AR)
+│           ├── media/           # Upload/quản lý ảnh Cloudinary
+│           ├── monitoring/      # Cron giám sát 5 phút & cảnh báo Email SMTP (Nodemailer)
+│           ├── notification/    # Thông báo DB + đẩy real-time qua EventsGateway
+│           ├── payment/         # Adapter COD & VietQR (Webhook SePay/PayOS & Sandbox)
+│           ├── promotion/       # 4 loại khuyến mãi, Evaluation Engine, Công văn, Claim bù trừ PO
+│           ├── purchase/        # Đơn mua hàng (PO duyệt 2 cấp) & Nhập kho chuyến xe D+3 (Inbound)
+│           ├── report/          # RPT005/006/057/061, P&L, Gantt, AR Aging, Cash Flow, Performance
+│           ├── sales/           # Đơn bán hàng (SO), giữ chỗ FEFO, lịch sử trạng thái
+│           ├── sales-route/     # Tuyến bán hàng tuần của NVBH (MCP)
+│           └── shop/            # Cổng bán hàng trực tuyến B2C/B2B (/shop)
+├── vrp-engine/                  # Microservice tối ưu tuyến (Python FastAPI + Google OR-Tools :8001)
 └── frontend/
     └── src/
         ├── App.jsx              # BrowserRouter, Routes, RealtimeSocketBridge (Socket.IO)
         ├── services/api.js      # Toàn bộ HTTP fetch tới Backend (/api/*)
-        ├── hooks/               # 6 Custom Hooks quản lý state & fetching theo domain
+        ├── hooks/               # 9 Custom Hooks quản lý state & fetching theo domain
         ├── utils/               # activeDistributor, authPermission, chartFormatters, printInventoryCount
         ├── components/          # Layout (DmsTopNav), Common (NotificationProvider, ProtectedRoute), shared, ui, DmsUi, Map, Charts
-        └── pages/               # 15 nhóm trang nghiệp vụ + Web Shop Portal
+        └── pages/               # 77 tệp màn hình/modal thuộc 15 nhóm nghiệp vụ + Web Shop Portal
 ```
 
 ---
@@ -75,12 +80,13 @@ dms-tradeledger-monorepo/
 ## 4. Cách chạy dự án (từ `package.json`)
 
 ```bash
-# Chạy đồng thời Backend (NestJS watch) và Frontend (Vite)
+# Chạy đồng thời Backend (:3001), Frontend (:5173) và VRP Engine (:8001)
 pnpm dev
 
 # Chạy riêng từng phần
 pnpm dev:backend     # NestJS backend tại http://localhost:3001/api
 pnpm dev:frontend    # React SPA tại Vite dev server (mặc định http://localhost:5173)
+pnpm dev:vrp         # Python FastAPI VRP Engine tại http://localhost:8001
 
 # Database Prisma
 pnpm db:generate     # Generate Prisma Client
@@ -88,4 +94,4 @@ pnpm db:push         # Đồng bộ schema.prisma lên MySQL
 pnpm db:seed         # Chạy prisma/seed.js
 ```
 
-> **Lưu ý về tài liệu cũ:** Các file cũ ở thư mục gốc (`overview_database_schema.md`) hoặc trong `.agents/skills/` có đề cập tới Express `server/` hoặc số lượng 27/39 bảng — đó là giai đoạn trước khi codebase được nâng cấp lên **NestJS 11 + TypeScript** (`backend/src/`) và mở rộng lên **49 models / 20 enums** trong `backend/prisma/schema.prisma`. Bộ tài liệu trong `docs/` này được đối chiếu trực tiếp từ mã nguồn hiện tại.
+> **Lưu ý cập nhật:** Các tài liệu chi tiết `01`–`05` trong thư mục `docs/` được biên soạn ở giai đoạn 49 models / 12 modules trước khi bổ sung thêm WMS 2D Pallet, Payment VietQR, Media Cloudinary, Health và Monitoring Email SMTP. Để xem số liệu tổng hợp và dẫn chứng mới nhất (57 models, 25 enums, 16 modules, 20 controllers, 15 Jest suites / 87 tests), vui lòng xem trực tiếp [`README.md`](../README.md) ở thư mục gốc.

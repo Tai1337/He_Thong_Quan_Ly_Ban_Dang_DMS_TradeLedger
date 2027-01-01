@@ -38,7 +38,6 @@ RUN pnpm install --prod --frozen-lockfile --filter dms-npp-backend...
 COPY --from=builder /app/backend/prisma ./backend/prisma
 COPY --from=builder /app/backend/dist ./backend/dist
 COPY --from=builder /app/backend/templates ./backend/templates
-COPY --from=builder /app/backend/*.xlsx ./backend/
 RUN pnpm --filter dms-npp-backend exec prisma generate
 
 WORKDIR /app/backend

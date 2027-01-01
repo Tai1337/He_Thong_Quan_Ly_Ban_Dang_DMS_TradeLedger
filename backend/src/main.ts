@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
@@ -5,6 +6,7 @@ import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
@@ -26,7 +28,7 @@ async function bootstrap() {
 
   const PORT = process.env.PORT || 3001;
   await app.listen(PORT);
-  console.log(`NestJS Backend Server đang chạy tại http://localhost:${PORT}/api`);
+  logger.log(`NestJS Backend Server đang chạy tại http://localhost:${PORT}/api`);
 }
 
 bootstrap();
