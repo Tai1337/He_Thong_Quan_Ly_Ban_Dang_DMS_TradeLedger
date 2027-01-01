@@ -358,28 +358,3 @@
     transform: translateX(4px);
   }
 }
-
-.demo-credentials {
-  margin-top: 24px;
-  padding: 10px 14px;
-  background-color: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: var(--radius-md, 6px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.demo-label {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.demo-credentials code {
-  font-size: 12px;
-  font-weight: 600;
-  color: #1e293b;
-  background-color: #e2e8f0;
-  padding: 2px 6px;
-  border-radius: 4px;
-}

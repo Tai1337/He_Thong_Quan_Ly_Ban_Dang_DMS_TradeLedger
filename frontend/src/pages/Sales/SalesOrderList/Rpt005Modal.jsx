@@ -245,7 +245,7 @@ const Rpt005Modal = ({ isOpen, onClose, appliedFilters = {}, onOrderUpdated }) =
                       <td>
                         <code>{row.sku}</code>
                       </td>
-                      <td style={{ maxWidth: '220px' }}>{row.productName}</td>
+                      <td className="rpt005-product-name col-name">{row.productName}</td>
                       <td>{row.unit}</td>
                       <td style={{ textAlign: 'right' }}>
                         {isEditing ? (

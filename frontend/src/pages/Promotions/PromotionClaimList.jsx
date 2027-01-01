@@ -54,6 +54,8 @@ const PromotionClaimList = () => {
   const { notify, confirm } = useNotification();
   const currentUser = getCurrentUser();
   const isAdmin = isAdminUser(currentUser);
+  const canDemoOverride =
+    isAdmin || String(currentUser?.roleCode || '').toUpperCase() === 'ACCOUNTANT';
   const specificDistId = getActiveDistributorId(undefined, { allowAll: false });
   const listFilterDistId = getActiveDistributorId(undefined, { allowAll: true });
 
@@ -150,7 +152,7 @@ const PromotionClaimList = () => {
         distributorId: Number(specificDistId),
         claimMonth,
         notes: notes.trim(),
-        allowOverride: isAdmin ? allowOverride : false,
+        allowOverride: canDemoOverride ? allowOverride : false,
         user: currentUser,
       });
       notify.success(`Đã lập hồ sơ thu hồi ${created.claimCode} và gửi Công ty chủ quản duyệt!`);
@@ -314,15 +316,19 @@ const PromotionClaimList = () => {
                 <strong>Kỳ nộp thu hồi ({preview.windowInfo?.windowStart} → {preview.windowInfo?.windowEnd}): </strong>
                 <span>{preview.windowInfo?.message}</span>
               </div>
-              {isAdmin && !preview.windowInfo?.isInWindow && (
-                <label className="claim-override-toggle">
-                  <input
-                    type="checkbox"
-                    checked={allowOverride}
-                    onChange={(e) => setAllowOverride(e.target.checked)}
-                  />
-                  <span>Cho phép lập ngoài ngày 01–10 (Demo)</span>
-                </label>
+              {canDemoOverride && !preview.windowInfo?.isInWindow && (
+                <button
+                  type="button"
+                  className={`claim-demo-btn ${allowOverride ? 'active' : ''}`}
+                  onClick={() => setAllowOverride((prev) => !prev)}
+                >
+                  {allowOverride ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+                  <span>
+                    {allowOverride
+                      ? 'Đang bật Demo (Lập ngoài ngày 01–10)'
+                      : 'Bật Demo (Cho phép lập ngoài ngày 01–10)'}
+                  </span>
+                </button>
               )}
             </div>
 
@@ -415,7 +421,12 @@ const PromotionClaimList = () => {
                 disabled={
                   submitting ||
                   preview.eligibleOrdersCount === 0 ||
-                  (!preview.windowInfo?.isInWindow && !(isAdmin && allowOverride))
+                  (!preview.windowInfo?.isInWindow && !(canDemoOverride && allowOverride))
+                }
+                title={
+                  !preview.windowInfo?.isInWindow && !allowOverride
+                    ? 'Ngoài kỳ ngày 01–10. Bấm nút "Bật Demo" ở trên để gửi hồ sơ.'
+                    : undefined
                 }
                 onClick={handleCreateClaim}
               >

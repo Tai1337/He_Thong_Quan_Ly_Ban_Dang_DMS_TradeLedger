@@ -223,13 +223,13 @@ export class PromotionClaimService {
 
     const preview = await this.previewMonthlyClaim(distributorId, body.claimMonth);
     const roleCode = String(user?.roleCode || user?.role?.code || user?.role || '').toUpperCase();
-    const isAdmin = roleCode === 'ADMIN';
+    const canOverrideWindow = roleCode === 'ADMIN' || roleCode === 'ACCOUNTANT';
     const requestedOverride = Boolean(body.allowOverride);
 
     if (!preview.windowInfo.isInWindow) {
-      if (requestedOverride && !isAdmin) {
+      if (requestedOverride && !canOverrideWindow) {
         throw new ForbiddenException(
-          'Chỉ Quản trị viên (ADMIN) mới được phép lập hồ sơ thu hồi khuyến mãi ngoài khung ngày 01–10.',
+          'Chỉ Quản trị viên (ADMIN) hoặc Kế toán NPP (ACCOUNTANT) mới được phép lập hồ sơ thu hồi khuyến mãi ngoài khung ngày 01–10.',
         );
       }
       if (!requestedOverride) {

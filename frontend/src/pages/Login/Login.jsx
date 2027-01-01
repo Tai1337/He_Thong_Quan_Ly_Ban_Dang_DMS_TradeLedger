@@ -150,11 +150,6 @@ const Login = ({ onLogin }) => {
               </>
             )}
           </button>
-
-          <div className="demo-credentials">
-            <span className="demo-label">Gợi ý đăng nhập thử nghiệm:</span>
-            <code>admin@example.com / 123456</code>
-          </div>
         </form>
       </div>
 

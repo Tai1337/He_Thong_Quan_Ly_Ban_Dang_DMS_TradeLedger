@@ -7,8 +7,14 @@ import {
   Logger,
   Optional,
 } from '@nestjs/common';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AlertService } from '../../modules/monitoring/alert.service';
+import {
+  extractClientIp,
+  formatActorContext,
+  RequestWithActor,
+  sanitizeRequestPath,
+} from '../utils/request-log.util';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -19,7 +25,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request & { user?: any }>();
+    const request = ctx.getRequest<RequestWithActor>();
 
     if (response.headersSent) {
       return;
@@ -52,14 +58,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message = exception.message;
     }
 
+    const method = request?.method || 'UNKNOWN';
+    const cleanPath = sanitizeRequestPath(request);
+    const actor = formatActorContext(request);
+    const ip = extractClientIp(request);
+
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      const method = request?.method || 'UNKNOWN';
       const rawUrl = request?.originalUrl || request?.url || 'UNKNOWN';
-      const cleanPath = rawUrl.split('?')[0];
       const stack = exception instanceof Error ? exception.stack : undefined;
 
       this.logger.error(
-        `[${status}] ${method} ${rawUrl} — ${message}`,
+        `[${status}] ${method} ${cleanPath} | ${actor} | ip=${ip} — ${message}`,
         stack,
       );
 
@@ -79,6 +88,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
           stack: stack ? stack.slice(0, 2000) : undefined,
         },
       });
+    } else if (status >= HttpStatus.BAD_REQUEST) {
+      this.logger.warn(
+        `[${status}] ${method} ${cleanPath} | ${actor} | ip=${ip} — ${message}`,
+      );
     }
 
     response.status(status).json({
